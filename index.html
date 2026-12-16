@@ -1328,10 +1328,10 @@ body {
 .record-calendar-event[data-mode="카드 숙지"] { background:#eef1f6; color:#34415d; }
 .record-calendar-event[data-mode="Crazy 테스트"] { background:#fcefed; color:#ad4c42; }
 .record-calendar-event[data-mode="정규 학습"] { background:#eef1f6; color:#263654; }
-.record-calendar-event[data-mode="EASY 테스트"] { background:#eef7f1; color:#2f7a4c; }
-.record-calendar-event[data-mode="BASIC 테스트"] { background:#eef1f6; color:#263654; }
-.record-calendar-event[data-mode="INTER · TYPING"],
-.record-calendar-event[data-mode="INTER · PAPER"] { background:#f3effb; color:#6f56a4; }
+.record-calendar-event[data-mode="O/X 테스트"] { background:#eef7f1; color:#2f7a4c; }
+.record-calendar-event[data-mode="4지선다 테스트"] { background:#eef1f6; color:#263654; }
+.record-calendar-event[data-mode="타이핑"],
+.record-calendar-event[data-mode="직접 쓰기"] { background:#f3effb; color:#6f56a4; }
 .record-calendar-event[data-mode="테스트"] { background:#edf5f0; color:#27704b; }
 .record-calendar-event[data-mode="오답 재시험"] { background:#fff3e8; color:#9a5b20; }
 .record-calendar-more {
@@ -2465,6 +2465,7 @@ body {
 #admin-audio .admin-page-desc { word-break:keep-all; line-height:1.65; }
 </style>
 <link rel="stylesheet" href="./stepfit/style.css">
+<link rel="stylesheet" href="./wordfit/style.css">
 </head>
 <body>
 <div id="app">
@@ -2475,10 +2476,9 @@ body {
       <p class="login-eyebrow">Vocabulary Training</p>
       <h1 class="login-title">WORD <span>FIT</span></h1>
       <div class="login-divider"></div>
-      <p class="login-sub">학생 코드를 입력하고 시작하세요</p>
-      <input class="text-input" id="login-input" type="text" placeholder="코드 입력..." autocomplete="off" spellcheck="false">
-      <button class="btn btn-primary" onclick="doLogin()">입장하기</button>
-      <p class="login-hint">관리자는 관리자 코드로 로그인하세요</p>
+      <p class="login-sub">학생 코드 끝 4자리를 입력하세요</p>
+      <button type="button" class="wf-login" id="wf-open" aria-label="숫자패드 열기" aria-haspopup="dialog">숫자 4자리 입력</button>
+      <p class="login-hint">관리자도 같은 곳에서 코드를 입력하세요.</p>
       <div id="pwa-install-panel" class="pwa-install-panel">
         <div class="pwa-install-title">WORD FIT 앱으로 사용하기</div>
         <p class="pwa-install-copy">홈 화면에 설치하면 다음부터 주소를 입력하지 않고 바로 시작할 수 있어요.</p>
@@ -2605,7 +2605,7 @@ body {
   <!-- 크레이지 암기 쓰기 -->
   <div id="crazy-screen" class="screen" style="flex-direction:column;">
     <div class="topbar crazy-topbar">
-      <span class="topbar-title" id="crazy-topbar-title">INTER</span>
+      <span class="topbar-title" id="crazy-topbar-title">테스트</span>
       <button class="btn btn-ghost" onclick="exitCrazyMode()">그만하기</button>
     </div>
     <div class="crazy-content">
@@ -2659,7 +2659,7 @@ body {
 
   <div id="crazy-result-screen" class="screen" style="flex-direction:column;">
     <div class="topbar">
-      <span class="topbar-title">INTER 완료</span>
+      <span class="topbar-title">테스트 완료</span>
       <button class="btn btn-ghost" onclick="goHome()">홈으로</button>
     </div>
     <div class="content" id="crazy-result-content"></div>
@@ -2695,6 +2695,7 @@ body {
           <button class="admin-tab active" data-title="학생 관리" onclick="adminTab('students',this)">학생 관리</button>
           <button class="admin-tab" data-title="단어장 관리" onclick="adminTab('wordsets',this)">단어장</button>
           <button class="admin-tab" data-title="STEP FIT" onclick="adminTab('stepfit',this)">STEP FIT</button>
+          <button class="admin-tab" data-title="WORD FIT 참작" onclick="adminTab('wfreview',this)">WORD FIT 참작</button>
           <button class="admin-tab" data-title="학습 기록" onclick="adminTab('records',this)">학습 기록</button>
           <button class="admin-tab" data-title="발음 관리" onclick="adminTab('audio',this)">발음 관리</button>
           <button class="admin-tab" data-title="설정" onclick="adminTab('settings',this)">설정</button>
@@ -2713,6 +2714,7 @@ body {
           <div id="admin-wordsets" style="display:none"></div>
           <div id="admin-records" style="display:none"></div>
           <div id="admin-audio" style="display:none"></div>
+          <div id="admin-wfreview" class="sf" style="display:none"></div>
           <div id="admin-stepfit" class="sf" style="display:none"></div>
           <div id="admin-settings" style="display:none"></div>
         </div>
@@ -2900,8 +2902,7 @@ function validateCategorySelection(primaryId, subcategoryId) {
 }
 
 const CONFIG = {
-  ADMIN_CODE: "admin1234",
-  DEMO_ADMIN_CODE: "demo-admin",
+  ADMIN_DIGEST: "434057e99f44a6e4811bda82c2ae85111f89221e9d4ce78eb6de0791e18d5c89",
   SUPABASE_URL: "https://lneopggdsawhsebgnjbj.supabase.co",
   EXAMPLE_CHOICE_MODE: "word", // "word" | "meaning" | "both"
   SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxuZW9wZ2dkc2F3aHNlYmduamJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MDQ4NzcsImV4cCI6MjA5MDE4MDg3N30.wjjxliQ8cITwTLDBD2pnhSmzTISk3YXWp7178nDXRd8",
@@ -3393,18 +3394,6 @@ function waitForAnswerReview(total, reveal, selfScored = false) {
   };
 }
 
-function answerKeyHtml(words) {
-  return `<section class="answer-key">
-    <div class="section-header"><span class="section-title">전체 정답</span></div>
-    <div class="card">${words.map((w, i) => `
-      <div class="wrong-item">
-        <span class="wrong-word">${i + 1}. ${escapeHtml(w.word)}</span>
-        <span class="wrong-meaning">${escapeHtml(w.meaning)}</span>
-      </div>`).join("")}
-    </div>
-  </section>`;
-}
-
 function showScreen(id) {
   window.endTestSound?.();
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -3513,9 +3502,9 @@ async function loadRecords(forceRemote = false) {
     return;
   }
 
-  const data = await sbGet("records", "select=*&id=not.like.-sf1-*&order=id.desc&limit=500");
+  const data = await sbGet("records", "select=*&id=not.like.-sf1-*&id=not.like.-wf1-*&order=id.desc&limit=500");
   if (data) {
-    STATE.records = data.map(r => ({
+    STATE.records = data.filter(r=>!WordReview.hidden(r.id)).map(r => ({
       id: r.id,
       studentCode: r.student_code,
       studentName: r.student_name,
@@ -3523,7 +3512,7 @@ async function loadRecords(forceRemote = false) {
       total: r.total,
       correct: r.correct,
       wrong: r.wrong,
-      wrongWords: r.wrong_words || [],
+      ...WordReview.unpack(r),
       date: r.date
     }));
     lset("records", STATE.records);
@@ -3564,30 +3553,21 @@ async function loadWrongWords(forceRemote = false) {
 // ════════════════════════════════════════════
 // 로그인
 // ════════════════════════════════════════════
-async function doLogin() {
-  const code = document.getElementById("login-input").value.trim();
-  if (!code) return;
-
+async function doLogin(code) {
+  if (!/^\d{4}$/.test(code)) return;
   await withBusy("로그인 중...", async () => {
-    const isAdminCode = CONFIG.DEMO_MODE
-      ? code === CONFIG.DEMO_ADMIN_CODE
-      : code === CONFIG.ADMIN_CODE;
+    const isAdminCode = CONFIG.DEMO_MODE ? code === "0000" : await WordUI.isAdmin(code);
     if (isAdminCode) {
-      STATE.user = { code, name: "관리자", isAdmin: true };
+      STATE.user = { code:"admin", name: "관리자", isAdmin: true };
       showScreen("admin-screen");
       await renderAdmin();
       return;
     }
 
     await loadStudents(true);
-    const found = STATE.students.find(s => s.code === code);
-
+    const found = STATE.students.find(s => CONFIG.DEMO_MODE ? code==="7732" && s.code==="demo" : String(s.code).slice(-4)===code);
     if (!found) {
-      const el = document.getElementById("login-input");
-      el.classList.add("shake");
-      setTimeout(() => el.classList.remove("shake"), 500);
-      el.value = "";
-      showToast("❌ 등록되지 않은 코드예요");
+      showToast("등록된 코드가 아니에요. 끝 4자리를 확인해 주세요.");
       return;
     }
 
@@ -3605,7 +3585,8 @@ async function doLogin() {
     await Promise.all([
       loadWordsets(true),
       loadWrongWords(true),
-      loadRecords(true)
+      loadRecords(true),
+      WordReview.loadExtras().catch(()=>showToast("추가 정답을 불러오지 못했어요."))
     ]);
 
     renderMyRecords();
@@ -3623,9 +3604,11 @@ function doLogout() {
     clearMasteryTypingAdvanceTimer();
     pauseMasteryClock();
     saveMasteryDraft();
+    STATE.mastery.active=false;
   }
   STATE.user = null;
-  document.getElementById("login-input").value = "";
+  WordUI.reset();
+  document.getElementById("admin-wfreview").replaceChildren();
   showScreen("login-screen");
 }
 
@@ -3720,7 +3703,9 @@ function renderStudentWordsetCard(ws, wsIdx, groupKey) {
   const FOLD_THRESHOLD = 8;
   let lecSection = "";
 
-  if (hasLec) {
+  if (hasLec && ws.lectures.length>10) {
+    lecSection=`<div class="ws-lec-bar wf-span">${escapeHtml(formatLectureLabel(ws.lectures[0]))} – ${escapeHtml(formatLectureLabel(ws.lectures.at(-1)))} · ${ws.words.length}개 단어</div>`;
+  } else if (hasLec) {
     const barId = `lec-bar-inner-${wsIdx}`;
     const badgesHtml = ws.lectures
       .map(lec => `<span class="badge badge-blue">${escapeHtml(formatLectureLabel(lec))}</span>`)
@@ -3830,6 +3815,7 @@ function renderMyRecords() {
             <div>
               <div class="card-main">${escapeHtml(r.setName)}</div>
               <div class="card-sub">${escapeHtml(r.date || "")}</div>
+              ${r.claims?.length?`<div class="wf-credit">${r.claims.map(w=>escapeHtml(w.word)+" · "+(w.decision==="reject"?"오답 처리":w.decision==="add"?"정답 추가":"참작 인정")).join(", ")}</div>`:""}
             </div>
             <div class="record-score">
               <span class="score-pct">${pct}%</span>
@@ -3998,16 +3984,14 @@ function getSelectedWordsFromSelect(wsId) {
   if (hasLec && lecCbs.length === 0) return null;
   if (hasLec && lecCbs.length < ws.lectures.length) {
     words = ws.words.filter(w => lecCbs.includes(String(w.lecture)));
-    label = lecCbs.length === 1
-      ? `${ws.name} ${formatLectureLabel(lecCbs[0])}`
-      : `${ws.name} ${formatLectureLabel(lecCbs[0])}~${formatLectureLabel(lecCbs[lecCbs.length - 1])}`;
+    label = ws.name+" "+WordUI.range(lecCbs);
   } else if (hasLec) {
     label = ws.name + " 전체";
   }
 
   if (words.length < 1) return null;
 
-  const cnt = window._selectedCount || "30";
+  const cnt = window._selectedCount || "all";
   let limit = cnt === "all" ? words.length : parseInt(cnt, 10);
   if (limit > words.length) limit = words.length;
 
@@ -4022,11 +4006,11 @@ function startStudyFromSelect(wsId, mode = "easy", options = {}) {
 
 function studyModeLabel(mode) {
   return {
-    easy: "EASY",
-    basic: "BASIC",
-    typing: "INTER · TYPING",
-    paper: "INTER · PAPER"
-  }[mode] || "EASY";
+    easy: "O/X",
+    basic: "4지선다",
+    typing: "타이핑",
+    paper: "직접 쓰기"
+  }[mode] || "O/X";
 }
 
 function startStudyMode(words, label, ws, limit, mode = "easy", options = {}) {
@@ -4048,11 +4032,12 @@ function startStudyMode(words, label, ws, limit, mode = "easy", options = {}) {
   STATE.study.ws = ws;
   STATE.study.selectedLimit = limit || words.length;
   STATE.study.marks = {};
+  STATE.study.practiceScores = new Map();
 
   const purposeLabel = STATE.study.purpose === "test" ? "테스트" : "자율 학습";
   document.getElementById("study-topbar-title").textContent = `${label} · ${purposeLabel} · ${studyModeLabel(STATE.study.mode)}`;
   showScreen("study-screen");
-  if (STATE.study.purpose === "test") window.startTestSound?.("study-screen", STATE.study);
+  window.startTestSound?.("study-screen",STATE.study,WordUI.sound());
   renderStudyCard();
 }
 
@@ -4063,6 +4048,7 @@ function renderStudyCard() {
   if (!el) return;
 
   const currentWord = s.words[s.current];
+  if (!s.reviewing) WordUI.speak(s.words,s.current,"study:"+s.current,s.paperStage==="hidden");
   const markValues = Object.values(s.marks);
   const known = markValues.filter(v => v === "known").length;
   const unknown = markValues.filter(v => v === "unknown").length;
@@ -4071,10 +4057,10 @@ function renderStudyCard() {
 
   let interaction = "";
   if (s.mode === "easy" && s.purpose === "test" && !s.reviewing) {
-    window.presentTestWord?.(currentWord.word);
+
     interaction = `
       <div class="self-study-card">
-        <div class="self-study-kicker">EASY · CARD CHECK</div>
+        <div class="self-study-kicker">O/X · 뜻 확인</div>
         <div class="self-study-word">${escapeHtml(currentWord.word)}</div>
         <div class="self-study-help">뜻을 떠올려 보세요. 마지막에 정답을 확인해요.</div>
         <div class="self-study-actions">
@@ -4084,7 +4070,7 @@ function renderStudyCard() {
   } else if (s.mode === "easy") {
     interaction = `
       <div class="self-study-card">
-        <div class="self-study-kicker">EASY · CARD CHECK</div>
+        <div class="self-study-kicker">O/X · 뜻 확인</div>
         <div class="self-study-word">${escapeHtml(currentWord.word || "")}</div>
         <div class="self-study-help">${escapeHtml(formatLectureLabel(currentWord.lecture || ""))}</div>
         ${s.flipped || s.reviewing
@@ -4101,7 +4087,7 @@ function renderStudyCard() {
     if (!s.choices.length && !feedback) {
       const distractors = getUniqueDistractors(currentWord, s.ws?.words || s.originalWords, candidate => candidate.meaning);
       if (distractors.length < 3) {
-        el.innerHTML = `<div class="empty">BASIC 학습에는 서로 다른 뜻이 4개 이상 필요해요.</div>`;
+        el.innerHTML = `<div class="empty">4지선다 학습에는 서로 다른 뜻이 4개 이상 필요해요.</div>`;
         return;
       }
       s.choices = shuffle([currentWord, ...distractors]);
@@ -4109,7 +4095,7 @@ function renderStudyCard() {
     }
     interaction = `
       <div class="self-study-card">
-        <div class="self-study-kicker">BASIC · MULTIPLE CHOICE</div>
+        <div class="self-study-kicker">4지선다 · 뜻 고르기</div>
         <div class="self-study-word">${escapeHtml(currentWord.word || "")}</div>
         <div class="self-study-help">시간 제한 없이 알맞은 한국어 뜻을 고르세요.</div>
         <div class="choices" style="margin-top:20px">
@@ -4129,12 +4115,12 @@ function renderStudyCard() {
   } else if (s.mode === "typing") {
     interaction = `
       <div class="self-study-card">
-        <div class="self-study-kicker">INTER · TYPING</div>
+        <div class="self-study-kicker">타이핑</div>
         <div class="self-study-word">${escapeHtml(currentWord.word || "")}</div>
         <div class="self-study-help">시간 제한 없이 한국어 뜻을 입력하세요.</div>
         ${feedback ? `
           <div class="feedback ${feedback.isCorrect ? "correct" : "wrong"} show" style="opacity:1">
-            ${feedback.isCorrect ? "정답이에요." : `내 입력: ${escapeHtml(feedback.answer || "미입력")} · 정답: ${escapeHtml(currentWord.meaning || "")}`}
+            ${feedback.isCorrect ? (WordReview.isExtra(currentWord,feedback.answer)?"추가 정답":"정답이에요.") : `내 입력: ${escapeHtml(feedback.answer || "미입력")} · 정답: ${escapeHtml(currentWord.meaning || "")}`}
           </div>
           <div class="self-study-actions"><button class="btn btn-primary" onclick="advanceStudyCard()">다음 단어</button></div>
         ` : `
@@ -4148,7 +4134,7 @@ function renderStudyCard() {
   } else {
     interaction = `
       <div class="self-study-card">
-        <div class="self-study-kicker">INTER · PAPER</div>
+        <div class="self-study-kicker">직접 쓰기</div>
         <div class="self-study-word">${s.paperStage === "hidden" ? "단어를 종이에 써보세요" : escapeHtml(currentWord.word || "")}</div>
         <div class="self-study-help">${
           s.paperStage === "show"
@@ -4179,6 +4165,7 @@ function renderStudyCard() {
       <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
     </div>
     ${interaction}
+    ${s.purpose==="self"&&((feedback&&!feedback.isCorrect)||(s.mode==="easy"&&s.flipped)||(s.mode==="paper"&&s.paperStage==="answer"))?WordReview.practiceButton("self"):""}
     ${s.purpose === "self" ? `
       <div class="self-study-actions">
         <button class="btn btn-ghost" onclick="prevStudyCard()" ${s.current === 0 ? "disabled" : ""}>이전</button>
@@ -4201,13 +4188,23 @@ function prevStudyCard() {
   } else { showToast("첫 단어예요"); }
 }
 
+function scorePractice(s,correct) {
+  // Revisiting a card replaces the previous grade for that position.
+  const prior=s.practiceScores.get(s.current);
+  s.correct+=Number(correct)-Number(prior===true);
+  s.practiceScores.set(s.current,correct);
+  if (prior===false) s.wrongList=s.wrongList.filter(w=>w!==s.words[s.current]);
+  if (!correct) s.wrongList.push(s.words[s.current]);
+}
+
 function markStudyWord(status) {
   const s = STATE.study;
   const currentWord = s.words[s.current];
   if (!currentWord) return;
-  s.marks[currentWord.word] = status;
-  if (status === "known") s.correct++;
-  else if (!s.wrongList.some(item => masteryWordKey(item) === masteryWordKey(currentWord))) s.wrongList.push(currentWord);
+  s.marks[s.current] = status;
+  if (s.purpose==="self") scorePractice(s,status==="known");
+  else if (status === "known") s.correct++;
+  else s.wrongList.push(WordReview.item(currentWord,s.current,"X · 자가 채점",s.mode));
   advanceStudyCard();
 }
 
@@ -4234,11 +4231,9 @@ function advanceStudyCard() {
 function answerStudyBasic(index) {
   const s = STATE.study;
   if (s.feedback) return;
-  const word = s.words[s.current];
   const isCorrect = index === s.correctIdx;
   s.feedback = { index, isCorrect };
-  if (isCorrect) s.correct++;
-  else if (!s.wrongList.some(item => masteryWordKey(item) === masteryWordKey(word))) s.wrongList.push(word);
+  scorePractice(s,isCorrect);
   renderStudyCard();
 }
 
@@ -4250,10 +4245,9 @@ function answerStudyTyping(event) {
   const input = document.getElementById("self-study-typing-input");
   const answer = String(input?.value || "").trim().replace(/\s+/g, " ");
   if (!answer) { showToast("한국어 뜻을 입력해 주세요"); input?.focus(); return; }
-  const isCorrect = getCrazyAcceptedMeanings(word).includes(normalizeCrazyMeaning(answer));
+  const isCorrect = WordReview.isRight(word,answer);
   s.feedback = { answer, isCorrect };
-  if (isCorrect) s.correct++;
-  else if (!s.wrongList.some(item => masteryWordKey(item) === masteryWordKey(word))) s.wrongList.push(word);
+  scorePractice(s,isCorrect);
   renderStudyCard();
 }
 
@@ -4304,6 +4298,7 @@ async function finishStudyMode() {
     return;
   }
 
+  window.endTestSound?.();
   const el = document.getElementById("study-content");
   el.innerHTML = `
     <div class="self-study-card">
@@ -4379,7 +4374,8 @@ function saveMasteryDraft() {
   const m = STATE.mastery;
   if (!m.active || !STATE.user) return;
   lset(masteryDraftKey(), {
-    version: 6,
+    version: 7,
+    wfCheck:m.wfCheck,
     active: true,
     originalWords: m.originalWords,
     cycleWords: m.cycleWords,
@@ -4445,6 +4441,7 @@ function startMasteryFromSelect(wsId, strategy = "cards") {
   clearMasteryTypingAdvanceTimer();
   Object.assign(m, {
     active: true,
+    wfCheck:null,wfCredits:[],
     originalWords: [...picked.words],
     cycleWords: [...picked.words],
     queue: masteryStrategy === "typing" ? [] : shuffle([...picked.words]),
@@ -4564,6 +4561,7 @@ function restoreMasteryDraft(draft) {
     },
     selectedLimit: draft.selectedLimit || draft.originalWords.length,
     phase: restoredPhase,
+    wfCheck:draft.wfCheck||null,wfCredits:[],
     elapsedMs: draft.elapsedMs || 0,
     lastStartedAt: Date.now(),
     timer: null,
@@ -4609,7 +4607,7 @@ function restoreMasteryDraft(draft) {
   });
 
   const phaseLabel = restoredPhase === "typing"
-    ? "정규 학습 · INTER · TYPING"
+    ? "정규 학습 · 타이핑"
     : restoredPhase === "typing-test"
       ? "최종 뜻 타이핑"
     : restoredPhase === "self-test"
@@ -4757,16 +4755,17 @@ function renderMasteryTypingPractice() {
   const submit = document.getElementById("mastery-typing-submit");
   const feedbackSlot = document.getElementById("mastery-typing-feedback-slot");
   submit.disabled = Boolean(feedback);
-  submit.textContent = feedback ? "다음 단어 준비 중" : "뜻 확인";
+  submit.textContent = feedback ? (feedback.isCorrect?"다음 단어 준비 중":"오답") : "뜻 확인";
   feedbackSlot.classList.toggle("is-empty", !feedback);
   feedbackSlot.innerHTML = feedback ? `
     <div class="mastery-typing-feedback ${feedback.isCorrect ? "correct" : "wrong"}">
-      <div class="mastery-typing-feedback-title">${feedback.isCorrect ? "정확히 기억했어요!" : "괜찮아요. 다음 회차에 다시 입력해요."}</div>
+      <div class="mastery-typing-feedback-title">${feedback.isCorrect ? (WordReview.isExtra(word,feedback.answer)?"추가 정답":"정확히 기억했어요!") : "괜찮아요. 다음 회차에 다시 입력해요."}</div>
       <div class="mastery-typing-feedback-line">내 입력: <strong>${escapeHtml(feedback.answer || "미입력")}</strong></div>
       <div class="mastery-typing-feedback-line">등록된 뜻: <strong>${escapeHtml(word.meaning || "")}</strong></div>
       ${feedback.isCorrect ? "" : `<button type="button" class="mastery-keyboard-hide" onpointerdown="event.preventDefault()" onclick="showMasteryMeaningWithoutKeyboard(this)">키보드 숨기고 뜻 크게 보기</button>`}
     </div>
-    <button class="btn btn-primary mastery-typing-next" onpointerdown="event.preventDefault()" onclick="advanceMasteryTypingPractice()">다음 단어 · ${feedback.isCorrect ? "1초" : "2초"} 후 자동 이동</button>
+    ${feedback.isCorrect?"":WordReview.practiceButton("regular")}
+    <button class="btn btn-primary mastery-typing-next" onpointerdown="event.preventDefault()" onclick="advanceMasteryTypingPractice()">${feedback.isCorrect?"다음 단어 · 1초 후 자동 이동":"다음 단어"}</button>
   ` : "";
 
   updateMasteryClockText();
@@ -4774,9 +4773,7 @@ function renderMasteryTypingPractice() {
   if (feedback && window.innerWidth > 640) {
     requestAnimationFrame(() => feedbackSlot.scrollIntoView({ block: "nearest" }));
   }
-  if (feedback) {
-    m.typingAdvanceTimer = setTimeout(advanceMasteryTypingPractice, feedback.isCorrect ? 1000 : 2000);
-  }
+  if (feedback?.isCorrect) m.typingAdvanceTimer = setTimeout(advanceMasteryTypingPractice,1000);
 }
 
 function submitMasteryTypingAnswer(event) {
@@ -4793,7 +4790,7 @@ function submitMasteryTypingAnswer(event) {
     return;
   }
 
-  const isCorrect = getCrazyAcceptedMeanings(word).includes(normalizeCrazyMeaning(answer));
+  const isCorrect = WordReview.isRight(word,answer);
   m.typingAnswers.push({
     word: word.word || "",
     meaning: word.meaning || "",
@@ -4837,11 +4834,11 @@ function finishMasteryTypingPractice() {
     m.typingIndex = 0;
     m.typingCorrect = 0;
     m.typingWrongWords = [];
-    document.getElementById("mastery-topbar-title").textContent = `${m.setName} · 정규 학습 · INTER · TYPING ${m.typingRound}회차`;
+    document.getElementById("mastery-topbar-title").textContent = `${m.setName} · 정규 학습 · 타이핑 ${m.typingRound}회차`;
     showToast(`${retryWords.length}개 단어를 다시 타이핑해요`);
   } else {
     m.phase = "ready";
-    document.getElementById("mastery-topbar-title").textContent = `${m.setName} · 정규 학습 · INTER · TYPING`;
+    document.getElementById("mastery-topbar-title").textContent = `${m.setName} · 정규 학습 · 타이핑`;
     showToast("모든 뜻을 타이핑으로 확인했어요!");
   }
   saveMasteryDraft();
@@ -4924,7 +4921,7 @@ function renderMasteryFinalTypingTest() {
   feedbackSlot.classList.toggle("is-empty", !feedback);
   feedbackSlot.innerHTML = feedback ? `
     <div class="mastery-typing-feedback ${feedback.isCorrect ? "correct" : "wrong"}">
-      <div class="mastery-typing-feedback-title">${feedback.isCorrect ? "정답이에요!" : "오답이에요. 점검 뒤 다시 복습해요."}</div>
+      <div class="mastery-typing-feedback-title">${feedback.isCorrect ? (WordReview.isExtra(word,feedback.answer)?"추가 정답":"정답이에요!") : "오답이에요. 점검 뒤 다시 복습해요."}</div>
       <div class="mastery-typing-feedback-line">내 입력: <strong>${escapeHtml(feedback.answer || "미입력")}</strong></div>
       <div class="mastery-typing-feedback-line">정답 뜻: <strong>${escapeHtml(word.meaning || "")}</strong></div>
       ${feedback.isCorrect ? "" : `<button type="button" class="mastery-keyboard-hide" onpointerdown="event.preventDefault()" onclick="showMasteryMeaningWithoutKeyboard(this)">키보드 숨기고 뜻 크게 보기</button>`}
@@ -4956,11 +4953,11 @@ function submitMasteryFinalTypingAnswer(event) {
     return;
   }
 
-  const isCorrect = getCrazyAcceptedMeanings(word).includes(normalizeCrazyMeaning(answer));
+  const isCorrect = WordReview.isRight(word,answer);
   if (isCorrect) {
     m.finalTypingCorrect++;
   } else if (!m.finalTypingWrongWords.some(item => masteryWordKey(item) === masteryWordKey(word))) {
-    m.finalTypingWrongWords.push(word);
+    m.finalTypingWrongWords.push({...word,...WordReview.item(word,m.finalTypingIndex,answer,"typing")});
   }
   m.finalTypingFeedback = { answer, isCorrect };
   saveMasteryDraft();
@@ -5006,7 +5003,7 @@ function renderMasteryBasicPractice() {
     const pool = m.ws?.words?.length ? m.ws.words : m.originalWords;
     const distractors = getUniqueDistractors(word, pool, candidate => candidate.meaning);
     if (distractors.length < 3) {
-      el.innerHTML = `<div class="empty">BASIC 정규 학습에는 서로 다른 뜻이 4개 이상 필요해요.</div>`;
+      el.innerHTML = `<div class="empty">4지선다 정규 학습에는 서로 다른 뜻이 4개 이상 필요해요.</div>`;
       return;
     }
     m.basicChoices = shuffle([word, ...distractors]);
@@ -5022,11 +5019,11 @@ function renderMasteryBasicPractice() {
     <div class="mastery-dashboard">
       <div class="mastery-stat"><div class="mastery-stat-value" id="mastery-elapsed">${escapeHtml(formatMasteryDuration(getMasteryElapsedMs()))}</div><div class="mastery-stat-label">학습 시간</div></div>
       <div class="mastery-stat"><div class="mastery-stat-value">${masteredCount}/${cycleTotal}</div><div class="mastery-stat-label">학습 완료</div></div>
-      <div class="mastery-stat"><div class="mastery-stat-value">BASIC</div><div class="mastery-stat-label">선택 난이도</div></div>
+      <div class="mastery-stat"><div class="mastery-stat-value">4지선다</div><div class="mastery-stat-label">선택 문제 유형</div></div>
     </div>
     <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div></div>
     <div class="self-study-card">
-      <div class="self-study-kicker">BASIC · REGULAR LEARNING</div>
+      <div class="self-study-kicker">정규 학습 · 4지선다</div>
       <div class="self-study-word">${escapeHtml(word.word || "")}</div>
       <div class="self-study-help">시간 제한 없이 뜻을 고르세요. 한 번 맞히면 학습 완료로 반영되고, 틀린 단어는 다시 나와요.</div>
       <div class="choices" style="margin-top:20px">
@@ -5039,6 +5036,7 @@ function renderMasteryBasicPractice() {
       </div>
       ${m.basicFeedback ? `
         <div class="feedback ${m.basicFeedback.isCorrect ? "correct" : "wrong"} show">${m.basicFeedback.isCorrect ? "정답이에요." : `정답: ${escapeHtml(word.meaning || "")}`}</div>
+        ${m.basicFeedback.isCorrect?"":WordReview.practiceButton("regular")}
         <div class="self-study-actions"><button class="btn btn-primary" onclick="advanceMasteryBasic()">다음 단어</button></div>
       ` : ""}
     </div>
@@ -5081,11 +5079,11 @@ function renderMasteryPaperPractice() {
     <div class="mastery-dashboard">
       <div class="mastery-stat"><div class="mastery-stat-value" id="mastery-elapsed">${escapeHtml(formatMasteryDuration(getMasteryElapsedMs()))}</div><div class="mastery-stat-label">학습 시간</div></div>
       <div class="mastery-stat"><div class="mastery-stat-value">${masteredCount}/${cycleTotal}</div><div class="mastery-stat-label">학습 완료</div></div>
-      <div class="mastery-stat"><div class="mastery-stat-value">PAPER</div><div class="mastery-stat-label">자가 채점</div></div>
+      <div class="mastery-stat"><div class="mastery-stat-value">직접 쓰기</div><div class="mastery-stat-label">자가 채점</div></div>
     </div>
     <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div></div>
     <div class="self-study-card">
-      <div class="self-study-kicker">INTER · PAPER · REGULAR LEARNING</div>
+      <div class="self-study-kicker">정규 학습 · 직접 쓰기</div>
       <div class="self-study-word">${m.paperStage === "hidden" ? "종이에 철자를 써보세요" : escapeHtml(word.word || "")}</div>
       <div class="self-study-help">${
         m.paperStage === "show"
@@ -5095,6 +5093,7 @@ function renderMasteryPaperPractice() {
             : `뜻: ${escapeHtml(word.meaning || "")}`
       }</div>
       <div class="self-study-actions">
+        ${m.paperStage==="answer"?WordReview.practiceButton("regular"):""}
         ${m.paperStage === "show"
           ? `<button class="btn btn-primary" onclick="setMasteryPaperStage('hidden')">가리고 써보기</button>`
           : m.paperStage === "hidden"
@@ -5172,7 +5171,7 @@ function renderMasterySelfTest() {
                <button class="btn btn-success" onclick="markMasterySelfTest(true)">O</button>`}
       </div>
     </div>
-    <p class="form-hint" style="text-align:center;margin-top:12px">EASY와 INTER · PAPER 점수는 학생이 직접 채점한 결과로 기록돼요.</p>
+    <p class="form-hint" style="text-align:center;margin-top:12px">O/X와 직접 쓰기 점수는 학생이 직접 채점한 결과로 기록돼요.</p>
   `;
   updateMasteryClockText();
 }
@@ -5187,7 +5186,7 @@ function markMasterySelfTest(correct) {
   const m = STATE.mastery;
   const word = m.selfTestWords[m.selfTestIndex];
   if (correct) m.selfTestCorrect++;
-  else if (!m.selfTestWrongWords.some(item => masteryWordKey(item) === masteryWordKey(word))) m.selfTestWrongWords.push(word);
+  else if (!m.selfTestWrongWords.some(item => masteryWordKey(item) === masteryWordKey(word))) m.selfTestWrongWords.push({...word,...WordReview.item(word,m.selfTestIndex,"X · 자가 채점",m.finalTestMode)});
   m.selfTestIndex++;
   m.selfTestStage = "prompt";
   saveMasteryDraft();
@@ -5198,6 +5197,8 @@ function renderMastery() {
   const m = STATE.mastery;
   const el = document.getElementById("mastery-content");
   if (!el || !m.active) return;
+  if(m.phase==="wf-check"&&m.wfCheck){WordReview.finalReview();return;}
+  WordUI.masterySound(m);
   const typingPhase = ["typing", "typing-test"].includes(m.phase);
   setMobileTypingMode(typingPhase);
   if (!typingPhase) delete el.dataset.typingLayout;
@@ -5251,7 +5252,7 @@ function renderMastery() {
             ? `${m.cycleWords.length}개의 오답을 다시 확인했어요. 이제 ${m.originalWords.length}개 전체 범위를 다시 점검해요.`
             : usesTyping
               ? `첫 타이핑에서 ${typingScore}/${m.originalWords.length}개 뜻을 기억했고, 틀린 단어까지 모두 다시 입력했어요.`
-              : `${m.originalWords.length}개 단어를 ${escapeHtml(levelLabel)} 방식으로 반복해서 확인했어요. 같은 난이도로 최종 점검해요.`}
+              : `${m.originalWords.length}개 단어를 ${escapeHtml(levelLabel)} 방식으로 반복해서 확인했어요. 같은 유형으로 최종 점검해요.`}
         </p>
         <button class="btn btn-primary" style="width:100%;padding:15px;font-size:16px" onclick="startMasteryQuiz()">
           ${escapeHtml(levelLabel)} ${isRetest ? "전체 다시 점검" : "최종 점검"} 시작
@@ -5299,6 +5300,7 @@ function renderMastery() {
     <div class="mastery-actions" style="margin-bottom:8px">
       <button class="btn btn-primary" onclick="toggleMasteryMeaning()">${m.flipped ? "뜻 가리기" : "뜻 확인"}</button>
     </div>
+    ${m.flipped?WordReview.practiceButton("regular"):""}
     <div class="mastery-actions">
       <button class="btn btn-danger" onclick="markMasteryWord(false)">X · 다시 보기</button>
       <button class="btn btn-success" onclick="markMasteryWord(true)">O · 다음</button>
@@ -5381,9 +5383,13 @@ function startMasteryQuiz(mode) {
   _doStartQuiz(words, `${m.setName} · ${m.testAttempts ? "전체 재점검" : "최종 테스트"}`, ws, words.length, { context: "mastery" });
 }
 
-async function finishMasteryQuiz() {
+async function finishMasteryQuiz(reviewed=false) {
   const m = STATE.mastery;
   const q = STATE.quiz;
+  if(!reviewed){
+    m.wfCredits=[];
+    if(q.wrongList.some(w=>w.attempt)){WordReview.beginCheck(q);return;}
+  }
   m.testAttempts++;
   m.latestWrongWords = [...q.wrongList];
   if (!Array.isArray(m.testAttemptScores)) m.testAttemptScores = [];
@@ -5475,6 +5481,7 @@ async function completeMastery() {
     total,
     correct: total,
     wrong: 0,
+    claims:m.wfCredits||[],
     wrongWords: [],
     date: new Date().toLocaleString("ko-KR")
   };
@@ -5550,6 +5557,7 @@ function renderMasteryResult(summary) {
           </div>
         </div>
       </div>
+      ${STATE.mastery.wfCredits?.length?`<div class="wf-credit-note">참작 인정 · ${STATE.mastery.wfCredits.map(w=>escapeHtml(w.word)).join(", ")}</div>`:""}
       <div class="mastery-result-stats">
         <div class="mastery-result-stat"><div class="mastery-result-stat-value">${summary.total}개</div><div class="mastery-result-stat-label">학습 단어</div></div>
         <div class="mastery-result-stat"><div class="mastery-result-stat-value">${escapeHtml(summary.duration)}</div><div class="mastery-result-stat-label">학습 시간</div></div>
@@ -5809,7 +5817,7 @@ function openSelectScreen(wsId) {
 
   el.innerHTML = `
     <section class="selection-wordbook-hero">
-      <div class="selection-wordbook-eyebrow">SELECTED WORDBOOK</div>
+      <div class="selection-wordbook-eyebrow">WORD FIT</div>
       <div class="selection-wordbook-name">${escapeHtml(ws.name)}</div>
       <div class="selection-wordbook-meta">${escapeHtml(categoryFullLabel(ws.category))}${hasLec ? ` · ${ws.lectures.length}개 강 구성` : ` · ${ws.words.length}개 단어`}</div>
     </section>
@@ -5823,30 +5831,17 @@ function openSelectScreen(wsId) {
     </div>
     <div class="lecture-select-box">
       ${hasLec ? `
-        <div class="lecture-select-grid">
-          ${ws.lectures.map(lec => {
-          const cnt = ws.words.filter(w => String(w.lecture) === String(lec)).length;
-          return `
-            <label class="lecture-option">
-              <input type="checkbox" class="lec-cb" value="${escapeHtml(lec)}" onchange="onLecChange()">
-              <span class="lecture-option-copy">
-                <span class="lecture-option-name">${escapeHtml(formatLectureLabel(lec))}</span>
-                <span class="lecture-option-count">${cnt}개 단어</span>
-              </span>
-            </label>
-          `;
-        }).join("")}
-        </div>
-        <p class="lecture-select-helper" id="lecture-select-helper">한 개 이상의 강을 선택해 주세요. 여러 강도 함께 선택할 수 있어요.</p>
+        ${WordUI.lectures(ws)}
+        <p class="lecture-select-helper" id="lecture-select-helper">여러 강을 함께 선택할 수 있어요.</p>
       ` : `<div class="lecture-empty">이 단어장은 강 구분이 없어 전체 ${ws.words.length}개 단어가 학습 범위가 됩니다.</div>`}
     </div>
 
     <div class="section-header"><span class="section-title">문제 수</span></div>
     <div style="display:flex;gap:8px;margin-bottom:24px">
-      <button class="count-option selected" id="cnt-30" onclick="selectCount('30')">30개</button>
+      <button class="count-option" id="cnt-30" onclick="selectCount('30')">30개</button>
       <button class="count-option" id="cnt-50" onclick="selectCount('50')">50개</button>
       <button class="count-option" id="cnt-100" onclick="selectCount('100')">100개</button>
-      <button class="count-option" id="cnt-all" onclick="selectCount('all')">전체</button>
+      <button class="count-option selected" id="cnt-all" onclick="selectCount('all')">전체</button>
     </div>
 
     <div class="selection-step-label"><span>1</span>학습 목적</div>
@@ -5857,47 +5852,43 @@ function openSelectScreen(wsId) {
       </button>
       <button class="learning-purpose" data-purpose="regular" onclick="selectLearningPurpose('regular')">
         <div class="learning-purpose-name">정규 학습</div>
-        <div class="learning-purpose-desc">틀린 단어를 반복하고 같은 난이도의 최종 점검까지 완료해요.</div>
+        <div class="learning-purpose-desc">틀린 단어를 반복하고 같은 유형의 최종 점검까지 완료해요.</div>
       </button>
       <button class="learning-purpose" data-purpose="test" onclick="selectLearningPurpose('test')">
         <div class="learning-purpose-name">테스트</div>
-        <div class="learning-purpose-desc">학습 없이 선택한 난이도로 바로 점검하고 기록을 남겨요.</div>
+        <div class="learning-purpose-desc">학습 없이 선택한 유형으로 바로 점검하고 기록을 남겨요.</div>
       </button>
     </div>
 
-    <div class="selection-step-label"><span>2</span>난이도</div>
+    <div class="selection-step-label"><span>2</span>문제 유형</div>
     <div class="difficulty-grid">
       <button class="difficulty-option" data-level="easy" onclick="selectLearningLevel('easy')">
-        <div class="difficulty-kicker">LEVEL 1</div>
-        <div class="difficulty-name">EASY</div>
+        <div class="difficulty-name">O/X</div>
         <div class="difficulty-desc">카드의 뜻 또는 정답을 확인하고 O/X로 표시해요.</div>
       </button>
       <button class="difficulty-option" data-level="basic" onclick="selectLearningLevel('basic')">
-        <div class="difficulty-kicker">LEVEL 2</div>
-        <div class="difficulty-name">BASIC</div>
+        <div class="difficulty-name">4지선다</div>
         <div class="difficulty-desc">영어 단어에 맞는 한국어 뜻을 4지선다로 골라요.</div>
       </button>
       <button class="difficulty-option" data-level="typing" onclick="selectLearningLevel('typing')">
-        <div class="difficulty-kicker">LEVEL 3</div>
-        <div class="difficulty-name">INTER · TYPING</div>
+        <div class="difficulty-name">타이핑</div>
         <div class="difficulty-desc">영어 단어를 보고 한국어 뜻을 직접 타이핑해요.</div>
       </button>
       <button class="difficulty-option" data-level="paper" onclick="selectLearningLevel('paper')">
-        <div class="difficulty-kicker">LEVEL 3</div>
-        <div class="difficulty-name">INTER · PAPER</div>
+        <div class="difficulty-name">직접 쓰기</div>
         <div class="difficulty-desc">영어 단어를 기억한 뒤 종이에 쓰고 직접 채점해요.</div>
       </button>
     </div>
 
     <div class="selection-summary" id="selection-summary" data-wsid="${escapeHtml(ws.id)}">
-      학습 목적과 난이도를 선택해 주세요.
+      학습 목적과 문제 유형을 선택해 주세요.
     </div>
 
-    <button class="btn btn-primary" id="selected-mode-start-btn" style="width:100%;padding:15px;font-size:16px;font-weight:700;letter-spacing:1px" onclick="startSelectedLearningMode('${escapeJs(ws.id)}')" disabled>학습 목적과 난이도를 선택해 주세요</button>
+    <button class="btn btn-primary" id="selected-mode-start-btn" style="width:100%;padding:15px;font-size:16px;font-weight:700;letter-spacing:1px" onclick="startSelectedLearningMode('${escapeJs(ws.id)}')" disabled>학습 목적과 문제 유형을 선택해 주세요</button>
     <div id="example-test-btn-wrap" data-wsid="${escapeHtml(ws.id)}" data-has-example="${ws.words.some(w => w.example && w.example.trim()) ? '1' : '0'}" style="margin-top:4px"></div>
   `;
 
-  window._selectedCount = "30";
+  window._selectedCount = "all";
   window._selectedPurpose = null;
   window._selectedLevel = null;
   showScreen("select-screen");
@@ -5919,11 +5910,11 @@ function updateLectureSelectionUi() {
   const allBtn = document.getElementById("lecture-all-btn");
   const helper = document.getElementById("lecture-select-helper");
   if (allBtn) allBtn.textContent = checked.length === all.length && all.length ? "전체 해제" : "전체 선택";
+  WordUI.countGroups();
   if (helper) {
-    helper.classList.toggle("has-error", checked.length === 0);
     helper.textContent = checked.length
       ? `${checked.length}개 강을 선택했어요.`
-      : "한 개 이상의 강을 선택해 주세요. 여러 강도 함께 선택할 수 있어요.";
+      : "여러 강을 함께 선택할 수 있어요.";
   }
 }
 
@@ -5951,7 +5942,7 @@ function updateExampleTestBtn() {
   const lecCbs = [...document.querySelectorAll(".lec-cb:checked")].map(c => c.value);
   let wordsForEx = ws.words;
   if (hasLec && lecCbs.length === 0) {
-    wrap.innerHTML = `<div style="width:100%;text-align:center;font-size:12px;color:var(--red);margin-top:4px;padding:10px;border:1.5px dashed rgba(192,57,43,0.3);border-radius:8px">시험 범위를 한 강 이상 선택해 주세요</div>`;
+    wrap.innerHTML = "";
     return;
   }
   if (hasLec && lecCbs.length < ws.lectures.length) {
@@ -5962,7 +5953,7 @@ function updateExampleTestBtn() {
   if (hasExample) {
     wrap.innerHTML = `<button class="btn" style="width:100%;padding:13px;font-size:15px;font-weight:700;background:var(--green-bg);color:var(--green);border:1.5px solid rgba(39,174,96,0.3)" onclick="confirmExampleStart('${escapeJs(wsId)}')">예문 테스트 시작하기 →</button>`;
   } else {
-    wrap.innerHTML = `<div style="width:100%;text-align:center;font-size:12px;color:var(--text3);margin-top:4px;padding:10px;border:1.5px dashed var(--border);border-radius:8px">선택한 범위에 예문이 없어요 — 예문 관리에서 추가해주세요</div>`;
+    wrap.innerHTML = "";
   }
 }
 
@@ -6003,9 +5994,9 @@ function updateSelectionSummary(wsId) {
   const id = wsId || el.dataset.wsid;
   const picked = getSelectedWordsFromSelect(id);
   if (!picked) {
-    el.innerHTML = `<strong style="color:var(--red)">시험 범위를 한 강 이상 선택해 주세요.</strong>`;
+    el.textContent = "학습할 강을 한 개 이상 선택하세요.";
     const startBtn = document.getElementById("selected-mode-start-btn");
-    if (startBtn) startBtn.disabled = true;
+    if (startBtn) {startBtn.disabled = true; startBtn.textContent="학습 시작";}
     return;
   }
   const purpose = window._selectedPurpose;
@@ -6015,20 +6006,14 @@ function updateSelectionSummary(wsId) {
     regular: "정규 학습",
     test: "테스트"
   };
-  const levelLabels = {
-    easy: "EASY",
-    basic: "BASIC",
-    typing: "INTER · TYPING",
-    paper: "INTER · PAPER"
-  };
   const purposeLabel = purposeLabels[purpose] || "학습 목적 미선택";
-  const levelLabel = levelLabels[level] || "난이도 미선택";
+  const levelLabel = level ? studyModeLabel(level) : "유형 미선택";
   const selfScore = ["easy", "paper"].includes(level) && purpose === "test" ? " · 자가 채점" : "";
   el.innerHTML = `<strong>${escapeHtml(picked.label)}</strong> · ${picked.words.length}개 · ${purposeLabel} · ${levelLabel}${selfScore}`;
   const startBtn = document.getElementById("selected-mode-start-btn");
   if (startBtn) {
     startBtn.disabled = !purpose || !level;
-    startBtn.textContent = purpose && level ? `${purposeLabel} · ${levelLabel} 시작` : "학습 목적과 난이도를 선택해 주세요";
+    startBtn.textContent = purpose && level ? `${purposeLabel} · ${levelLabel} 시작` : "학습 목적과 문제 유형을 선택해 주세요";
   }
 }
 
@@ -6041,7 +6026,7 @@ function startSelectedLearningMode(wsId) {
   if (!picked) { showToast("범위를 한 강 이상 선택해 주세요"); return; }
   const purpose = window._selectedPurpose;
   const level = window._selectedLevel;
-  if (!purpose || !level) { showToast("학습 목적과 난이도를 선택해 주세요"); return; }
+  if (!purpose || !level) { showToast("학습 목적과 문제 유형을 선택해 주세요"); return; }
 
   if (purpose === "self") {
     startStudyMode(picked.words, picked.label, picked.ws, picked.limit, level, { purpose: "self" });
@@ -6074,13 +6059,11 @@ function getSelectedWords(wsId) {
   if (hasLec && lecCbs.length === 0) return null;
   if (hasLec && lecCbs.length < ws.lectures.length) {
     words = ws.words.filter(w => lecCbs.includes(String(w.lecture)));
-    label = lecCbs.length === 1
-      ? `${ws.name} ${lecCbs[0]}`
-      : `${ws.name} ${lecCbs[0]}~${lecCbs[lecCbs.length - 1]}`;
+    label = ws.name+" "+WordUI.range(lecCbs);
   } else if (hasLec) {
     label = ws.name + " 전체";
   }
-  const cnt = window._selectedCount || "30";
+  const cnt = window._selectedCount || "all";
   let limit = cnt === "all" ? words.length : parseInt(cnt, 10);
   if (limit > words.length) limit = words.length;
   return { ws, words, label, limit };
@@ -6176,7 +6159,7 @@ function confirmStart(wsId) {
   const picked = getSelectedWords(wsId);
   if (!picked) { showToast("시험 범위를 한 강 이상 선택해 주세요"); return; }
   if (picked.words.length < 4) { showToast("선택한 범위의 단어가 너무 적어요 (최소 4개)"); return; }
-  _doStartQuiz(picked.words, `[BASIC] ${picked.label}`, picked.ws, picked.limit);
+  _doStartQuiz(picked.words, `[4지선다] ${picked.label}`, picked.ws, picked.limit);
 }
 
 // ════════════════════════════════════════════
@@ -6329,7 +6312,7 @@ function renderExampleQuestion() {
 
 function _doStartQuiz(words, label, ws, limit, options = {}) {
   const q = STATE.quiz;
-  const max = limit || Math.min(words.length, 30);
+  const max = limit || words.length;
 
   q.words = shuffle(words).slice(0, max);
   q.allWords = ws.words;
@@ -6346,7 +6329,7 @@ function _doStartQuiz(words, label, ws, limit, options = {}) {
 
   document.getElementById("quiz-topbar-title").textContent = label;
   showScreen("quiz-screen");
-  if (q.context !== "mastery") window.startTestSound?.("quiz-screen", q);
+  window.startTestSound?.("quiz-screen",q,WordUI.sound());
   renderQuestion();
 }
 
@@ -6371,7 +6354,7 @@ function renderQuestion() {
 
   const distractors = getUniqueDistractors(word, q.allWords, candidate => candidate.meaning);
   if (distractors.length < 3) { stopQuizForInvalidChoices(); return; }
-  if (q.context !== "mastery") window.presentTestWord?.(word.word);
+  window.presentTestWord?.(word.word);
   q.choices = shuffle([word, ...distractors]);
   q.correctIdx = q.choices.indexOf(word);
   q.answered = false;
@@ -6418,7 +6401,10 @@ function pickAnswer(idx) {
   const word = q.words[q.current];
   const isCorrect = idx !== null && idx === q.correctIdx;
   if (isCorrect) q.correct++;
-  else q.wrongList.push(word);
+  else {
+    const answer=idx===null?"":q.isExampleMode?getExampleChoiceLabel(q.choices[idx],q.currentExampleMode):q.choices[idx].meaning;
+    q.wrongList.push({...word,...WordReview.item(word,q.current,answer,q.isExampleMode?"example":"basic"),timedOut:idx===null});
+  }
 
   const practice = q.context === "mastery";
   document.querySelectorAll("#choices .choice-btn").forEach((btn, i) => {
@@ -6479,7 +6465,7 @@ function clearCrazyTimers() {
 }
 
 function startCrazyMode(words, label, mode = "typing", options = {}) {
-  if (!words || !words.length) { showToast("INTER 모드로 학습할 단어가 없어요"); return; }
+  if (!words || !words.length) { showToast("이 방식으로 학습할 단어가 없어요"); return; }
   const c = STATE.crazy;
   clearCrazyTimers();
   c.words = shuffle(words);
@@ -6497,10 +6483,10 @@ function startCrazyMode(words, label, mode = "typing", options = {}) {
   c.resultRecord = null;
 
   c.paperChecks = {};
-  const modeTitle = c.mode === "typing" ? "INTER · TYPING" : "INTER · PAPER";
+  const modeTitle = c.mode === "typing" ? "타이핑" : "직접 쓰기";
   document.getElementById("crazy-topbar-title").textContent = `${label} · ${modeTitle}`;
   showScreen("crazy-screen");
-  window.startTestSound?.("crazy-screen", STATE.crazy);
+  window.startTestSound?.("crazy-screen", STATE.crazy,WordUI.sound());
 
   if (c.mode === "typing") {
     c.phase = "ready";
@@ -6757,9 +6743,9 @@ function submitCrazyTypingAnswer(timedOut) {
   const input = document.getElementById("crazy-typing-input");
   const rawAnswer = input?.value || "";
   const answer = rawAnswer.trim().replace(/\s+/g, " ");
-  const isCorrect = getCrazyAcceptedMeanings(word).includes(normalizeCrazyMeaning(answer));
+  const isCorrect = WordReview.isRight(word,answer);
 
-  c.answers.push({ word, answer, isCorrect, timedOut: Boolean(timedOut && !answer) });
+  c.answers.push({ word, answer, isCorrect, extra:WordReview.isExtra(word,answer), timedOut: Boolean(timedOut && !answer) });
   if (isCorrect) c.correct++;
   else c.wrongList.push(word);
 
@@ -6788,7 +6774,7 @@ function finishCrazyPaperMode() {
   const el = document.getElementById("crazy-result-content");
   el.innerHTML = `
     <div class="result-hero">
-      <div class="grade-text">INTER · PAPER 작성 완료</div>
+      <div class="grade-text">직접 쓰기 완료</div>
       <div class="grade-sub">${escapeHtml(c.setName)} · ${c.words.length}단어</div>
       <div style="font-size:13px;color:rgba(255,255,255,0.78)">종이에 쓴 답을 확인하고 각 단어를 O/X로 채점하세요.</div>
     </div>
@@ -6838,12 +6824,12 @@ async function finishCrazyPaperScoring() {
     return;
   }
   const correct = c.words.filter((_, index) => c.paperChecks[index] === true).length;
-  const wrongList = c.words.filter((_, index) => c.paperChecks[index] !== true);
+  const wrongList = c.words.flatMap((w,i)=>c.paperChecks[i]?[]:[WordReview.item(w,i,"X · 자가 채점","paper")]);
   const rec = {
     id: Date.now().toString(),
     studentCode: STATE.user.code,
     studentName: STATE.user.name,
-    setName: `[INTER · PAPER · 자가 채점] ${c.setName}`,
+    setName: `[직접 쓰기 · 자가 채점] ${c.setName}`,
     total: c.words.length,
     correct,
     wrong: c.words.length - correct,
@@ -6872,18 +6858,14 @@ async function finishCrazyTypingMode() {
   c.phase = "finished";
 
   const total = c.words.length;
-  const wrongDetails = c.answers
-    .filter(item => !item.isCorrect)
-    .map(item => ({
-      ...item.word,
-      attempt: item.answer || "",
-      timedOut: item.timedOut
-    }));
+  const wrongDetails = c.answers.flatMap((a,i)=>a.isCorrect?[]:[{
+    ...WordReview.item(a.word,i,a.answer,"typing"),timedOut:a.timedOut
+  }]);
   const rec = {
     id: Date.now().toString(),
     studentCode: STATE.user.code,
     studentName: STATE.user.name,
-    setName: `[INTER · TYPING] ${c.setName}`,
+    setName: `[타이핑] ${c.setName}`,
     total,
     correct: c.correct,
     wrong: total - c.correct,
@@ -6896,10 +6878,10 @@ async function finishCrazyTypingMode() {
     renderCrazyTypingResult(rec);
     showScreen("crazy-result-screen");
   });
-  showBusy("INTER 결과 저장 중...");
+  showBusy("타이핑 결과 저장 중...");
   try {
     const recordSaved = await saveRecord(rec);
-    if (!recordSaved) showToast("INTER 기록 저장에 실패했어요");
+    if (!recordSaved) showToast("타이핑 기록 저장에 실패했어요");
     if (c.wrongList.length) {
       await loadWrongWords(true);
       const wrongSaved = await mergeWrongWords(c.wrongList);
@@ -6914,7 +6896,6 @@ function renderCrazyTypingResult(rec) {
   const c = STATE.crazy;
   const pct = Math.round((rec.correct / Math.max(1, rec.total)) * 100);
   const deg = Math.round((pct / 100) * 360);
-  const wrongAnswers = c.answers.filter(item => !item.isCorrect);
   const grade = pct === 100 ? "🏆 뜻 만점!" : pct >= 80 ? "⚡ 훌륭해요!" : pct >= 60 ? "⌨️ 조금만 더!" : "💪 다시 도전!";
   const el = document.getElementById("crazy-result-content");
 
@@ -6936,34 +6917,14 @@ function renderCrazyTypingResult(rec) {
       </div>
     </div>
 
-    ${wrongAnswers.length ? `
-      <div class="section-header"><span class="section-title">틀린 뜻 (${wrongAnswers.length}개)</span></div>
-      <div class="card crazy-answer-list">
-        ${wrongAnswers.map(item => {
-          const reason = item.answer
-            ? "입력한 뜻이 등록된 정답 뜻과 달라요."
-            : "제한 시간 안에 한국어 뜻이 입력되지 않았어요.";
-          return `
-            <div class="card-row no-hover">
-              <div>
-                <div class="card-main">정답 뜻: ${escapeHtml(item.word?.meaning || "")}</div>
-                <div class="card-sub">제시 단어: <span style="font-family:'Playfair Display',serif">${escapeHtml(item.word?.word || "")}</span></div>
-                <div class="crazy-typed-answer is-wrong">내 입력: ${item.answer ? escapeHtml(item.answer) : "미입력"}</div>
-                <div class="crazy-answer-reason">판정: ${reason}</div>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    ` : `<div class="card"><div class="card-row no-hover"><div class="card-main">모든 한국어 뜻을 정확하게 입력했어요! 🎉</div></div></div>`}
-
-    ${answerKeyHtml(c.words)}
+    ${WordReview.gradeCards(c.words,rec,c.answers)}
     <div class="result-btns" style="flex-wrap:wrap;margin-top:14px">
       <button class="btn btn-primary" onclick="restartCrazyMode()">↺ 같은 범위 다시 하기</button>
       <button class="btn btn-ghost" onclick="goHome()">홈으로</button>
     </div>
     <p class="form-hint" style="text-align:center;margin-top:12px">결과와 틀린 단어가 자동으로 기록됐어요.</p>
   `;
+  WordReview.bindResult(el,rec,true);
 }
 
 function crazyResultGrade(pct, rec) {
@@ -7043,7 +7004,7 @@ function createCrazyResultCardBlob() {
   ctx.font = "700 25px 'Noto Sans KR', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("INTER · TYPING", 255, 149);
+  ctx.fillText("타이핑", 255, 149);
 
   ctx.fillStyle = "rgba(255,255,255,0.62)";
   ctx.font = "700 22px 'Noto Sans KR', sans-serif";
@@ -7161,7 +7122,7 @@ function createCrazyResultCardBlob() {
 
 function crazyResultImageFile(blob) {
   const rec = STATE.crazy.resultRecord;
-  const base = `${rec?.studentName || "학생"}-${STATE.crazy.setName || "단어"}-INTER-TYPING-결과`
+  const base = `${rec?.studentName || "학생"}-${STATE.crazy.setName || "단어"}-타이핑-결과`
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, "-")
     .slice(0, 80);
@@ -7181,7 +7142,7 @@ function downloadCrazyResultImage(blob) {
 }
 
 async function copyCrazyTypingResultImage() {
-  if (!STATE.crazy.resultRecord) { showToast("복사할 INTER 결과가 없어요"); return; }
+  if (!STATE.crazy.resultRecord) { showToast("복사할 타이핑 결과가 없어요"); return; }
   let blob;
   try {
     blob = createCrazyResultCardBlob();
@@ -7206,10 +7167,10 @@ async function copyCrazyTypingResultImage() {
 
 async function shareCrazyTypingResult() {
   const rec = STATE.crazy.resultRecord;
-  if (!rec) { showToast("공유할 INTER 결과가 없어요"); return; }
+  if (!rec) { showToast("공유할 타이핑 결과가 없어요"); return; }
   const pct = Math.round((rec.correct / Math.max(1, rec.total)) * 100);
   const text = [
-    "[INTER · TYPING 결과]",
+    "[타이핑 결과]",
     `학생: ${rec.studentName}`,
     `범위: ${STATE.crazy.setName}`,
     `총 ${rec.total}문제 · 정답 ${rec.correct}개 · 오답 ${rec.wrong}개 · ${pct}%`,
@@ -7221,15 +7182,15 @@ async function shareCrazyTypingResult() {
   try {
     blob = createCrazyResultCardBlob();
   } catch (error) {
-    clipCopy(text, "INTER 결과를 복사했어요!");
+    clipCopy(text, "타이핑 결과를 복사했어요!");
     return;
   }
   const file = crazyResultImageFile(blob);
-  const shareData = { title: "INTER · TYPING 결과", text, files: [file] };
+  const shareData = { title: "타이핑 결과", text, files: [file] };
   if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
     try {
       await navigator.share(shareData);
-      showToast("INTER 결과 이미지를 공유했어요!");
+      showToast("타이핑 결과 이미지를 공유했어요!");
       return;
     } catch (error) {
       if (error?.name === "AbortError") return;
@@ -7244,7 +7205,7 @@ function restartCrazyMode() {
 }
 
 function exitCrazyMode() {
-  const modeLabel = STATE.crazy.mode === "typing" ? "INTER · TYPING" : "INTER · PAPER";
+  const modeLabel = STATE.crazy.mode === "typing" ? "타이핑" : "직접 쓰기";
   if (!confirm(`${modeLabel}를 그만할까요? 현재 진행 내용은 저장되지 않아요.`)) return;
   clearCrazyTimers();
   STATE.crazy.phase = "idle";
@@ -7252,6 +7213,9 @@ function exitCrazyMode() {
 }
 
 async function saveRecord(rec) {
+  for(const w of rec.wrongWords||[]){
+    if(w.index!=null&&w.wasWrong===undefined)w.wasWrong=STATE.wrongWords.some(x=>x.word===w.word);
+  }
   const row = {
     id: rec.id,
     student_code: rec.studentCode,
@@ -7260,7 +7224,7 @@ async function saveRecord(rec) {
     total: rec.total,
     correct: rec.correct,
     wrong: rec.wrong,
-    wrong_words: rec.wrongWords || [],
+    wrong_words: WordReview.pack(rec),
     date: rec.date
   };
   const ok = await sbPost("records", row, true);
@@ -7268,7 +7232,7 @@ async function saveRecord(rec) {
 
   // 로컬 캐시 갱신
   const mergedMap = new Map();
-  [rec, ...STATE.records].forEach(r => { if (r && r.id) mergedMap.set(String(r.id), r); });
+  [...STATE.records, rec].forEach(r => { if (r && r.id) mergedMap.set(String(r.id), r); });
   STATE.records = [...mergedMap.values()].sort((a, b) => Number(b.id) - Number(a.id));
   lset("records", STATE.records);
   cset("records", STATE.records);
@@ -7348,7 +7312,7 @@ function renderResult(rec) {
   el.innerHTML = `
     <div class="result-hero">
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
-        <button class="copy-btn" onclick='copyWrong(${JSON.stringify(rec).replace(/'/g, "&apos;")})'>📋 결과 복사</button>
+        <button class="copy-btn" id="wf-copy-result">📋 결과 복사</button>
       </div>
       <div class="score-circle" style="background:conic-gradient(rgba(255,255,255,0.8) ${deg}deg, rgba(255,255,255,0.15) 0deg)">
         <div class="score-inner">
@@ -7364,29 +7328,19 @@ function renderResult(rec) {
       </div>
     </div>
 
-    ${rec.wrongWords.length ? `
-      <div class="wrong-section">
-        <div class="wrong-header"><span class="wrong-title">틀린 단어 (${rec.wrongWords.length}개)</span></div>
-        ${rec.wrongWords.map(w => `
-          <div class="wrong-item">
-            <span class="wrong-word">${escapeHtml(w.word)}</span>
-            <span class="wrong-meaning">${escapeHtml(w.meaning)}</span>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-
-    ${answerKeyHtml(STATE.quiz.words)}
+    ${WordReview.gradeCards(STATE.quiz.words,rec)}
     <div class="result-btns" style="flex-wrap:wrap">
       <button class="btn btn-primary" onclick="openSelectScreen('${escapeJs(STATE.quiz.wsId || '')}')">🔄 다시 풀기</button>
       ${rec.wrongWords.length >= 1 ? `<button class="btn btn-accent" style="flex:1;min-width:140px" onclick="startWrongOnlyQuiz()">❌ 틀린 단어만</button>` : ""}
       <button class="btn btn-ghost" style="width:100%" onclick="goHome()">← 목록으로</button>
     </div>
   `;
+  document.getElementById("wf-copy-result").onclick=()=>copyWrong(rec);
+  WordReview.bindResult(el,rec,false);
 }
 
 function startWrongOnlyQuiz() {
-  const words = STATE.quiz.wrongList;
+  const words = STATE.quiz.wrongList.map(({word,meaning,lecture})=>({word,meaning,lecture}));
   if (!words || words.length < 1) { showToast("틀린 단어가 없어요!"); return; }
   const allWords = STATE.wordsets.flatMap(ws => ws.words);
   const pool = allWords.length >= 4 ? allWords : words;
@@ -7434,7 +7388,7 @@ function fallbackCopy(text, msg) {
 function adminTab(name, btn) {
   window.stopVoicePreview?.();
   ensureWorksheetAdminUI();
-  ["students", "wordsets", "records", "settings", "worksheets", "examples", "audio", "stepfit"].forEach(t => {
+  ["students", "wordsets", "records", "settings", "worksheets", "examples", "audio", "stepfit", "wfreview"].forEach(t => {
     const el = document.getElementById("admin-" + t);
     if (el) el.style.display = (t === name ? "block" : "none");
   });
@@ -7443,6 +7397,7 @@ function adminTab(name, btn) {
   const title = document.getElementById("admin-current-title");
   if (title) title.textContent = btn?.dataset?.title || btn?.textContent?.trim() || "관리자";
   if (name === "stepfit") StepFit.admin();
+  if (name === "wfreview") WordReview.admin();
   if (name === "records") renderAdminRecords();
   if (name === "audio") {
     if (window.renderAdminAudio && window.loadAudioIndex && window.spokenForm) renderAdminAudio();
@@ -7460,6 +7415,7 @@ async function renderAdmin() {
   renderAdminSettings();
   renderAdminWorksheets(false);
   renderAdminExamples(false);
+  if (document.querySelector('.admin-tab.active[data-title="WORD FIT 참작"]')) await WordReview.admin();
   if (document.querySelector('.admin-tab.active[data-title="STEP FIT"]')) await StepFit.admin();
 }
 
@@ -7722,7 +7678,7 @@ function renderAdminStudents() {
       <div class="admin-step-label">NEW STUDENT</div>
       <div class="admin-step-title">학생 등록</div>
       <div class="form-row">
-        <input class="form-input" id="new-s-code" placeholder="학생 코드 (예: st001)" style="max-width:140px">
+        <input class="form-input" id="new-s-code" placeholder="학생 코드 · 끝 4자리로 로그인" style="max-width:230px">
         <input class="form-input" id="new-s-name" placeholder="이름">
         <button class="btn btn-success" onclick="addStudent()">추가</button>
       </div>
@@ -7769,6 +7725,7 @@ async function addStudent() {
   const name = document.getElementById("new-s-name").value.trim();
 
   if (!code || !name) { showToast("코드와 이름을 모두 입력하세요"); return; }
+  if (!/\d{4}$/.test(code)) { showToast("학생 코드 끝 4자리는 숫자로 입력하세요."); return; }
   if (STATE.students.find(s => s.code === code)) { showToast("이미 있는 코드예요"); return; }
 
   const btn = document.querySelector("#admin-students .btn-success");
@@ -8505,12 +8462,12 @@ function onRecordStudentSearch(value) {
 function getRecordModeLabel(record) {
   const title = String(record?.setName || "");
   if (title.includes("정규 학습")) return "정규 학습";
-  if (title.includes("INTER · TYPING")) return "INTER · TYPING";
-  if (title.includes("INTER · PAPER")) return "INTER · PAPER";
-  if (title.includes("[BASIC]")) return "BASIC 테스트";
-  if (title.includes("[EASY")) return "EASY 테스트";
+  if (/INTER · TYPING|^\[타이핑\]/.test(title)) return "타이핑";
+  if (/INTER · PAPER|^\[직접 쓰기/.test(title)) return "직접 쓰기";
+  if (/^\[(BASIC|4지선다)\]/.test(title)) return "4지선다 테스트";
+  if (/^\[(EASY|O\/X)/.test(title)) return "O/X 테스트";
   if (title.includes("타이핑 숙지") || title.includes("카드 숙지")) return "정규 학습";
-  if (title.toLowerCase().includes("crazy") || title.includes("뜻 타이핑")) return "INTER · TYPING";
+  if (title.toLowerCase().includes("crazy") || title.includes("뜻 타이핑")) return "타이핑";
   if (title.includes("오답 재시험")) return "오답 재시험";
   return "테스트";
 }
@@ -8520,7 +8477,7 @@ function getRecordCalendarSummary(record) {
   let label = String(record?.setName || "단어장").trim();
 
   label = label
-    .replace(/^\[(?:INTER · TYPING|INTER · PAPER · 자가 채점|EASY(?: · 자가 채점)?|BASIC|정규 학습[^\]]*|Crazy 뜻 타이핑|타이핑 숙지|카드 숙지|숙지)\]\s*/i, "")
+    .replace(/^\[(?:타이핑|직접 쓰기 · 자가 채점|4지선다|O\/X(?: · 자가 채점)?|INTER · TYPING|INTER · PAPER · 자가 채점|EASY(?: · 자가 채점)?|BASIC|정규 학습[^\]]*|Crazy 뜻 타이핑|타이핑 숙지|카드 숙지|숙지)\]\s*/i, "")
     .trim();
 
   if (mode === "정규 학습") {
@@ -8797,7 +8754,7 @@ function renderAdminSettings() {
         </div>
         <div class="settings-status">
           <span style="font-size:12px;color:var(--text2)">관리자 코드</span>
-          <strong style="font-size:13px;color:var(--navy)">••••••••</strong>
+          <strong style="font-size:13px;color:var(--navy)">••••</strong>
         </div>
       </section>
 
@@ -9795,12 +9752,9 @@ async function init() {
   initPwaSupport();
   if (CONFIG.DEMO_MODE) {
     const hint = document.querySelector(".login-hint");
-    if (hint) hint.textContent = "로컬 미리보기 · 학생 demo · 관리자 demo-admin";
-    document.getElementById("login-input").placeholder = "미리보기 코드: demo";
+    if (hint) hint.textContent = "미리보기 · 학생 7732 · 관리자 0000";
   }
   await loadStudents(false);
-  const loginInput = document.getElementById("login-input");
-  if (loginInput) loginInput.addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
   document.addEventListener("keydown", e => {
     const activeTag = document.activeElement?.tagName;
     if (["INPUT", "TEXTAREA", "BUTTON", "SELECT"].includes(activeTag)) return;
@@ -9924,6 +9878,8 @@ function initPwaSupport() {
 <script src="./stepfit/store.js"></script>
 <script src="./stepfit/app.js"></script>
 <script src="./stepfit/admin.js"></script>
+<script src="./wordfit/ui.js"></script>
+<script src="./wordfit/review.js"></script>
 <script>init();</script>
 </body>
 </html>

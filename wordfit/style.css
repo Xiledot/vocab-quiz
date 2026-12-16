@@ -1,0 +1,68 @@
+.wf-login {width:100%;min-height:54px;background:#10654f;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
+.wf-dots {display:flex;justify-content:center;gap:10px;margin:20px 0}
+.wf-dots span {display:grid;place-items:center;border-radius:12px;background:#e5f1eb;color:#10654f;width:48px;height:54px}
+#wf-open:focus-visible,.wf-group summary:focus-visible {outline:3px solid #80bba8;outline-offset:3px}
+.wf-span {font-size:12px;color:var(--text2)}
+#select-content {max-width:700px;padding:20px 16px 50px}
+#select-content .selection-wordbook-hero,.student-home-intro {background:#104e43;border-radius:20px;padding:22px;color:white}
+.selection-wordbook-name,.student-home-intro h2,.student-home-intro .student-home-title {color:#fff}
+.selection-wordbook-eyebrow,.selection-wordbook-meta,.student-home-intro p,.student-home-intro .student-home-desc {color:#c7ebe1}
+.selection-wordbook-hero:after {border:22px solid #ffffff0e}
+.selection-section-kicker {color:#10654f}
+.lecture-select-box {background:white;padding:12px;border-radius:16px}
+.lecture-option-copy {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.lecture-option {padding:10px;overflow-wrap:anywhere}
+.lecture-option-count {font-size:12px;color:#71695d}
+.lecture-option .lec-cb {accent-color:#10654f;width:17px;height:17px;flex:none}
+#select-content .lecture-option:has(:checked),#select-content .difficulty-option.selected,#select-content .learning-purpose.selected {border-color:#10654f;background:#e5f3ec}
+.wf-group {border-bottom:1px solid #edeae4;padding:0 3px}
+.wf-group summary {display:flex;align-items:center;gap:10px;min-height:48px;list-style:none;cursor:pointer;overflow-wrap:anywhere}
+.wf-group summary::-webkit-details-marker {display:none}
+.wf-group summary:after {content:"＋";color:#10654f;font-weight:800}
+.wf-group[open] summary:after {content:"−"}
+.wf-group summary b {font-size:14px}
+.wf-group small {margin-left:auto;font-size:12px;white-space:nowrap;color:#69665f}
+.wf-group.picked :is(small,b) {color:#10654f;font-weight:800}
+.wf-group :is(button,.lecture-select-grid) {margin-bottom:10px}
+#select-content .difficulty-option,#select-content .learning-purpose {min-height:0;padding:14px;word-break:keep-all;border-radius:14px}
+#select-content .selected::after {display:none}
+#select-content .difficulty-name {margin-top:0}
+#select-content .difficulty-desc,#select-content .learning-purpose-desc {font-size:12px}
+#select-content .count-option {min-height:46px}
+#select-content .count-option.selected,#select-content #selected-mode-start-btn,#study-content .btn-primary,#mastery-content .btn-primary {background:#10654f;color:white;border-color:#10654f}
+#select-content .selection-summary {background:white;border-radius:12px;word-break:keep-all}
+#select-content .learning-purpose-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+#select-content .difficulty-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+#select-content .lecture-select-helper {margin-bottom:0;color:#5b685f}
+:is(#result-screen,#crazy-result-screen,#mastery-result-screen) .result-hero {background:#104e43;border-radius:20px}
+:is(#study-screen,#mastery-screen,#quiz-screen) :is(.self-study-card,.choice-btn,.mastery-card) {border-radius:16px}
+:is(#study-screen,#mastery-screen) .self-study-kicker {color:#10654f}
+.wf-claim {display:block;border:1px solid #cfb18a;border-radius:10px;padding:10px 12px;margin:10px auto;color:#84460e;background:#fffaed;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.wf-credit {color:#964a00;font-size:13px}
+.wf-controls {display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.wf-review p {overflow-wrap:anywhere;margin:6px 0;font-size:14px}
+.wf-review .sf-panel {padding:15px}
+.wf-review h2 {margin:18px 0 8px}
+.wf-review .sf-answer .sf-secondary {margin-top:4px}
+@media(max-width:550px){
+ #select-content .learning-purpose {padding:14px 3px;text-align:center}
+ #select-content .learning-purpose-desc {display:none}
+ #select-content .learning-purpose-name {font-size:14px}
+ #select-content .difficulty-option {padding:12px}
+ #select-content .count-option {padding:8px 4px;font-size:14px}
+ :is(#study-screen,#mastery-screen,#quiz-screen,#crazy-screen,#home-screen) .topbar {padding:0 10px}
+ :is(#study-screen,#mastery-screen,#quiz-screen,#crazy-screen,#home-screen) .topbar .btn-ghost {font-size:11px;padding:9px 6px}
+ .test-sound {margin:0 5px}
+ .test-sound span {display:none}
+ .wf-claim {min-height:42px}
+}
+.student-home-intro .student-home-sub {color:#d8f1e9}
+.student-home-intro .btn-ghost {color:white;background:#ffffff10;border-color:#ffffff66}
+.student-home-intro .btn-ghost:hover {background:#ffffff24}
+.student-ws-grid .ws-card {border-radius:16px;border-color:#dfdbd1}
+#mastery-result-screen .mastery-result-hero {background:#104e43}
+.wf-find {color:var(--navy);font-size:16px;width:100%;padding:12px 14px;background:#faf9f5;border:1px solid var(--border);border-radius:10px}
+.wf-find:focus {outline:2px solid #10654f}
+.wf-group [hidden],.wf-group[hidden] {display:none}
+.wf-none {font-size:14px;text-align:center;padding:18px}
+.wf-credit-note {margin:14px 0;color:#ffdbab;overflow-wrap:anywhere;font-size:14px}
