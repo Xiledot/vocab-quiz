@@ -270,17 +270,9 @@ const StepFit = (() => {
     if(!running)return;
     const r=log.draft;
     if(r.limit&&Date.now()>=r.deadline){finish(true);return;}
-    if(r.pos+delta>=r.ids.length) {
-      const empty=r.ids.filter(i=>!String(r.answers[i]??"").trim());
-      if(empty.length){
-        dialog(`<h2>미입력 ${empty.length}문제</h2><p class="sf-note">미입력은 오답 처리되고 참작할 수 없어요.</p>
-          <button data-act="fill" data-i="${r.ids.indexOf(empty[0])}" class="sf-primary">빈 문제로 이동</button>
-          <button data-act="submit" class="sf-link">그대로 제출하기</button>`);
-      }else finish(false);
-    }else{
-      r.pos=Math.max(0,r.pos+delta);
-      question();
-    }
+    if(r.pos+delta>=r.ids.length)return finish(false);
+    r.pos=Math.max(0,r.pos+delta);
+    question();
   }
   function finish(expired){
     if(!log?.draft)return;
@@ -314,7 +306,7 @@ const StepFit = (() => {
     const item=terms()[i], tag=R.verdict(r,i,db.review);
     const decision=db.review[r.id+":"+i];
     const alternatives=db.extras[lesson+":"+i]||[];
-    return `<article class="sf-panel sf-answer" id="sf-a-${i}">
+    return `<article class="sf-panel sf-answer ${R.valid(tag)?"sf-correct":"sf-incorrect"}" id="sf-a-${i}">
       <div class="sf-line"><b>${j+1}. ${esc(item.word)}</b><span class="sf-badge sf-${tag}">${gradeLabel[tag]}</span></div>
       ${step===2?`<p>문제　${esc(item.meaning)} <button class="sf-listen" data-act="listen" data-i="${i}">발음 듣기</button></p>`:""}
       <p class="sf-${tag}">내 답　${esc(typed(terms(),r,i,step)||"미입력")}</p>
@@ -393,8 +385,6 @@ const StepFit = (() => {
       case "start":start();break;
       case "prev":move(-1);break;
       case "next":move(1);break;
-      case "fill":sheet.close();log.draft.pos=+i;question();break;
-      case "submit":finish(false);break;
       case "chooseAnswer":{
         const r=log.draft;
         r.answers[r.ids[r.pos]]=+id;

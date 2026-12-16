@@ -114,6 +114,8 @@ body:has(#sf-sheet[open]) {overflow:hidden}
 .sf-credit,.sf-amber {color:#a04b0a}
 .sf-red,.sf-wrong,.sf-empty {color:#b33226}
 .sf-badge {border-radius:7px;background:#f8f6ef;padding:5px 9px;font-size:12px;font-weight:700;flex-shrink:0}
+.sf .sf-answer.sf-correct {background:#e8f6ed;border-color:#b9dfc9}
+.sf .sf-answer.sf-incorrect {background:#ffedeb;border-color:#f1c4c0}
 .sf-answer p,.sf-groups p {font-size:14px;margin:7px 0}
 .sf-answer .sf-secondary {width:100%;margin-top:6px}
 .sf-stats {display:flex!important;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
