@@ -1,0 +1,109 @@
+name: WORD FIT Heart audio
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      rebuild_id:
+        description: '개별 재생성용 발음 ID (빈칸이면 신규 단어만 생성)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: wordfit-heart
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards: ${{ steps.words.outputs.shards }}
+      count: ${{ steps.words.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: words
+        env:
+          REBUILD_ID: ${{ inputs.rebuild_id }}
+        run: node tools/plan.cjs
+      - uses: actions/upload-artifact@v4
+        if: steps.words.outputs.count != '0'
+        with:
+          name: plan
+          path: plan
+          retention-days: 1
+
+  render:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Kokoro and verify model
+        run: |
+          pip install --quiet -r tools/requirements.txt
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -fsSL --retry 4 "$base/kokoro-v1.0.onnx" -o kokoro-v1.0.onnx
+          curl -fsSL --retry 4 "$base/voices-v1.0.bin" -o voices-v1.0.bin
+          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum -c -
+          echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum -c -
+      - run: python tools/heart.py plan/${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clips-${{ matrix.shard }}
+          path: clips/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clips-*
+          merge-multiple: true
+          path: clips
+      - run: python tools/merge.py ${{ needs.plan.outputs.count }}
+      - name: Publish validated audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh WORD FIT Heart audio (${{ needs.plan.outputs.count }} clips)"
+            git push origin HEAD:main
+          fi
+      - name: Deploy via Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
