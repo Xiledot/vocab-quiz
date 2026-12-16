@@ -2457,6 +2457,12 @@ body {
   .selection-wordbook-hero { padding: 18px; }
   .selection-wordbook-name { font-size: 19px; }
 }
+.audio-stat { display:grid; gap:4px; cursor:pointer; text-align:left; font:inherit; }
+.audio-stat[aria-pressed="true"] { border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); }
+.audio-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding:14px 0; font-size:14px; overflow-wrap:anywhere; }
+.audio-row .btn, #admin-audio a { font-size:12px; min-height:40px; padding:8px 12px; text-decoration:none; }
+.audio-pages { display:flex; gap:18px; align-items:center; justify-content:center; margin-top:14px; font-size:13px; }
+#admin-audio .admin-page-desc { word-break:keep-all; line-height:1.65; }
 </style>
 </head>
 <body>
@@ -2684,6 +2690,7 @@ body {
           <button class="admin-tab active" data-title="학생 관리" onclick="adminTab('students',this)">학생 관리</button>
           <button class="admin-tab" data-title="단어장 관리" onclick="adminTab('wordsets',this)">단어장</button>
           <button class="admin-tab" data-title="학습 기록" onclick="adminTab('records',this)">학습 기록</button>
+          <button class="admin-tab" data-title="발음 관리" onclick="adminTab('audio',this)">발음 관리</button>
           <button class="admin-tab" data-title="설정" onclick="adminTab('settings',this)">설정</button>
         </nav>
         <div class="admin-sidebar-footer">
@@ -2699,6 +2706,7 @@ body {
           <div id="admin-students"></div>
           <div id="admin-wordsets" style="display:none"></div>
           <div id="admin-records" style="display:none"></div>
+          <div id="admin-audio" style="display:none"></div>
           <div id="admin-settings" style="display:none"></div>
         </div>
       </main>
@@ -2754,6 +2762,9 @@ body {
 
 <div id="toast"></div>
 
+<script src="./pronunciation.js"></script>
+<script src="./heart-player.js"></script>
+<script src="./heart-admin.js"></script>
 <script>
 // ════════════════════════════════════════════
 // 설정
@@ -3363,110 +3374,6 @@ window.addEventListener("orientationchange", () => {
   }
 });
 
-// 기본값은 시험마다 새로 적용한다. 웹에서는 벨소리 스위치를 직접 읽을 수 없다.
-let testSound = null;
-
-function startTestSound(screenId) {
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  const mobile = navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  const session = navigator.audioSession;
-  const previousType = session?.type;
-  let mode = mobile ? "off" : "on";
-  if (mobile && session) {
-    try {
-      session.type = "ambient";
-      if (session.type === "ambient") mode = "auto";
-    } catch { /* 자동 모드를 지원하지 않으면 무음으로 시작 */ }
-  }
-  const controls = document.createElement("div");
-  controls.className = "test-sound";
-  controls.setAttribute("role", "group");
-  controls.setAttribute("aria-label", "미국식 발음");
-  controls.innerHTML = `<span></span>
-    <button type="button" data-mode="on" aria-label="발음 켜기">ON</button>
-    <button type="button" data-mode="off" aria-label="발음 끄기">OFF</button>`;
-  const bar = document.querySelector(`#${screenId} .topbar`);
-  bar.insertBefore(controls, bar.lastElementChild);
-  testSound = { controls, mode, previousType, word: "", utterance: null };
-  updateTestSoundControls();
-  controls.onpointerdown = event => event.preventDefault(); // 타이핑 키보드 유지
-  controls.onclick = event => {
-    const next = event.target.dataset.mode;
-    if (!next || next === testSound.mode) return;
-    stopTestSpeech();
-    testSound.mode = next;
-    if (session) {
-      try { session.type = next === "on" ? "playback" : previousType; }
-      catch { /* 브라우저가 허용하는 기본 오디오 경로 사용 */ }
-    }
-    updateTestSoundControls();
-    if (next === "on") speakTestWord();
-  };
-}
-
-function updateTestSoundControls() {
-  const { controls, mode } = testSound;
-  controls.querySelector("span").textContent = mode === "auto" ? "발음 자동" : "발음";
-  controls.querySelectorAll("button").forEach(button => {
-    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-  });
-}
-
-function stopTestSpeech() {
-  if (!testSound?.utterance) return;
-  testSound.utterance = null;
-  window.speechSynthesis.cancel();
-}
-
-function clearTestWord() {
-  if (!testSound) return;
-  stopTestSpeech();
-  testSound.word = "";
-}
-
-function endTestSound() {
-  if (!testSound) return;
-  clearTestWord();
-  testSound.controls.remove();
-  if (testSound.previousType) {
-    try { navigator.audioSession.type = testSound.previousType; } catch {}
-  }
-  testSound = null;
-}
-
-function presentTestWord(word) {
-  if (!testSound) return;
-  clearTestWord();
-  testSound.word = word;
-  speakTestWord();
-}
-
-function speakTestWord() {
-  if (!testSound.word || testSound.mode === "off" || document.hidden) return;
-  const speech = window.speechSynthesis;
-  const item = new SpeechSynthesisUtterance(testSound.word);
-  item.lang = "en-US";
-  item.rate = 1;
-  const voice = speech.getVoices().find(v => /^en[-_]US$/i.test(v.lang));
-  if (voice) item.voice = voice;
-  testSound.utterance = item;
-  item.onend = () => {
-    if (testSound?.utterance === item) testSound.utterance = null;
-  };
-  item.onerror = () => {
-    if (testSound?.utterance !== item) return;
-    testSound.utterance = null;
-    testSound.mode = "off";
-    updateTestSoundControls();
-    showToast("발음을 재생할 수 없어요. 영어 음성과 미디어 음량을 확인해 주세요.");
-  };
-  try { speech.speak(item); } catch { item.onerror(); }
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopTestSpeech();
-});
-
 // 자동 채점 결과는 즉시 저장하고, 정답과 점수는 직접 확인할 때만 그린다.
 function waitForAnswerReview(total, reveal, selfScored = false) {
   document.getElementById("test-finished-info").textContent =
@@ -3492,7 +3399,7 @@ function answerKeyHtml(words) {
 }
 
 function showScreen(id) {
-  endTestSound();
+  window.endTestSound?.();
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   const masteryTyping = id === "mastery-screen" && ["typing", "typing-test"].includes(STATE.mastery.phase);
@@ -3699,6 +3606,7 @@ async function doLogin() {
 }
 
 function doLogout() {
+  window.stopVoicePreview?.();
   clearTimeout(STATE.quiz.timer);
   clearTimeout(STATE.quiz.autoTimer);
   clearCrazyTimers();
@@ -4135,7 +4043,7 @@ function startStudyMode(words, label, ws, limit, mode = "easy", options = {}) {
   const purposeLabel = STATE.study.purpose === "test" ? "테스트" : "자율 학습";
   document.getElementById("study-topbar-title").textContent = `${label} · ${purposeLabel} · ${studyModeLabel(STATE.study.mode)}`;
   showScreen("study-screen");
-  if (STATE.study.purpose === "test") startTestSound("study-screen");
+  if (STATE.study.purpose === "test") window.startTestSound?.("study-screen", STATE.study);
   renderStudyCard();
 }
 
@@ -4154,7 +4062,7 @@ function renderStudyCard() {
 
   let interaction = "";
   if (s.mode === "easy" && s.purpose === "test" && !s.reviewing) {
-    presentTestWord(currentWord.word);
+    window.presentTestWord?.(currentWord.word);
     interaction = `
       <div class="self-study-card">
         <div class="self-study-kicker">EASY · CARD CHECK</div>
@@ -5882,6 +5790,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function openSelectScreen(wsId) {
+  window.loadAudioIndex?.().catch(() => {});
   const ws = STATE.wordsets.find(w => w.id === wsId);
   if (!ws) return;
 
@@ -6428,7 +6337,7 @@ function _doStartQuiz(words, label, ws, limit, options = {}) {
 
   document.getElementById("quiz-topbar-title").textContent = label;
   showScreen("quiz-screen");
-  if (q.context !== "mastery") startTestSound("quiz-screen");
+  if (q.context !== "mastery") window.startTestSound?.("quiz-screen", q);
   renderQuestion();
 }
 
@@ -6453,7 +6362,7 @@ function renderQuestion() {
 
   const distractors = getUniqueDistractors(word, q.allWords, candidate => candidate.meaning);
   if (distractors.length < 3) { stopQuizForInvalidChoices(); return; }
-  if (q.context !== "mastery") presentTestWord(word.word);
+  if (q.context !== "mastery") window.presentTestWord?.(word.word);
   q.choices = shuffle([word, ...distractors]);
   q.correctIdx = q.choices.indexOf(word);
   q.answered = false;
@@ -6582,7 +6491,7 @@ function startCrazyMode(words, label, mode = "typing", options = {}) {
   const modeTitle = c.mode === "typing" ? "INTER · TYPING" : "INTER · PAPER";
   document.getElementById("crazy-topbar-title").textContent = `${label} · ${modeTitle}`;
   showScreen("crazy-screen");
-  startTestSound("crazy-screen");
+  window.startTestSound?.("crazy-screen", STATE.crazy);
 
   if (c.mode === "typing") {
     c.phase = "ready";
@@ -6779,7 +6688,7 @@ function renderCrazyPhase() {
       : "단어를 2초 동안 보고 기억해요";
   } else if (c.phase === "reveal") {
     phaseText.textContent = "단어 보기 · 2초";
-    presentTestWord(word.word);
+    window.presentTestWord?.(word.word);
     stageLabel.textContent = "LOOK";
     wordEl.className = "crazy-word";
     wordEl.textContent = word?.word || "";
@@ -6816,7 +6725,7 @@ function completeCrazyPhase() {
   if (c.phase === "countdown") {
     startCrazyPhase("reveal", CRAZY_REVEAL_MS);
   } else if (c.phase === "reveal") {
-    clearTestWord();
+    window.clearTestWord?.({ finishStarted: true });
     startCrazyPhase(c.mode === "typing" ? "type" : "write", c.mode === "typing" ? CRAZY_TYPING_MS : CRAZY_PAPER_WRITE_MS);
   } else if (c.phase === "type") {
     submitCrazyTypingAnswer(true);
@@ -7514,8 +7423,9 @@ function fallbackCopy(text, msg) {
 // 관리자
 // ════════════════════════════════════════════
 function adminTab(name, btn) {
+  window.stopVoicePreview?.();
   ensureWorksheetAdminUI();
-  ["students", "wordsets", "records", "settings", "worksheets", "examples"].forEach(t => {
+  ["students", "wordsets", "records", "settings", "worksheets", "examples", "audio"].forEach(t => {
     const el = document.getElementById("admin-" + t);
     if (el) el.style.display = (t === name ? "block" : "none");
   });
@@ -7524,6 +7434,10 @@ function adminTab(name, btn) {
   const title = document.getElementById("admin-current-title");
   if (title) title.textContent = btn?.dataset?.title || btn?.textContent?.trim() || "관리자";
   if (name === "records") renderAdminRecords();
+  if (name === "audio") {
+    if (window.renderAdminAudio && window.loadAudioIndex && window.spokenForm) renderAdminAudio();
+    else showToast("발음 관리 화면을 불러올 수 없어요. 새로고침해 주세요.");
+  }
   if (name === "worksheets") renderAdminWorksheets(true);
   if (name === "examples") renderAdminExamples(true);
 }
@@ -8424,7 +8338,7 @@ async function saveWs() {
     WS_EDITOR_OPEN = true;
     renderAdminWordsets();
     btnDone(saveBtn);
-    showToast("✅ 단어장 저장됐어요!");
+    showToast("단어장을 저장했어요. 새 발음은 4시간마다 자동으로 생성해요.");
   });
 }
 

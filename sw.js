@@ -1,8 +1,11 @@
-const CACHE_NAME = "word-fit-shell-v1";
+const CACHE_NAME = "word-fit-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./pronunciation.js",
+  "./heart-player.js",
+  "./heart-admin.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
@@ -27,6 +30,20 @@ self.addEventListener("fetch", event => {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
+
+  // New releases must not keep running an older cached audio player.
+  if (/\/(?:pronunciation|heart-player|heart-admin)\.js$/.test(requestUrl.pathname)) {
+    event.respondWith(
+      fetch(request).then(async response => {
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      }).catch(() => caches.match(request))
+    );
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
