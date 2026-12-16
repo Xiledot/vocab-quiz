@@ -1,0 +1,153 @@
+(() => {
+  const {esc,num,clock,names,gradeLabel,timeLabel,typed,kindLabel,dialog}=StepFit;
+  const R=StepRules;
+  const root=document.getElementById("admin-stepfit"), sheet=document.getElementById("sf-sheet");
+  let db, view="progress", lesson=1, groups=[], list=[], showAll=false;
+  const modes={progress:"학습 현황",review:"참작 관리",answers:"추가 정답"};
+  const student=code=>STATE.students.find(x=>x.code===code)?.name||code;
+  const key=(l,r,i)=>r.id+":"+i;
+  const actions={accept:"이번만 인정",add:"정답으로 추가",reject:"오답 처리"};
+  let request=0;
+  async function init(){
+    const token=++request;
+    root.innerHTML='<div class="spinner"></div>';
+    try{
+      const next=await StepStore.load(lesson);
+      if(token!==request||!STATE.user?.isAdmin)return;
+      db=next;render();
+    }catch(e){root.textContent=e.message;}
+  }
+  function claims(){
+    const map=new Map();
+    for(const l of Object.values(db.logs))for(const r of l.rounds){
+      for(const id of Object.keys(r.claims)){
+        const i=+id, decision=db.review[key(l,r,i)];
+        const value=typed(db.book[l.lesson],r,i,l.step);
+        const groupKey=JSON.stringify([l.lesson,l.step,i,R.clean(value),decision]);
+        if(!map.has(groupKey))map.set(groupKey,{n:l.lesson,s:l.step,i,value,decision,entries:[]});
+        map.get(groupKey).entries.push({l,r,i});
+      }
+    }
+    return [...map.values()].sort((a,b)=>Number(!!a.decision)-Number(!!b.decision));
+  }
+  function render(){
+    groups=claims();
+    const count=groups.filter(g=>!g.decision).reduce((n,g)=>n+g.entries.length,0);
+    root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">STEP FIT</div>
+      <div class="admin-page-desc">고단끝 VOCA · 120과 · ${CONFIG.DEMO_MODE?"이 브라우저의 데모 기록":"학생별 학습 현황"}</div></div>
+      <button class="sf-secondary" data-ad="refresh">새로고침</button></div>
+      <div class="sf-pills">${Object.entries(modes).map(([k,v])=>`<button data-ad="tab" data-v="${k}" aria-pressed="${view===k}">${v}${k==="review"?" "+count:""}</button>`).join("")}</div>
+      <div id="sf-admin-list"></div>`;
+    if(view==="progress")progress();else if(view==="review")review();else extras();
+  }
+  function progress(){
+    const students=STATE.students;
+    const status=l=>l?.draft?"이어서":l?kindLabel[R.status(l,db.review).kind]:"미응시";
+    const items=students.map(p=>{
+      const logs=[1,2,3].map(s=>db.logs[p.code+":"+lesson+":"+s]);
+      const completed=logs.filter(l=>status(l)==="완료").length;
+      const count=logs.reduce((n,l)=>n+(l?.rounds||[]).reduce((a,r)=>a+Object.keys(r.claims).length,0),0);
+      return {p,logs,completed,count};
+    });
+    list=items;
+    document.getElementById("sf-admin-list").innerHTML=`
+      <div class="sf-line sf-section"><select id="sf-admin-lesson" aria-label="과 선택">${Array.from({length:120},(_,j)=>`<option value="${j+1}" ${lesson===j+1?"selected":""}>${num(j+1)}과</option>`).join("")}</select>
+        <span>${items.filter(x=>x.completed===3).length} / ${students.length}명 완료</span></div>
+      <input id="sf-admin-name" class="admin-search-field" placeholder="이름 또는 학생 코드 검색" aria-label="학생 검색">
+      <p class="sf-note">STEP을 누르면 회차별 점수, 시간, 답안을 볼 수 있어요.</p>
+      <div class="sf-panel sf-progress-table">
+        <div class="sf-admin-row sf-head"><b>학생</b><span>STEP 1</span><span>STEP 2</span><span>STEP 3</span><span>참작</span></div>
+        ${items.map(({p,logs,completed,count},j)=>`<div class="sf-admin-row" data-student="${j}"><b>${esc(p.name)}<small>${completed}/3 완료</small></b>
+          ${logs.map((l,s)=>`<button class="sf-${R.status(l,db.review).kind}" data-ad="detail" data-i="${j}" data-s="${s}" ${!l?"disabled":""}>${status(l)}</button>`).join("")}<span>${count}</span></div>`).join("")}
+      </div>`;
+    document.getElementById("sf-admin-lesson").onchange=e=>{lesson=+e.target.value;init();};
+    document.getElementById("sf-admin-name").oninput=e=>{
+      const q=e.target.value.trim().toLowerCase();
+      root.querySelectorAll("[data-student]").forEach(row=>{
+        const p=list[row.dataset.student].p;
+        row.hidden=!(p.name+" "+p.code).toLowerCase().includes(q);
+      });
+    };
+  }
+  function detail(l){
+    const book=db.book[l.lesson];
+    dialog(`<h2>${esc(student(l.student))} · ${num(l.lesson)}과</h2>
+      <p class="sf-note">STEP ${l.step} · ${names[l.step]}</p>
+      ${l.draft?`<div class="sf-info">진행 중 · ${l.draft.pos+1}/${l.draft.ids.length} · ${timeLabel(l.draft.limit)}</div>`:""}
+      ${l.rounds.map((r,j)=>`<details class="sf-detail">
+        <summary>${j+1}회 · ${r.full?"전체 시험":"오답 연습"} · ${R.score(r,db.review)}/${r.ids.length}
+          <small>${new Date(r.ended).toLocaleString("ko-KR")}<br>설정 ${timeLabel(r.limit)} · 소요 ${clock(r.elapsed)} ${r.expired?" · 시간 종료":""}</small>
+        </summary>
+        <p class="sf-note">최초 자동 채점 ${Object.values(r.grades).filter(R.valid).length}/${r.ids.length} · 참작 신청 ${Object.keys(r.claims).length}개</p>
+        ${r.ids.map(i=>{
+          const tag=R.verdict(r,i,db.review);
+          return `<p class="sf-info"><b>${esc(book[i].word)}</b> · ${esc(book[i].meaning)}<br><span class="sf-${tag}">${gradeLabel[tag]}　${esc(typed(book,r,i,l.step)||"미입력")}</span></p>`;
+        }).join("")}</details>`).reverse().join("")}`);
+  }
+  function review(){
+    document.getElementById("sf-admin-list").innerHTML=`
+      <div class="sf-line sf-section"><h2>${showAll?"전체 참작":"검토 전 참작"}</h2>
+        <button class="sf-secondary" data-ad="all">${showAll?"검토 전만 보기":"처리 내역 포함"}</button></div>
+      <p class="sf-note">학생의 참작은 바로 인정돼요. 같은 문제와 답은 한 번에 처리할 수 있어요. 추가 정답은 한글 뜻 쓰기에만 적용돼요.</p>
+      <div class="sf-groups">${groups.map((g,j)=>{
+        if(g.decision&&!showAll)return "";
+        const term=db.book[g.n][g.i];
+        return `<article class="sf-panel">
+          <div class="sf-line"><small>${num(g.n)}과 · STEP ${g.s}</small><b>${actions[g.decision]||"검토 전"}</b></div>
+          <h2>${esc(term.word)}</h2><p class="sf-base">기본 정답　${esc(g.s===2?term.word:term.meaning)}</p>
+          <p class="sf-credit">학생 답안　${esc(g.value)}</p>
+          <small>${g.entries.length}회 · ${esc([...new Set(g.entries.map(x=>student(x.l.student)))].join(", "))}</small>
+          <div class="sf-controls">${buttons(g,j,-1)}</div>
+          ${g.entries.length>1?`<details class="sf-detail"><summary>학생별로 처리</summary>${g.entries.map(({l,r},k)=>`
+            <b>${esc(student(l.student))} · ${l.rounds.indexOf(r)+1}회차</b><div class="sf-controls">${buttons(g,j,k)}</div>`).join("")}</details>`:""}
+        </article>`;
+      }).join("")||'<p class="sf-note">확인할 참작이 없어요.</p>'}</div>`;
+  }
+  function buttons(g,j,k){
+    return Object.entries(actions).filter(([v])=>v!==g.decision&&(v!=="add"||g.s===1)).map(([v,t])=>
+      `<button class="sf-secondary" data-ad="decide" data-v="${v}" data-i="${j}" data-k="${k}">${t}</button>`).join("");
+  }
+  function extras(){
+    list=[];
+    for(const [id,values] of Object.entries(db.extras)) for(const value of values)list.push({id,value});
+    document.getElementById("sf-admin-list").innerHTML=`
+      <p class="sf-note">승인한 뜻은 같은 과의 해당 단어에만 적용돼요. 원본 정답과 과거 채점 기록은 유지돼요.</p>
+      ${list.map(({id,value},i)=>{
+        const [n,k]=id.split(":");
+        return `<article class="sf-panel sf-line"><div><small>${esc(num(n))}과</small><b>${esc(db.book[n][k].word)}</b>
+          <p class="sf-extra">${esc(value)}</p></div><div class="sf-controls"><button class="sf-secondary" data-ad="edit" data-i="${i}">수정</button><button class="sf-secondary" data-ad="remove" data-i="${i}">삭제</button></div></article>`;
+      }).join("")||'<p class="sf-note">등록한 추가 정답이 없어요.</p>'}`;
+  }
+  root.addEventListener("click", async e=>{
+    const btn=e.target.closest("[data-ad]");
+    if(!btn||!STATE.user?.isAdmin)return;
+    const {ad,v,i,s,k}=btn.dataset;
+    if(ad==="refresh")return init();
+    if(ad==="tab"){view=v;render();return;}
+    if(ad==="all"){showAll=!showAll;review();return;}
+    if(ad==="detail") return detail(list[i].logs[s]);
+    const before=structuredClone({review:db.review,extras:db.extras});
+    if(ad==="decide"){
+      const g=groups[i],entries=k==="-1"?g.entries:[g.entries[k]];
+      if(v==="add"){
+        const value=window.prompt("모든 학생에게 인정할 한글 뜻 하나를 확인하세요.",g.value)?.trim();
+        if(!value||!R.clean(value))return;
+        const a=db.extras[g.n+":"+g.i]??=[];
+        if(!a.some(x=>R.clean(x)===R.clean(value)))a.push(value);
+      }else if(v==="reject"&&!confirm(entries.length+"건을 오답 처리할까요? 이후 다시 맞히지 않은 문제는 재학습 대상으로 돌아가요."))return;
+      for(const {l,r,i} of entries)db.review[key(l,r,i)]=v;
+    }else if(ad==="edit"||ad==="remove"){
+      const {id,value}=list[i];
+      const updated=ad==="edit"?window.prompt("추가 정답 수정",value)?.trim():null;
+      if(ad==="edit"&&(!updated||!R.clean(updated)))return;
+      if(ad==="remove"&&!confirm("추가 정답을 삭제할까요?"))return;
+      db.extras[id]=db.extras[id].filter(x=>x!==value);
+      if(updated)db.extras[id].push(updated);
+    }
+    root.inert=true;
+    try {await StepStore.teacher(db);render();showToast("검토 결과를 저장했어요.");}
+    catch {Object.assign(db,before);showToast("저장하지 못했어요. 새로고침 후 다시 시도하세요.");}
+    finally {root.inert=false;}
+  });
+  StepFit.admin=init;
+})();

@@ -2464,6 +2464,7 @@ body {
 .audio-pages { display:flex; gap:18px; align-items:center; justify-content:center; margin-top:14px; font-size:13px; }
 #admin-audio .admin-page-desc { word-break:keep-all; line-height:1.65; }
 </style>
+<link rel="stylesheet" href="./stepfit/style.css">
 </head>
 <body>
 <div id="app">
@@ -2486,10 +2487,14 @@ body {
     </div>
   </div>
 
+  <div id="sf-screen" class="screen sf"></div>
+  <dialog id="sf-sheet" class="sf"></dialog>
+
   <!-- 홈 -->
   <div id="home-screen" class="screen" style="flex-direction:column;">
     <div class="topbar">
-      <span class="topbar-title">WORD FIT</span>
+      <button class="btn btn-ghost" onclick="StepFit.menu()">← 학습 선택</button>
+      <span class="topbar-title" style="margin-left:10px">WORD FIT</span>
       <div class="topbar-right">
         <span class="user-badge" id="home-user-badge"></span>
         <button class="btn btn-ghost" onclick="doLogout()">나가기</button>
@@ -2689,6 +2694,7 @@ body {
         <nav class="admin-tabs" aria-label="관리자 메뉴">
           <button class="admin-tab active" data-title="학생 관리" onclick="adminTab('students',this)">학생 관리</button>
           <button class="admin-tab" data-title="단어장 관리" onclick="adminTab('wordsets',this)">단어장</button>
+          <button class="admin-tab" data-title="STEP FIT" onclick="adminTab('stepfit',this)">STEP FIT</button>
           <button class="admin-tab" data-title="학습 기록" onclick="adminTab('records',this)">학습 기록</button>
           <button class="admin-tab" data-title="발음 관리" onclick="adminTab('audio',this)">발음 관리</button>
           <button class="admin-tab" data-title="설정" onclick="adminTab('settings',this)">설정</button>
@@ -2707,6 +2713,7 @@ body {
           <div id="admin-wordsets" style="display:none"></div>
           <div id="admin-records" style="display:none"></div>
           <div id="admin-audio" style="display:none"></div>
+          <div id="admin-stepfit" class="sf" style="display:none"></div>
           <div id="admin-settings" style="display:none"></div>
         </div>
       </main>
@@ -3506,7 +3513,7 @@ async function loadRecords(forceRemote = false) {
     return;
   }
 
-  const data = await sbGet("records", "select=*&order=id.desc&limit=500");
+  const data = await sbGet("records", "select=*&id=not.like.-sf1-*&order=id.desc&limit=500");
   if (data) {
     STATE.records = data.map(r => ({
       id: r.id,
@@ -3592,7 +3599,8 @@ async function doLogin() {
     };
 
     document.getElementById("home-user-badge").textContent = found.name;
-    showScreen("home-screen");
+    if (window.StepFit) StepFit.menu();
+    else showScreen("home-screen");
 
     await Promise.all([
       loadWordsets(true),
@@ -3606,6 +3614,7 @@ async function doLogin() {
 }
 
 function doLogout() {
+  window.StepFit?.reset();
   window.stopVoicePreview?.();
   clearTimeout(STATE.quiz.timer);
   clearTimeout(STATE.quiz.autoTimer);
@@ -7425,7 +7434,7 @@ function fallbackCopy(text, msg) {
 function adminTab(name, btn) {
   window.stopVoicePreview?.();
   ensureWorksheetAdminUI();
-  ["students", "wordsets", "records", "settings", "worksheets", "examples", "audio"].forEach(t => {
+  ["students", "wordsets", "records", "settings", "worksheets", "examples", "audio", "stepfit"].forEach(t => {
     const el = document.getElementById("admin-" + t);
     if (el) el.style.display = (t === name ? "block" : "none");
   });
@@ -7433,6 +7442,7 @@ function adminTab(name, btn) {
   if (btn) btn.classList.add("active");
   const title = document.getElementById("admin-current-title");
   if (title) title.textContent = btn?.dataset?.title || btn?.textContent?.trim() || "관리자";
+  if (name === "stepfit") StepFit.admin();
   if (name === "records") renderAdminRecords();
   if (name === "audio") {
     if (window.renderAdminAudio && window.loadAudioIndex && window.spokenForm) renderAdminAudio();
@@ -7450,6 +7460,7 @@ async function renderAdmin() {
   renderAdminSettings();
   renderAdminWorksheets(false);
   renderAdminExamples(false);
+  if (document.querySelector('.admin-tab.active[data-title="STEP FIT"]')) await StepFit.admin();
 }
 
 // ════════════════════════════════════════════
@@ -9908,7 +9919,11 @@ function initPwaSupport() {
   }
 }
 
-init();
 </script>
+<script src="./stepfit/core.js"></script>
+<script src="./stepfit/store.js"></script>
+<script src="./stepfit/app.js"></script>
+<script src="./stepfit/admin.js"></script>
+<script>init();</script>
 </body>
 </html>

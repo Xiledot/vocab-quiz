@@ -22,6 +22,8 @@ async function main() {
   const raw = await words();
   if (!raw.length) throw Error("Empty source");
   const terms = new Set(raw.map(spokenForm).filter(Boolean));
+  const workbook=require("../stepfit/book.json");
+  for(const row of Object.values(workbook).flat())terms.add(spokenForm(row.word));
   const count = terms.size;
   const demo = source.slice(source.indexOf("let DEMO_DB"), source.indexOf("function lget"));
   for (const [,word] of demo.matchAll(/word: "([a-z]+)"/g)) terms.add(word);

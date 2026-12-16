@@ -59,7 +59,7 @@ function wakeAudio() {
   return voiceContext.state === "running" ? Promise.resolve() : voiceContext.resume();
 }
 
-function startTestSound(screenId, test) {
+function startTestSound(screenId, test, preference = "auto") {
   if (!window.spokenForm || !(window.AudioContext || window.webkitAudioContext) || !window.crypto?.subtle) return;
   const mobile = navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   const session = navigator.audioSession;
@@ -70,6 +70,12 @@ function startTestSound(screenId, test) {
       session.type = "ambient";
       if (session.type === "ambient") mode = "auto";
     } catch { /* Keep the safe mobile default. */ }
+  }
+  if (preference === "on" || preference === "off") {
+    mode = preference;
+    if (session) {
+      try { session.type = mode === "on" ? "playback" : previousType; } catch {}
+    }
   }
   const controls = document.createElement("div");
   controls.className = "test-sound";

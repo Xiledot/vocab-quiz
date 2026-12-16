@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v2";
+const CACHE_NAME = "word-fit-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,12 @@ const APP_SHELL = [
   "./pronunciation.js",
   "./heart-player.js",
   "./heart-admin.js",
+  "./stepfit/core.js",
+  "./stepfit/store.js",
+  "./stepfit/app.js",
+  "./stepfit/admin.js",
+  "./stepfit/style.css",
+  "./stepfit/book.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
@@ -32,7 +38,7 @@ self.addEventListener("fetch", event => {
   if (requestUrl.origin !== self.location.origin) return;
 
   // New releases must not keep running an older cached audio player.
-  if (/\/(?:pronunciation|heart-player|heart-admin)\.js$/.test(requestUrl.pathname)) {
+  if (/\/(?:pronunciation|heart-player|heart-admin)\.js$|\/stepfit\/[^/]+\.(?:js|css|json)$/.test(requestUrl.pathname)) {
     event.respondWith(
       fetch(request).then(async response => {
         if (response.ok) {
