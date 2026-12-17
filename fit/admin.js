@@ -30,7 +30,7 @@ const FitAdmin=(()=>{
     const active=++serial;
     dash.innerHTML='<div class="lh-empty">오늘의 학습 현황을 불러오고 있어요.</div>';
     try{
-      const [data,db]=await Promise.all([WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),StepStore.load(null)]);
+      const [data,db]=await Promise.all([WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),StepStore.loadAll()]);
       if(active!==serial||!STATE.user?.isAdmin)return;
       const events=[...data.filter(r=>!WordReview.hidden(r.id)||String(r.id).startsWith("-wf1-practice-")).map(A.word),...A.workbook(db)];
       const known=new Map(STATE.students.map(s=>[s.code,s]));

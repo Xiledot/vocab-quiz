@@ -46,9 +46,11 @@ const Activity = (()=>{
   }
 
   function workbook(db){
+    if(Array.isArray(db))return db.flatMap(workbook);
+    const course=db.course||{id:"godan",title:"고단끝",unit:"과"};
     const events=[];
     for(const l of Object.values(db.logs)){
-      const book=db.book[l.lesson];
+      const book=l.terms||db.book[l.lesson];
       let cycle;
       for(const [j,r] of l.rounds.entries()){
         if(!cycle)cycle={};
@@ -58,11 +60,11 @@ const Activity = (()=>{
           answer:l.step===2?book[i].word:book[i].meaning,stage,
           attempt:StepFit.typed(book,r,i,l.step)});
         const claims=r.ids.filter(i=>r.claims[i]).map(i=>({...attempt(i),key:r.id+":"+i,
-          decision:db.review[r.id+":"+i],item:l.lesson+":"+i,mode:l.step===1?"typing":"choice"}));
+          decision:db.review[r.id+":"+i],course:course.id,item:StepRules.itemKey(l,i),mode:l.step===1?"typing":"choice"}));
         const total=r.ids.length,correct=StepRules.score(r,db.review);
         const first=r.ids.filter(i=>StepRules.valid(r.grades[i])).length;
         events.push({...stamp(r.ended),program:"STEP FIT",type:r.full?"테스트":"오답 재시험",form,
-          code:String(l.student),title:"고단끝 "+l.lesson+"과",cycle,step:l.step,round:j,
+          code:String(l.student),title:course.title+" "+l.lesson+course.unit,cycle,step:l.step,round:j,
           first,last:claims.length?correct:null,total,elapsed:r.elapsed,
           steps:[{label:stage+(r.expired?"　시간 종료":""),value:correct,total,raw:first,at:r.ended,elapsed:r.elapsed}],
           wrong:StepRules.errors(r,db.review).map(attempt),claims});

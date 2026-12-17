@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v7";
+const CACHE_NAME = "word-fit-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./heart-player.js",
   "./heart-admin.js",
   "./stepfit/core.js",
+  "./stepfit/catalog.js",
   "./stepfit/store.js",
   "./stepfit/app.js",
   "./stepfit/admin.js",

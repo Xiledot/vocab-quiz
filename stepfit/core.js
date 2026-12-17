@@ -1,7 +1,8 @@
 /* Each step has a separate journal of submitted rounds. Item IDs always refer
    to the STEP 1 order, never to the position of a shuffled choice. */
 const StepRules = (() => {
-  const all = Array.from({length:33}, (_,i)=>i);
+  const indices = length => Array.from({length}, (_,i)=>i);
+  const all = indices(33); // original printed workbook
   const mix = xs => {
     const a = xs.slice();
     for (let i=a.length-1;i>0;i--) {
@@ -49,11 +50,12 @@ const StepRules = (() => {
   const valid = s => ["base","extra","credit"].includes(s);
   const errors = (r,review) => r.ids.filter(i=>!valid(verdict(r,i,review)));
   const score = (r,review) => r.ids.length-errors(r,review).length;
-  function status(log, review={}) {
-    if (!log) return {kind:"start",ids:all};
+  function status(log, review={}, count=log?.terms?.length) {
+    const full=count==null?all:indices(count);
+    if (!log) return {kind:"start",ids:full};
     if (log.draft) return {kind:"resume",ids:log.draft.ids};
     const history=log.rounds || [];
-    if (!history.length) return {kind:"start",ids:all};
+    if (!history.length) return {kind:"start",ids:full};
     // A later answer supersedes a teacher's rejection on an earlier round.
     // Correcting the last mistake in a short drill still requires a full test.
     const latest=history.at(-1);
@@ -67,12 +69,36 @@ const StepRules = (() => {
       for(const i of round.ids) seen.add(i);
     }
     if (pending.size) return {kind:"retry",ids:[...pending]};
-    return {kind:latest.full?"done":"final",ids:all};
+    return {kind:latest.full?"done":"final",ids:full};
+  }
+  // New workbooks use their own lesson for distractors. Never offer two
+  // identical words or two answers sharing an accepted Korean gloss.
+  function options(terms,i){
+    const compatible=(a,b)=>a.word!==b.word&&![...a.meanings].some(m=>b.meanings.has(m));
+    const candidates=mix(indices(terms.length).filter(j=>compatible(terms[i],terms[j])));
+    const selected=[i];
+    for(const j of candidates){
+      if(selected.every(k=>compatible(terms[k],terms[j])))selected.push(j);
+      if(selected.length===5)return selected;
+    }
+    throw Error("이 강에서 서로 다른 보기 5개를 만들 수 없어요. 선생님께 알려 주세요.");
+  }
+  // A saved source lesson keeps the same question IDs after wordset edits.
+  function itemKey(log,i,lesson=log.lesson){
+    const t=log.terms?.[i];
+    return t?JSON.stringify([lesson,t.word,t.meaning]):lesson+":"+i;
   }
   function begin(step,ids,full,limit,book,now=Date.now()) {
     const order=mix(ids);
     const choices={};
-    if(step!==1) for(const i of order) choices[i]=mix(book[i][step===2?"en":"ko"]);
+    if(step!==1){
+      let terms;
+      for(const i of order){
+        const fixed=book[i][step===2?"en":"ko"];
+        if(!fixed)terms??=book.map(t=>({word:clean(t.word),meanings:meanings(t.meaning)}));
+        choices[i]=mix(fixed??options(terms,i));
+      }
+    }
     return {id:crypto.randomUUID(),ids:order,full,limit:full?limit:0,choices,
       pos:0,answers:{},started:now,elapsed:0,claims:{}};
   }
@@ -83,13 +109,13 @@ const StepRules = (() => {
     r.elapsed=elapsed;
     r.expired=expired;
     r.grades={};
-    for(const i of r.ids) r.grades[i]=grade({...book[i],id:i},step,r.answers[i],extras[lesson+":"+i]);
+    for(const i of r.ids) r.grades[i]=grade({...book[i],id:i},step,r.answers[i],extras[itemKey(log,i,lesson)]);
     log.rounds.push(r);
     log.draft=null;
     log.reveal=false;
     log.reviewing=true;
     return r;
   }
-  return {all,mix,clean,grade,valid,verdict,score,errors,status,begin,submit};
+  return {all,itemKey,mix,clean,grade,valid,verdict,score,errors,status,begin,submit};
 })();
 if(typeof module!=="undefined") module.exports=StepRules;

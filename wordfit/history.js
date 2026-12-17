@@ -45,7 +45,7 @@ const LearningHistory=(()=>{
     try{
       const [data,step]=await Promise.all([
         WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),
-        StepStore.load(null)
+        StepStore.loadAll()
       ]);
       if(id!==token||!STATE.user?.isAdmin)return;
       rows=[...new Map(data.filter(r=>!WordReview.hidden(r.id)||String(r.id).startsWith("-wf1-practice-")).map(r=>[r.id,r])).values()];
@@ -212,15 +212,16 @@ const LearningHistory=(()=>{
     if(!w||w.decision||!Object.hasOwn(statuses,value))return;
     if(w.row)return WordReview.decide(w.row,w.index,value);
     if(value==="reject"&&!confirm("오답으로 처리할까요? 이후에 다시 맞히지 않은 문제는 재학습 대상으로 돌아가요."))return;
-    const next={...db,review:{...db.review,[w.key]:value},extras:{...db.extras}};
+    const source=db.find(d=>d.course.id===w.course);
+    const next={...source,review:{...source.review,[w.key]:value},extras:{...source.extras}};
     if(value==="add"){
-      const answer=prompt("같은 과의 이 단어에 추가할 뜻을 확인하세요.",w.attempt)?.trim();
+      const answer=prompt("같은 교재와 범위의 이 단어에 추가할 뜻을 확인하세요.",w.attempt)?.trim();
       if(!answer||!StepRules.clean(answer))return;
-      const list=db.extras[w.item]||[];
+      const list=source.extras[w.item]||[];
       if(!list.some(v=>StepRules.clean(v)===StepRules.clean(answer)))next.extras[w.item]=[...list,answer];
     }
     await StepStore.teacher(next);
-    db=next;
+    Object.assign(source,next);
     return true;
   }
   function copy(){
