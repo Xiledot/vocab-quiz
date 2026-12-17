@@ -50,3 +50,30 @@ test("only teacher-approved typing variants count for the matching word and mean
   assert.equal(r.isRight(word,"인졍하다"),false);
   assert.equal(r.isRight(word,""),false);
 });
+
+const {describe}=require("../wordfit/records.js");
+
+test("legacy study titles keep the book and split scores out of recent activity",()=>{
+  const setName="[정규 학습 · BASIC] 어휘 특강(중3) 2강 · 9분 54초 · 정규 학습 24/40 · 중간 점검 1회차 35/40 · 최종 점검 40/40 · BASIC";
+  const record=Object.freeze({setName});
+  assert.deepEqual(describe(record),{
+    title:"어휘 특강(중3) 2강",mode:"학습",format:"4지선다",duration:"9분 54초",
+    detail:"9분 54초 · 학습 24/40 · 중간 점검 1회차 35/40 · 최종 점검 40/40"
+  });
+  assert.equal(record.setName,setName);
+});
+
+test("old and new formats preserve bracketed book names and lesson numbers",()=>{
+  const title="[내신] 기출 · 어휘 Unit 16-1~Unit 19-4";
+  for(const [prefix,format] of [["BASIC","4지선다"],["INTER · PAPER · 자가 채점","직접 쓰기"],["O/X · 자가 채점","O/X"],["타이핑","타이핑"],["4지선다","4지선다"]]){
+    assert.deepEqual(describe({setName:`[${prefix}] ${title}`}),{title,format,mode:"테스트",detail:"",duration:""});
+  }
+  assert.equal(describe({setName:title}).title,title);
+  for(const type of ["정규 학습 · INTER · TYPING","학습 · 타이핑"]){
+    const r=describe({setName:`[${type}] ${title} · 28초 · 학습 2/3 · 최종 점검 3/3 · 타이핑`});
+    assert.equal(r.title,title);
+    assert.equal(r.format,"타이핑");
+    assert.equal(r.duration,"28초");
+    assert.equal(r.mode,"학습");
+  }
+});

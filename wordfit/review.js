@@ -111,20 +111,18 @@ const WordReview=(()=>{
     return sbPost("records",{id:pendingId+crypto.randomUUID(),student_code:STATE.user.code,student_name:STATE.user.name,
       set_name:name,total:claims.length,correct:claims.length,wrong:0,wrong_words:[{wf:claims}],date:new Date().toLocaleString("ko-KR")});
   }
-  function practiceButton(group){
-    return `<button type="button" class="wf-claim" onclick="WordReview.practice('${group}',this)">참작하기</button>`;
+  function practiceButton(){
+    return `<button type="button" class="wf-claim" onclick="WordReview.practice(this)">참작하기</button>`;
   }
-  async function practice(group,btn){
-    const regular=group==="regular",s=regular?STATE.mastery:STATE.study;
-    const typing=regular&&s.phase==="typing";
-    const mode=typing?"typing":regular?(s.masteryStrategy==="typing"?"easy":s.masteryStrategy):s.mode;
-    const word=regular?(typing?s.typingWords[s.typingIndex]:s.queue[0]):s.words[s.current];
-    const fb=regular?(typing?s.typingFeedback:s.basicFeedback):s.feedback;
-    const answer=mode==="typing"?fb?.answer:mode==="basic"?(regular?s.basicChoices:s.choices)[fb?.index]?.meaning:"X · 자가 채점";
+  async function practice(btn){
+    const s=STATE.mastery,typing=s.phase==="typing";
+    const mode=typing?"typing":s.masteryStrategy==="typing"?"easy":s.masteryStrategy;
+    const word=typing?s.typingWords[s.typingIndex]:s.queue[0];
+    const answer=typing?s.typingFeedback?.answer:mode==="basic"?s.basicChoices[s.basicFeedback?.index]?.meaning:"X · 자가 채점";
     if(!word||!answer||btn.disabled)return;
     btn.disabled=true;
     const claim={...item(word,0,answer,mode),credited:true};
-    const name=(regular?"정규 학습":"자율 학습")+" · "+studyModeLabel(mode)+" · "+s.setName;
+    const name="학습 · "+studyModeLabel(mode)+" · "+s.setName;
     const ok=await withBusy("참작 저장 중…",()=>savePractice(name,[claim]));
     if(!ok){btn.disabled=false;showToast("저장에 실패했어요. 다시 시도하세요.");return;}
     showToast("참작으로 인정했어요. 선생님이 확인할 수 있어요.");
@@ -132,12 +130,10 @@ const WordReview=(()=>{
       s.typingWrongWords=s.typingWrongWords.filter(w=>masteryWordKey(w)!==masteryWordKey(word));
       s.typingCorrect++;s.typingFeedback.isCorrect=true;
       Object.assign(s.typingAnswers.at(-1),{isCorrect:true,credited:true});advanceMasteryTypingPractice();
-    }else if(regular){
+    }else{
       if(mode==="basic"){s.basicFeedback.isCorrect=true;advanceMasteryBasic();}
       else if(mode==="paper")markMasteryPaper(true);
       else markMasteryWord(true);
-    }else{
-      markStudyWord("known");
     }
   }
 
@@ -146,7 +142,7 @@ const WordReview=(()=>{
     const m=STATE.mastery,rec=m.wfCheck,el=document.getElementById("mastery-content");
     delete el.dataset.typingLayout;
     setMobileTypingMode(false);window.endTestSound?.();
-    el.innerHTML=`<div class="sf"><section class="sf-hero"><div class="sf-eyebrow">정규 학습 · 최종 점검</div>
+    el.innerHTML=`<div class="sf"><section class="sf-hero"><div class="sf-eyebrow">학습 · 최종 점검</div>
       <h1>${rec.correct} / ${rec.total}</h1>오답 ${rec.wrong}개 · 참작 ${rec.claims.length}개</section></div>
       ${gradeCards(rec.words,rec)}
       <div class="sf sf-bottom"><button class="sf-primary" id="wf-proceed">${rec.wrong?"오답 복습하기":"학습 완료"}</button></div>`;
@@ -157,7 +153,7 @@ const WordReview=(()=>{
     });
     byId("wf-proceed").onclick=async()=>{
       if(rec.wrong&&rec.claims.length){
-        const ok=await withBusy("참작 저장 중…",()=>savePractice("정규 학습 · 중간 점검 · "+m.setName,rec.claims));
+        const ok=await withBusy("참작 저장 중…",()=>savePractice("학습 · 중간 점검 · "+m.setName,rec.claims));
         if(!ok){showToast("저장하지 못했어요. 다시 시도하세요.");return;}
       }
       m.wfCredits=rec.wrong?[]:rec.claims;
@@ -236,7 +232,7 @@ const WordReview=(()=>{
           rec.wrongWords.push({...w});
           changes.correct=Math.max(0,saved.correct-1);
           changes.wrong=saved.total-changes.correct;
-          if(!practice&&saved.set_name.includes("정규 학습"))changes.set_name=saved.set_name.replace(/최종 점검 \d+\//,"최종 점검 "+changes.correct+"/");
+          if(!practice&&/^\[(?:정규 )?학습/.test(saved.set_name))changes.set_name=saved.set_name.replace(/최종 점검 \d+\//,"최종 점검 "+changes.correct+"/");
         }
         changes.wrong_words=pack(rec);
         if(!await sbPatch("records",{id:saved.id},changes)){showToast("저장에 실패했어요.");return;}

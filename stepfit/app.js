@@ -64,8 +64,8 @@ const StepFit = (() => {
         <h1>${esc(STATE.user.name.replace(/ 학생$/,""))} 학생,<br>어떤 학습을 할까요?</h1>
         <button class="sf-program" data-act="words">
           <span class="sf-art sf-cards" aria-hidden="true"><i></i><i></i><i>Aa</i></span>
-          <span class="sf-brand">WORD <em>FIT</em></span><b>단어 학습과 테스트</b>
-          <small>자율 학습 · 정규 학습 · 테스트</small><span class="sf-arrow">→</span>
+          <span class="sf-brand">WORD <em>FIT</em></span><b>내 단어장</b>
+          <small>단어장 보기 · 학습 · 테스트</small><span class="sf-arrow">→</span>
         </button>
         <button class="sf-program sf-green" data-act="workbook">
           <span class="sf-art sf-stairs" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>
