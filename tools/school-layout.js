@@ -12,7 +12,10 @@
   steps.className = "study-steps";
   steps.querySelector("span")?.remove();
   bar.className = "study-nav";
-  bar.append(home, tracks, tools, steps);
+  const clock = document.createElement("time");
+  clock.id = "study-time";
+  clock.className = "hidden";
+  bar.append(home, clock, tracks, tools, steps);
   navigation.hidden = true;
   home.textContent = "학습 선택";
   byId("track-original").textContent = "원문";

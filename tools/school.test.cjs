@@ -73,3 +73,43 @@ test("modified workbook is rejected",async()=>{
   await app.prepare(state.user,code,true);
   assert.equal(app.allowed(),false);
 });
+
+const flow = require("./school-flow.js");
+const bank = Object.fromEntries([1,2,2,3,4,5,5,6].map((step,i)=>["q"+i,{step,key:["a","b"]}]));
+const right=["a","b"];
+const begin=()=>flow.begin({rounds:[]},"original",1,bank,0);
+
+test("one current question, no jump, no revision and no cross-track preview",()=>{
+  let db=begin();
+  assert.equal(flow.submit(db,bank,"q1",right,30),undefined);
+  db=flow.submit(db,bank,"q0",["b","a"],1000);
+  assert.equal(flow.submit(db,bank,"q0",right,1050),undefined);
+  assert.equal(flow.begin(db,"variant",1,bank,1200),undefined);
+  assert.equal(flow.begin(db,"original",5,bank,1300),undefined);
+  const resumed=JSON.parse(JSON.stringify(db));
+  assert.equal(flow.history(resumed,"original",1).length,0);
+  assert.equal(flow.active(resumed).results[0].ok,false);
+  assert.deepEqual(flow.times(flow.active(resumed),bank,5000),{1:1000,2:4000});
+});
+
+test("only complete rounds enter review and a retry leaves the first result intact",()=>{
+  let db=begin();
+  for(let i=0;i<5;i++)db=flow.submit(db,bank,"q"+i,i===2?[]:right,(i+1)*1000);
+  const first=flow.history(db,"original",1)[0];
+  assert.equal(flow.active(db),undefined);
+  assert.deepEqual(flow.times(first,bank,99999),{1:1000,2:2000,3:1000,4:1000});
+  const retry=flow.begin(db,"original",1,bank,7000,first);
+  assert.deepEqual(flow.active(retry).ids,["q2"]);
+  const result=flow.submit(retry,bank,"q2",right,9000);
+  assert.equal(result.rounds[1].number,2);
+  assert.equal(result.rounds[0].results[2].ok,false);
+  assert.equal(result.rounds[1].results[0].ok,true);
+  assert.equal(flow.begin(result,"variant",5,bank,10000),undefined);
+  assert.equal(flow.begin(result,"original",6,bank,10000),undefined);
+  const set=flow.begin(result,"original",5,bank,10000);
+  const partial=flow.submit(set,bank,"q5",[],12000);
+  assert.equal(flow.begin(partial,"original",6,bank,13000),undefined);
+  const complete=flow.submit(partial,bank,"q6",right,14000);
+  assert.equal(flow.begin(complete,"variant",6,bank,15000),undefined);
+  assert.deepEqual(flow.active(flow.begin(complete,"original",6,bank,15000)).ids,["q7"]);
+});

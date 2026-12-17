@@ -3,7 +3,7 @@
 // This is a preview gate for static Pages, not a substitute for server-side auth.
 const fs=require("node:fs");
 const path=require("node:path");
-const {randomBytes,pbkdf2Sync,createCipheriv}=require("node:crypto");
+const {randomBytes,pbkdf2Sync,createCipheriv,createDecipheriv}=require("node:crypto");
 
 function pack(html,code){
   if(!/^\d{4}$/.test(code))throw Error("테스트 학생 코드 4자리가 필요합니다.");
@@ -11,6 +11,22 @@ function pack(html,code){
   const key=pbkdf2Sync(code,salt,600000,32,"sha256");
   const cipher=createCipheriv("aes-256-gcm",key,iv);
   return Buffer.concat([salt,iv,cipher.update(html),cipher.final(),cipher.getAuthTag()]);
+}
+// --rebuild reuses the encrypted bilingual data with the original studio shell.
+// This keeps the material editable without checking the new answer key into Git.
+const output=path.join(__dirname,"../workbook/preview.bin");
+function rebuild(code){
+  const bytes=fs.readFileSync(output);
+  const key=pbkdf2Sync(code,bytes.subarray(0,16),600000,32,"sha256");
+  const cipher=createDecipheriv("aes-256-gcm",key,bytes.subarray(16,28));
+  cipher.setAuthTag(bytes.subarray(-16));
+  const html=Buffer.concat([cipher.update(bytes.subarray(28,-16)),cipher.final()]).toString("utf8");
+  const shell=require("node:child_process").execFileSync("git",["show","0a14e504:workbook/index.html"],
+    {cwd:__dirname,encoding:"utf8"});
+  const data=/const ARTICLES =[^]*?(?=const appState =)/;
+  const match=html.match(data);
+  if(!match||!data.test(shell))throw Error("워크북 데이터를 확인하세요.");
+  return shell.replace(data,()=>match[0]);
 }
 // Remap the workbook utilities, including classes rendered after each answer.
 // Keep the existing success, error, and pen colors.
@@ -30,15 +46,16 @@ function layout(html){
       `${icon}<b>${label} 학습</b><span aria-hidden="true">›</span>`);
   }
   return html
-    .replace("setViewMode('both');", "setViewMode(matchMedia('(max-width: 640px)').matches ? 'mobile' : 'tablet');")
     .replace("</head>",()=>`<style data-fit-theme>${asset("school-theme.css")}</style></head>`)
     .replace("</body>",()=>`<script>${asset("school-layout.js")}</script></body>`);
 }
 // Build dependency: tailwindcss@3.4.17 and postcss@8. Compile both track
 // palettes so that the sandbox need not run a remote CSS generator.
 async function main(){
-  let html=fs.readFileSync(process.argv[2],"utf8");
+  const code=fs.readFileSync(0,"utf8").trim();
+  let html=process.argv[2]==="--rebuild"?rebuild(code):fs.readFileSync(process.argv[2],"utf8");
   if(!/<body\b/i.test(html))throw Error("원본 워크북 HTML 파일을 지정하세요.");
+  html=require("./school-build.cjs")(html);
   const cdn='<script src="https://cdn.tailwindcss.com"></script>';
   if(html.includes(cdn)){
     const content=["indigo","violet"].map(color=>({
@@ -48,8 +65,7 @@ async function main(){
       .process("@tailwind base; @tailwind components; @tailwind utilities;",{from:undefined});
     html=html.replace(cdn,()=>"<style data-fit-workbook>"+css+"</style>");
   }
-  const data=pack(layout(html),fs.readFileSync(0,"utf8").trim());
-  fs.writeFileSync(path.join(__dirname,"../workbook/preview.bin"),data);
+  fs.writeFileSync(output,pack(layout(html),code));
 }
 if(require.main===module)main().catch(err=>{console.error(err.message);process.exitCode=1;});
 module.exports=pack;
