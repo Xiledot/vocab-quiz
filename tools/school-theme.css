@@ -1,0 +1,86 @@
+/* Match the FIT word study hub inside the workbook's isolated frame. */
+:root{--paper:#f5f0e8;--ink:#192848;--line:#e3ded5;--lift:0 5px 16px #48361809}
+body{background:var(--paper);color:var(--ink);letter-spacing:-.018em}
+button,summary{touch-action:manipulation}
+:is(button,summary):focus-visible{outline:3px solid #7891b2;outline-offset:2px}
+.word-token.unlocked:hover{background:#e4eaf3;color:var(--ink)}
+.writing-input:focus{box-shadow:0 0 0 3px #19284824}
+.font-en{letter-spacing:0}
+.thin-scroll::-webkit-scrollbar-thumb{background:#d2c9bb}
+
+/* The home cards are identical on both devices. Only show one set. */
+body:has(#tablet-card-header.hidden) :is(#studio-header,#studio-header-collapsed,#pane-mobile,#tablet-guide-banner){display:none}
+#studio-workspace:has(#tablet-card-header.hidden){
+  justify-content:flex-start;width:min(100%,570px);padding:clamp(12px,2.5vh,25px) 20px 40px
+}
+#pane-tablet:has(#tablet-card-header.hidden){
+  display:block;border:0;background:none;box-shadow:none;overflow:visible
+}
+#tablet-card-header.hidden + #tablet-canvas-wrap{background:none;padding:0}
+#tablet-card-header.hidden + #tablet-canvas-wrap canvas{display:none}
+#tablet-card-header.hidden + div #tablet-content>div{padding:0}
+#tablet-card-header.hidden + div #tablet-content>div>div{max-width:none;display:grid;gap:13px}
+#tablet-card-header.hidden + div button{
+  margin:0;gap:17px;justify-content:flex-start;text-align:left;border:1px solid #e3ded5;
+  background:#fff;color:var(--ink);font-size:clamp(17px,4.8vw,21px);letter-spacing:-.04em;
+  border-radius:21px;padding:20px;min-height:clamp(90px,13vh,122px);box-shadow:var(--lift)
+}
+#tablet-card-header.hidden + div button:first-child{color:white;background:var(--ink);border-color:var(--ink);box-shadow:0 9px 22px #1423421f}
+#tablet-card-header.hidden + div button i{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#f6ecdf;color:#825933}
+#tablet-card-header.hidden + div button:first-child i{background:#ffffff1a;color:white}
+#tablet-card-header.hidden + div button span{font:26px Georgia;margin-left:auto}
+#tablet-card-header.hidden + div button:hover{transform:translateY(-2px)}
+
+/* Reading and exercises */
+#studio-header{background:var(--paper);color:var(--ink);border:0;box-shadow:none}
+.study-nav{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  width:min(100%,900px);margin:auto;padding:4px 16px 10px
+}
+.study-nav [hidden]{display:none}
+.study-nav button,.study-nav summary{
+  background:transparent;border:0;border-radius:10px;box-shadow:none;color:var(--ink);
+  font-size:14px;font-weight:700;line-height:1.3;min-height:38px;cursor:pointer;white-space:nowrap
+}
+.study-nav :is(#tab-home,summary){display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #dcd5ca;justify-self:start}
+.study-nav summary::-webkit-details-marker{display:none}
+.study-nav summary:after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 0 0 9px}
+.study-nav details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.study-tracks,.study-steps{display:grid;grid-template-columns:repeat(2,1fr);padding:4px;border-radius:15px;border:1px solid var(--line);background:white;box-shadow:var(--lift)}
+.study-tracks button{min-width:74px;min-height:34px}
+.study-steps{grid-column:1/-1;grid-template-columns:repeat(6,1fr)}
+.study-steps button{padding:0}
+.study-nav button:hover,.study-nav summary:hover{color:var(--ink);background:#f5f2ec}
+.study-nav button:is(.bg-indigo-500,.bg-violet-500,.bg-white){background:var(--ink);color:white}
+.study-tools{position:relative;justify-self:end}
+.study-tools>div{position:absolute;top:calc(100% + 7px);right:0;width:min(296px,90vw);border:1px solid var(--line);background:white;border-radius:16px;padding:10px;box-shadow:0 12px 32px #48361821;z-index:2}
+.study-tools>div>div{display:flex;flex-wrap:wrap;gap:5px;background:none;padding:0;border:none}
+.study-tools>div>div+div{margin-top:8px}
+.study-tools button{background:#f7f4ee;flex:auto;font-size:13px}
+.study-tools button:hover{background:#ede6db}
+#studio-workspace{padding:4px 16px 40px}
+#pane-tablet{border-radius:20px;box-shadow:var(--lift)}
+#studio-workspace:has(#pane-mobile.hidden){max-width:900px}
+#tablet-canvas-wrap{background:#faf8f4}
+#tablet-card-header,#mobile-card-header{padding:16px}
+#tablet-step-badge,#mobile-step-badge{background:#ede8de;color:var(--ink)}
+#pane-mobile{top:123px}
+#pane-mobile>div:last-child{max-width:100%}
+#studio-workspace:has(#pane-tablet.hidden) #pane-mobile{position:static;max-width:560px;width:100%;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--lift)}
+#pane-tablet.hidden + #pane-mobile>div:first-child,
+#pane-tablet.hidden + #pane-mobile>div:last-child>div:first-child{display:none}
+#pane-tablet.hidden + #pane-mobile>div:last-child,
+#pane-tablet.hidden + #pane-mobile>div:last-child>div:last-child{
+  width:100%;height:auto;padding:0;border:0;border-radius:0;box-shadow:none;background:#faf8f4
+}
+#pane-tablet.hidden + #pane-mobile .thin-scroll{overflow:visible}
+@media(max-width:640px){
+  .study-nav{padding:0 12px 8px;gap:8px}
+  .study-nav :is(#tab-home,summary){padding:0 9px;font-size:13px}
+  .study-tracks button{min-width:56px}
+  .study-steps button{font-size:clamp(11px,3.2vw,14px)}
+  #studio-workspace{padding:2px 12px 30px}
+  #mobile-card-header{padding:13px 12px}
+  #mobile-content{overflow-wrap:anywhere}
+  #mobile-content .font-en{line-height:1.8}
+}

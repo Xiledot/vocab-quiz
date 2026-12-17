@@ -26,7 +26,7 @@
 .fit-hub .fit-vocab,.fit-hub .fit-words{background:#192848;color:white;border-color:#192848;--pale:#ffffff1a;--tone:white;box-shadow:0 9px 22px #1423421f}
 .fit-hub .fit-plan{--tone:#726e65;--pale:#ebe7df}
 .fit-hub .fit-listen{--tone:#b96423;--pale:#faebdd}
-.fit-hub .fit-school{--tone:#745ba0;--pale:#eee8f6}
+.fit-hub .fit-school{--tone:#825933;--pale:#f6ecdf}
 .fit-hub .fit-workbook{--tone:#156153;--pale:#e4f4ec}
 .fit-hub .fit-wrong{--tone:#bb4234;--pale:#faeae6}
 #sf-sheet:has(.fit-lock){--pine:var(--navy)}
@@ -189,8 +189,9 @@
 
 /* The school workbook owns its viewport and styles inside a sandbox. */
 body:has(#fit-school-panel[open]){overflow:hidden}
-#fit-school-panel{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f1f5f9;overflow:hidden}
+#fit-school-panel{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);overflow:hidden}
 #fit-school-panel[open]{display:flex;flex-direction:column}
-#fit-school-panel header{display:flex;align-items:center;flex:none;gap:16px;padding:calc(5px + env(safe-area-inset-top)) 14px 5px;background:var(--navy);color:#fff;font-size:16px}
-#fit-school-panel button{background:none;color:inherit;min-height:38px;font:inherit;font-weight:700;font-size:14px;border:1px solid #ffffff55;border-radius:10px;padding:6px 12px;cursor:pointer}
+#fit-school-panel header{display:flex;align-items:center;flex:none;gap:14px;width:min(100%,570px);margin:0 auto;padding:calc(clamp(18px,4vh,38px) + env(safe-area-inset-top)) 20px 16px;color:var(--navy);font-size:23px;letter-spacing:-.04em}
+#fit-school-panel button{background:none;color:inherit;min-height:40px;font:inherit;font-weight:700;font-size:14px;border:1px solid #dcd5ca;border-radius:10px;padding:6px 12px;cursor:pointer}
+#fit-school-panel button:hover{background:#fff}
 #fit-school-panel iframe{width:100%;flex:1;min-height:0;border:0}

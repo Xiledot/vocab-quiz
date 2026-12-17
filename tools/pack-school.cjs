@@ -12,6 +12,28 @@ function pack(html,code){
   const cipher=createCipheriv("aes-256-gcm",key,iv);
   return Buffer.concat([salt,iv,cipher.update(html),cipher.final(),cipher.getAuthTag()]);
 }
+// Remap the workbook utilities, including classes rendered after each answer.
+// Keep the existing success, error, and pen colors.
+const navy={50:"#f1f4f9",100:"#e4eaf3",200:"#c5d0e1",300:"#97aaca",400:"#59749b",500:"#25395c",600:"#192848",700:"#152341",800:"#111e36",900:"#101b30"};
+const warm={50:"#faf8f4",100:"#f5f0e8",200:"#e3ded5",300:"#d2c9bb",400:"#827866",500:"#6f6658",600:"#615744",700:"#3e485c",800:"#263651",900:"#1a2744"};
+const colors={slate:warm,indigo:navy,violet:navy};
+
+function layout(html){
+  const asset=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
+  const cards=[
+    ["📘","원문","M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"],
+    ["✨","변형","M5 3h11v6M5 3v18h14v-7M9 15l1-4 8-8 3 3-8 8-4 1z"]
+  ];
+  for(const [emoji,label,d] of cards){
+    const icon=`<i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></i>`;
+    html=html.replace(new RegExp(`<span>${emoji}</span>\\s*<span>${label} 학습 시작하기</span>`),
+      `${icon}<b>${label} 학습</b><span aria-hidden="true">›</span>`);
+  }
+  return html
+    .replace("setViewMode('both');", "setViewMode(matchMedia('(max-width: 640px)').matches ? 'mobile' : 'tablet');")
+    .replace("</head>",()=>`<style data-fit-theme>${asset("school-theme.css")}</style></head>`)
+    .replace("</body>",()=>`<script>${asset("school-layout.js")}</script></body>`);
+}
 // Build dependency: tailwindcss@3.4.17 and postcss@8. Compile both track
 // palettes so that the sandbox need not run a remote CSS generator.
 async function main(){
@@ -22,11 +44,11 @@ async function main(){
     const content=["indigo","violet"].map(color=>({
       raw:html.replaceAll("${accent}",color),extension:"html"
     }));
-    const {css}=await require("postcss")([require("tailwindcss")({content})])
+    const {css}=await require("postcss")([require("tailwindcss")({content,theme:{extend:{colors}}})])
       .process("@tailwind base; @tailwind components; @tailwind utilities;",{from:undefined});
     html=html.replace(cdn,()=>"<style data-fit-workbook>"+css+"</style>");
   }
-  const data=pack(html,fs.readFileSync(0,"utf8").trim());
+  const data=pack(layout(html),fs.readFileSync(0,"utf8").trim());
   fs.writeFileSync(path.join(__dirname,"../workbook/preview.bin"),data);
 }
 if(require.main===module)main().catch(err=>{console.error(err.message);process.exitCode=1;});
