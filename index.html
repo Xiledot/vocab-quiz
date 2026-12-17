@@ -1194,166 +1194,6 @@ body {
 .admin-step-card { padding:18px; background:#fff; border:1px solid #e1ddd5; border-radius:12px; margin-bottom:12px; }
 .admin-step-label { color:#8b8377; font-size:10px; font-weight:900; letter-spacing:1.5px; }
 .admin-step-title { margin:4px 0 13px; color:#17233f; font-size:16px; font-weight:900; }
-.record-layout { display:grid; grid-template-columns:280px minmax(0,1fr); gap:16px; align-items:start; }
-.record-student-list { max-height:680px; overflow:auto; }
-.record-student-btn {
-  width:100%;
-  padding:11px 12px;
-  border:0;
-  border-bottom:1px solid #ece8e1;
-  background:#fff;
-  text-align:left;
-  font:inherit;
-  cursor:pointer;
-}
-.record-student-btn.active { background:#17233f; color:#fff; }
-.record-student-btn strong { font-size:13px; }
-.record-student-btn span { display:block; margin-top:2px; font-size:10px; opacity:.67; }
-.record-list-item {
-  display:grid;
-  grid-template-columns:96px minmax(0,1fr) 90px;
-  gap:14px;
-  padding:14px 15px;
-  border-bottom:1px solid #ece8e1;
-  align-items:start;
-}
-.record-list-item:last-child { border-bottom:0; }
-.record-date { color:#7d766b; font-size:11px; }
-.record-title { color:#20283a; font-size:13px; font-weight:800; }
-.record-wrong { margin-top:5px; color:#b64b40; font-size:11px; line-height:1.55; }
-.record-pct { text-align:right; color:#17233f; font-size:18px; font-weight:900; }
-.record-view-toolbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:12px 14px;
-  background:#fff;
-  border:1px solid #e1ddd5;
-  border-radius:12px;
-  margin-bottom:12px;
-}
-.record-date-nav { display:flex; align-items:center; gap:7px; }
-.record-date-nav button {
-  min-width:34px;
-  min-height:34px;
-  padding:6px 9px;
-  border:1px solid #d8d3ca;
-  border-radius:8px;
-  background:#fff;
-  color:#17233f;
-  font:inherit;
-  font-size:12px;
-  font-weight:800;
-  cursor:pointer;
-}
-.record-range-label { min-width:160px; color:#17233f; font-size:13px; font-weight:900; text-align:center; }
-.record-calendar {
-  background:#fff;
-  border:1px solid #e1ddd5;
-  border-radius:12px;
-  overflow:hidden;
-  margin-bottom:12px;
-}
-.record-calendar-weekdays {
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  background:#f7f5f0;
-  border-bottom:1px solid #e1ddd5;
-}
-.record-calendar-weekdays span { padding:9px 6px; color:#7d766b; font-size:10px; font-weight:900; text-align:center; }
-.record-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
-.record-calendar-day {
-  min-height:142px;
-  padding:8px;
-  border:0;
-  border-right:1px solid #ece8e1;
-  border-bottom:1px solid #ece8e1;
-  background:#fff;
-  color:#20283a;
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  justify-content:flex-start;
-  gap:0;
-  text-align:left;
-  font:inherit;
-  cursor:pointer;
-}
-.record-calendar-grid.month .record-calendar-day { min-height:118px; }
-.record-calendar-day:nth-child(7n) { border-right:0; }
-.record-calendar-day.outside { background:#faf9f6; color:#aaa399; }
-.record-calendar-day.today .record-calendar-date { background:#17233f; color:#fff; }
-.record-calendar-day.selected { box-shadow:inset 0 0 0 2px #17233f; }
-.record-calendar-date {
-  width:25px;
-  height:25px;
-  flex:0 0 25px;
-  align-self:flex-start;
-  border-radius:50%;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  font-size:11px;
-  font-weight:900;
-}
-.record-calendar-events { display:flex; flex-direction:column; gap:4px; margin-top:7px; }
-.record-calendar-event {
-  display:block;
-  padding:6px 7px;
-  border-radius:6px;
-  background:#eef1f6;
-  color:#34415d;
-  font-size:9px;
-  font-weight:800;
-  line-height:1.35;
-  overflow:hidden;
-}
-.record-calendar-event-title {
-  display:block;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  color:inherit;
-}
-.record-calendar-event-meta {
-  display:block;
-  margin-top:2px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  opacity:.82;
-}
-.record-calendar-event[data-mode="타이핑 숙지"] { background:#f3effb; color:#6f56a4; }
-.record-calendar-event[data-mode="카드 숙지"] { background:#eef1f6; color:#34415d; }
-.record-calendar-event[data-mode="Crazy 테스트"] { background:#fcefed; color:#ad4c42; }
-.record-calendar-event[data-mode="학습"] { background:#eef1f6; color:#263654; }
-.record-calendar-event[data-mode="O/X 테스트"] { background:#eef7f1; color:#2f7a4c; }
-.record-calendar-event[data-mode="4지선다 테스트"] { background:#eef1f6; color:#263654; }
-.record-calendar-event[data-mode="타이핑 테스트"],
-.record-calendar-event[data-mode="직접 쓰기 테스트"] { background:#f3effb; color:#6f56a4; }
-.record-calendar-event[data-mode="테스트"] { background:#edf5f0; color:#27704b; }
-.record-calendar-event[data-mode="오답 재시험"] { background:#fff3e8; color:#9a5b20; }
-.record-calendar-more {
-  display:block;
-  padding:2px 2px 0;
-  color:#6f685e;
-  font-size:9px;
-  font-weight:900;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.record-day-detail-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:13px 15px;
-  background:#f8f6f1;
-  border-bottom:1px solid #e1ddd5;
-}
-.record-day-detail-head strong { color:#17233f; font-size:13px; }
 .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .settings-card { padding:18px; background:#fff; border:1px solid #e1ddd5; border-radius:12px; }
 .settings-card h3 { color:#17233f; font-size:15px; margin-bottom:5px; }
@@ -1378,7 +1218,6 @@ body {
 @media (max-width:1100px) {
   .admin-shell { grid-template-columns:184px minmax(0,1fr); }
   .admin-ws-layout, .admin-config-grid { grid-template-columns:1fr; }
-  .record-layout { grid-template-columns:230px minmax(0,1fr); }
 }
 @media (max-width:760px) {
   .admin-shell { display:block; }
@@ -1395,13 +1234,6 @@ body {
   .admin-table-row > :nth-child(2),
   .admin-table-row > :nth-child(3) { grid-column:1; }
   .admin-table-actions { grid-column:2; grid-row:1 / span 3; }
-  .record-layout { grid-template-columns:1fr; }
-  .record-student-list { max-height:230px; }
-  .record-view-toolbar { align-items:flex-start; flex-direction:column; }
-  .record-range-label { min-width:120px; }
-  .record-calendar { overflow-x:auto; }
-  .record-calendar-weekdays,
-  .record-calendar-grid { min-width:700px; }
   .settings-grid { grid-template-columns:1fr; }
   #ws-assign-modal .ws-modal-body { grid-template-columns:1fr; }
 }
@@ -2465,6 +2297,7 @@ body {
 </style>
 <link rel="stylesheet" href="./stepfit/style.css">
 <link rel="stylesheet" href="./wordfit/style.css">
+<link rel="stylesheet" href="./wordfit/history.css">
 </head>
 <body>
 <div id="app">
@@ -3578,6 +3411,7 @@ async function doLogin(code) {
 }
 
 function doLogout() {
+  LearningHistory.reset();
   window.StepFit?.reset();
   window.stopVoicePreview?.();
   clearTimeout(STATE.quiz.timer);
@@ -3970,7 +3804,7 @@ function studyModeLabel(mode) {
 }
 
 function startOxTest({words,label,ws}) {
-  STATE.study={words,current:0,correct:0,wrongList:[],reviewing:false,setName:label,ws};
+  STATE.study={started:Date.now(),words,current:0,correct:0,wrongList:[],reviewing:false,setName:label,ws};
   document.getElementById("study-topbar-title").textContent=label+" · O/X 테스트";
   showScreen("study-screen");
   window.startTestSound?.("study-screen",STATE.study,WordUI.sound());
@@ -4017,6 +3851,7 @@ function advanceStudyCard() {
 async function finishStudyMode() {
   const s=STATE.study,total=s.words.length;
   if(!s.reviewing){
+    s.elapsed=Date.now()-s.started;
     waitForAnswerReview(total,()=>{
       s.reviewing=true;s.current=0;
       showScreen("study-screen");renderStudyCard();
@@ -4026,7 +3861,7 @@ async function finishStudyMode() {
   const rec={
     id:Date.now().toString(), studentCode:STATE.user.code, studentName:STATE.user.name,
     setName:"[O/X · 자가 채점] "+s.setName,total,correct:s.correct,wrong:total-s.correct,
-    wrongWords:s.wrongList,date:new Date().toLocaleString("ko-KR")
+    metrics:{elapsed:s.elapsed},wrongWords:s.wrongList,date:new Date().toLocaleString("ko-KR")
   };
   Object.assign(STATE.quiz,{words:s.words,wrongList:s.wrongList,correct:s.correct,wsId:s.ws.id,setName:s.setName});
   renderResult(rec);
@@ -4099,7 +3934,7 @@ function saveMasteryDraft() {
   if (!m.active || !STATE.user) return;
   lset(masteryDraftKey(), {
     version: 7,
-    wfCheck:m.wfCheck,
+    wfCheck:m.wfCheck, mistakes:m.mistakes,firstCredits:m.firstCredits,
     active: true,
     originalWords: m.originalWords,
     cycleWords: m.cycleWords,
@@ -4165,7 +4000,7 @@ function startMasteryFromSelect(wsId, strategy = "cards") {
   clearMasteryTypingAdvanceTimer();
   Object.assign(m, {
     active: true,
-    wfCheck:null,wfCredits:[],
+    wfCheck:null,wfCredits:[],mistakes:[],firstCredits:0,
     originalWords: [...picked.words],
     cycleWords: [...picked.words],
     queue: masteryStrategy === "typing" ? [] : shuffle([...picked.words]),
@@ -4285,7 +4120,7 @@ function restoreMasteryDraft(draft) {
     },
     selectedLimit: draft.selectedLimit || draft.originalWords.length,
     phase: restoredPhase,
-    wfCheck:draft.wfCheck||null,wfCredits:[],
+    wfCheck:draft.wfCheck||null,wfCredits:[],mistakes:draft.mistakes||[],firstCredits:draft.firstCredits||0,
     elapsedMs: draft.elapsedMs || 0,
     lastStartedAt: Date.now(),
     timer: null,
@@ -4535,6 +4370,9 @@ function advanceMasteryTypingPractice() {
   const m = STATE.mastery;
   if (m.phase !== "typing" || !m.typingFeedback) return;
   clearMasteryTypingAdvanceTimer();
+  if(!m.typingFeedback.isCorrect){
+    m.mistakes.push({...WordReview.item(m.typingWords[m.typingIndex],m.typingIndex,m.typingFeedback.answer,"typing"),stage:"타이핑 "+m.typingRound+"회"});
+  }
   m.typingIndex++;
   m.typingFeedback = null;
   if (m.typingIndex >= m.typingWords.length) {
@@ -4780,10 +4618,11 @@ function advanceMasteryBasic() {
   const m = STATE.mastery;
   if (!m.basicFeedback) return;
   const correct = m.basicFeedback.isCorrect;
+  const attempt=m.basicChoices[m.basicFeedback.index]?.meaning;
   m.basicChoices = [];
   m.basicCorrectIdx = -1;
   m.basicFeedback = null;
-  markMasteryWord(correct);
+  markMasteryWord(correct,attempt);
 }
 
 function renderMasteryPaperPractice() {
@@ -5043,12 +4882,13 @@ function toggleMasteryMeaning() {
   renderMastery();
 }
 
-function markMasteryWord(known) {
+function markMasteryWord(known,attempt="X · 자가 채점") {
   const m = STATE.mastery;
   const currentPhase = m.phase;
   const word = m.queue.shift();
   if (!word) return;
 
+  if(!known)m.mistakes.push({...WordReview.item(word,m.reviewed,attempt,m.masteryStrategy),stage:currentPhase==="study"?"학습":"복습"});
   const key = masteryWordKey(word);
   if (!Array.isArray(m.initialStudySeenKeys)) m.initialStudySeenKeys = [];
   if (currentPhase === "study" && !m.initialStudySeenKeys.includes(key)) {
@@ -5116,6 +4956,7 @@ async function finishMasteryQuiz(reviewed=false) {
   }
   m.testAttempts++;
   m.latestWrongWords = [...q.wrongList];
+  for(const w of q.wrongList)m.mistakes.push({...WordReview.item(w,w.index,w.attempt,m.finalTestMode),stage:"점검 "+m.testAttempts+"회"});
   if (!Array.isArray(m.testAttemptScores)) m.testAttemptScores = [];
   m.testAttemptScores.push({
     attempt: m.testAttemptScores.length + 1,
@@ -5205,6 +5046,7 @@ async function completeMastery() {
     total,
     correct: total,
     wrong: 0,
+    metrics:{elapsed:elapsedMs,mistakes:m.mistakes,first:Math.max(0,initialStudyCorrect-m.firstCredits),checks:m.testAttemptScores.map(a=>a.correct)},
     claims:m.wfCredits||[],
     wrongWords: [],
     date: new Date().toLocaleString("ko-KR")
@@ -5924,6 +5766,7 @@ function _doStartExampleQuiz(words, label, ws, mode) {
   q.current = 0;
   q.correct = 0;
   q.wrongList = [];
+  q.started = Date.now();
   q.setName = label;
   q.correctIdx = -1;
   q.answered = false;
@@ -6019,6 +5862,7 @@ function _doStartQuiz(words, label, ws, limit, options = {}) {
   q.current = 0;
   q.correct = 0;
   q.wrongList = [];
+  q.started = Date.now();
   q.setName = label;
   q.correctIdx = -1;
   q.answered = false;
@@ -6167,6 +6011,7 @@ function startCrazyMode(words, label, mode = "typing", options = {}) {
   if (!words || !words.length) { showToast("이 방식으로 학습할 단어가 없어요"); return; }
   const c = STATE.crazy;
   clearCrazyTimers();
+  c.started=Date.now();
   c.words = shuffle(words);
   c.originalWords = [...words];
   c.current = 0;
@@ -6458,6 +6303,7 @@ function submitCrazyTypingAnswer(timedOut) {
 }
 
 async function finishCrazyMode() {
+  STATE.crazy.elapsed=Date.now()-STATE.crazy.started;
   if (STATE.crazy.mode === "typing") {
     await finishCrazyTypingMode();
     return;
@@ -6528,6 +6374,7 @@ async function finishCrazyPaperScoring() {
     id: Date.now().toString(),
     studentCode: STATE.user.code,
     studentName: STATE.user.name,
+    metrics: {elapsed:c.elapsed},
     setName: `[직접 쓰기 · 자가 채점] ${c.setName}`,
     total: c.words.length,
     correct,
@@ -6564,6 +6411,7 @@ async function finishCrazyTypingMode() {
     id: Date.now().toString(),
     studentCode: STATE.user.code,
     studentName: STATE.user.name,
+    metrics: {elapsed:c.elapsed},
     setName: `[타이핑] ${c.setName}`,
     total,
     correct: c.correct,
@@ -6954,6 +6802,7 @@ async function finishQuiz() {
     id: Date.now().toString(),
     studentCode: userCode,
     studentName: STATE.user.name,
+    metrics: {elapsed:Date.now()-q.started},
     setName: q.setName,
     total,
     correct: q.correct,
@@ -7097,7 +6946,7 @@ function adminTab(name, btn) {
   if (title) title.textContent = btn?.dataset?.title || btn?.textContent?.trim() || "관리자";
   if (name === "stepfit") StepFit.admin();
   if (name === "wfreview") WordReview.admin();
-  if (name === "records") renderAdminRecords();
+  if (name === "records") LearningHistory.open();
   if (name === "audio") {
     if (window.renderAdminAudio && window.loadAudioIndex && window.spokenForm) renderAdminAudio();
     else showToast("발음 관리 화면을 불러올 수 없어요. 새로고침해 주세요.");
@@ -7114,6 +6963,7 @@ async function renderAdmin() {
   renderAdminSettings();
   renderAdminWorksheets(false);
   renderAdminExamples(false);
+  if (document.querySelector('.admin-tab.active[data-title="학습 기록"]')) await LearningHistory.open();
   if (document.querySelector('.admin-tab.active[data-title="WORD FIT 참작"]')) await WordReview.admin();
   if (document.querySelector('.admin-tab.active[data-title="STEP FIT"]')) await StepFit.admin();
 }
@@ -8055,19 +7905,6 @@ async function deleteWs(id) {
 }
 
 // ── 기록 ──
-function formatAdminWrongDetail(word) {
-  const label = escapeHtml(word?.word || "");
-  if (!Object.prototype.hasOwnProperty.call(word || {}, "attempt")) return label;
-  const attempt = word?.attempt ? escapeHtml(word.attempt) : (word?.timedOut ? "시간 초과" : "미입력");
-  return `${label} → 입력: ${attempt}`;
-}
-
-let RECORD_STUDENT_FILTER = null;
-let RECORD_STUDENT_SEARCH = "";
-let RECORD_VIEW_MODE = "month";
-let RECORD_ANCHOR_DATE = new Date();
-let RECORD_SELECTED_DAY = "";
-
 function parseRecordDate(value) {
   const text = String(value || "").trim();
   const korean = text.match(
@@ -8098,322 +7935,6 @@ function getRecordTimestamp(record) {
   const numeric = Number(record?.id);
   if (Number.isFinite(numeric) && numeric > 1000000000) return numeric < 100000000000 ? numeric * 1000 : numeric;
   return 0;
-}
-
-function setRecordStudent(code) {
-  RECORD_STUDENT_FILTER = code;
-  RECORD_SELECTED_DAY = "";
-  renderAdminRecords();
-}
-
-function setRecordView(mode) {
-  RECORD_VIEW_MODE = mode;
-  RECORD_SELECTED_DAY = "";
-  renderAdminRecords();
-}
-
-function shiftRecordCalendar(direction) {
-  const next = new Date(RECORD_ANCHOR_DATE);
-  if (RECORD_VIEW_MODE === "month") next.setMonth(next.getMonth() + direction);
-  else next.setDate(next.getDate() + direction * 7);
-  RECORD_ANCHOR_DATE = next;
-  RECORD_SELECTED_DAY = "";
-  renderAdminRecords();
-}
-
-function resetRecordCalendarToday() {
-  RECORD_ANCHOR_DATE = new Date();
-  RECORD_SELECTED_DAY = "";
-  renderAdminRecords();
-}
-
-function selectRecordDay(dayKey) {
-  RECORD_SELECTED_DAY = dayKey;
-  renderAdminRecords();
-}
-
-function getRecordStudentSearchResults() {
-  const query = RECORD_STUDENT_SEARCH.trim().toLowerCase();
-  return STATE.students.filter(student =>
-    !query || student.name.toLowerCase().includes(query) || student.code.toLowerCase().includes(query)
-  );
-}
-
-function renderRecordStudentListHtml() {
-  const students = getRecordStudentSearchResults();
-  return `
-    <button class="record-student-btn ${!RECORD_STUDENT_FILTER ? "active" : ""}" onclick="setRecordStudent('')"><strong>전체 학생</strong><span>${STATE.records.length}개 기록</span></button>
-    ${students.map(student => {
-      const count = STATE.records.filter(record => record.studentCode === student.code).length;
-      return `<button class="record-student-btn ${RECORD_STUDENT_FILTER === student.code ? "active" : ""}" onclick="setRecordStudent('${escapeJs(student.code)}')"><strong>${escapeHtml(student.name)}</strong><span>${escapeHtml(student.code)} · ${count}개 기록</span></button>`;
-    }).join("")}
-    ${!students.length ? `<div class="admin-empty">검색 결과가 없습니다.</div>` : ""}
-  `;
-}
-
-function onRecordStudentSearch(value) {
-  RECORD_STUDENT_SEARCH = value;
-  const list = document.getElementById("record-student-list");
-  if (list) list.innerHTML = renderRecordStudentListHtml();
-}
-
-function getRecordModeLabel(record) {
-  const {mode,format}=WordRecords.describe(record);
-  return mode==="테스트"&&format ? format+" 테스트" : mode;
-}
-
-function getRecordCalendarSummary(record) {
-  const mode = getRecordModeLabel(record);
-  const label = WordRecords.describe(record).title;
-
-  const rangePatterns = [
-    /^(.*?)[\s·]+((?:Day|Unit|Lesson|Chapter)\s*[A-Za-z0-9가-힣._~-]+)$/i,
-    /^(.*?)[\s·]+(\d+\s*강\s*(?:[-~–]\s*\d+\s*강?)?)$/,
-    /^(.*?)[\s·]+(\d+\s*[-~–]\s*\d+\s*강)$/,
-    /^(.*?)[\s·]+(전체)$/
-  ];
-  let wordbook = label || "단어장";
-  let range = "전체";
-
-  for (const pattern of rangePatterns) {
-    const match = label.match(pattern);
-    if (!match) continue;
-    wordbook = match[1].trim() || label;
-    range = match[2].replace(/\s+/g, " ").trim();
-    break;
-  }
-
-  return { wordbook, range, mode, status: "완료" };
-}
-
-function recordDateKey(value) {
-  const date = value instanceof Date ? value : new Date(getRecordTimestamp(value));
-  if (!Number.isFinite(date.getTime())) return "";
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0")
-  ].join("-");
-}
-
-function startOfRecordWeek(dateValue) {
-  const date = new Date(dateValue);
-  date.setHours(0, 0, 0, 0);
-  const day = date.getDay();
-  date.setDate(date.getDate() - (day === 0 ? 6 : day - 1));
-  return date;
-}
-
-function getRecordViewRange() {
-  if (RECORD_VIEW_MODE === "list") return { start: null, end: null, label: "전체 기록" };
-  if (RECORD_VIEW_MODE === "month") {
-    const start = new Date(RECORD_ANCHOR_DATE.getFullYear(), RECORD_ANCHOR_DATE.getMonth(), 1);
-    const end = new Date(RECORD_ANCHOR_DATE.getFullYear(), RECORD_ANCHOR_DATE.getMonth() + 1, 0, 23, 59, 59, 999);
-    return { start, end, label: `${start.getFullYear()}년 ${start.getMonth() + 1}월` };
-  }
-  const start = startOfRecordWeek(RECORD_ANCHOR_DATE);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 6);
-  end.setHours(23, 59, 59, 999);
-  const label = `${start.getFullYear()}.${start.getMonth() + 1}.${start.getDate()} – ${end.getMonth() + 1}.${end.getDate()}`;
-  return { start, end, label };
-}
-
-function getFilteredAdminRecords() {
-  const range = getRecordViewRange();
-  return [...STATE.records]
-    .filter(record => !RECORD_STUDENT_FILTER || record.studentCode === RECORD_STUDENT_FILTER)
-    .filter(record => {
-      if (!range.start || !range.end) return true;
-      const timestamp = getRecordTimestamp(record);
-      return timestamp >= range.start.getTime() && timestamp <= range.end.getTime();
-    })
-    .sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
-}
-
-function renderRecordItemsHtml(records, emptyText = "해당하는 기록이 없습니다.") {
-  if (!records.length) return `<div class="admin-empty">${escapeHtml(emptyText)}</div>`;
-  return `<div class="admin-table-card">${records.slice(0, 100).map(record => {
-    const pct = record.total ? Math.round((record.correct / record.total) * 100) : 0;
-    const {title,format,detail,mode}=WordRecords.describe(record);
-    return `
-      <div class="record-list-item">
-        <div class="record-date">${escapeHtml(record.date || "")}<div style="margin-top:5px"><span class="category-chip">${escapeHtml(getRecordModeLabel(record))}</span></div></div>
-        <div>
-          <div class="record-title">${escapeHtml(title)}</div>
-          ${detail?`<div class="admin-table-sub">${escapeHtml([mode==="학습"?format:"",detail].filter(Boolean).join(" · "))}</div>`:""}
-          ${!RECORD_STUDENT_FILTER ? `<div class="admin-table-sub">${escapeHtml(record.studentName)} · ${escapeHtml(record.studentCode)}</div>` : ""}
-          ${record.wrongWords?.length ? `<div class="record-wrong">오답: ${record.wrongWords.map(formatAdminWrongDetail).join(", ")}</div>` : `<div class="admin-table-sub">오답 없음</div>`}
-        </div>
-        <div class="record-pct">${pct}%<div class="admin-table-sub">${record.correct}/${record.total}</div></div>
-      </div>
-    `;
-  }).join("")}</div>`;
-}
-
-function renderRecordCalendarHtml(records) {
-  const range = getRecordViewRange();
-  const todayKey = recordDateKey(new Date());
-  let calendarStart;
-  let dayCount;
-
-  if (RECORD_VIEW_MODE === "month") {
-    calendarStart = startOfRecordWeek(range.start);
-    dayCount = 42;
-  } else {
-    calendarStart = new Date(range.start);
-    dayCount = 7;
-  }
-
-  const days = Array.from({ length: dayCount }, (_, index) => {
-    const date = new Date(calendarStart);
-    date.setDate(date.getDate() + index);
-    return date;
-  });
-  const recordsByDay = {};
-  records.forEach(record => {
-    const key = recordDateKey(record);
-    if (!key) return;
-    if (!recordsByDay[key]) recordsByDay[key] = [];
-    recordsByDay[key].push(record);
-  });
-
-  if (!RECORD_SELECTED_DAY) {
-    const visibleDayKeys = days.map(recordDateKey);
-    RECORD_SELECTED_DAY = visibleDayKeys.includes(todayKey)
-      ? todayKey
-      : (Object.keys(recordsByDay).sort().pop() || recordDateKey(days[0]));
-  }
-  const selectedRecords = recordsByDay[RECORD_SELECTED_DAY] || [];
-  const selectedDate = RECORD_SELECTED_DAY
-    ? new Date(`${RECORD_SELECTED_DAY}T00:00:00`)
-    : days[0];
-  const selectedLabel = `${selectedDate.getFullYear()}년 ${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일`;
-  const maxEvents = 1;
-
-  return `
-    <div class="record-calendar">
-      <div class="record-calendar-weekdays">${["월","화","수","목","금","토","일"].map(day => `<span>${day}</span>`).join("")}</div>
-      <div class="record-calendar-grid ${RECORD_VIEW_MODE}">
-        ${days.map(date => {
-          const key = recordDateKey(date);
-          const dayRecords = recordsByDay[key] || [];
-          const outside = RECORD_VIEW_MODE === "month" && date.getMonth() !== range.start.getMonth();
-          return `
-            <button class="record-calendar-day ${outside ? "outside" : ""} ${key === todayKey ? "today" : ""} ${key === RECORD_SELECTED_DAY ? "selected" : ""}" onclick="selectRecordDay('${key}')">
-              <span class="record-calendar-date">${date.getDate()}</span>
-              <span class="record-calendar-events">
-                ${dayRecords.slice(0, maxEvents).map(record => {
-                  const summary = getRecordCalendarSummary(record);
-                  const title = `${summary.wordbook} · ${summary.range}`;
-                  const student = RECORD_STUDENT_FILTER ? "" : `${record.studentName} · `;
-                  return `
-                    <span class="record-calendar-event" data-mode="${escapeHtml(summary.mode)}">
-                      <span class="record-calendar-event-title">${escapeHtml(title)}</span>
-                      <span class="record-calendar-event-meta">${escapeHtml(student + summary.mode)} · ${escapeHtml(summary.status)}</span>
-                    </span>
-                  `;
-                }).join("")}
-                ${dayRecords.length > maxEvents ? `<span class="record-calendar-more">외 ${dayRecords.length - maxEvents}개 · 눌러서 보기</span>` : ""}
-              </span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </div>
-    <div class="admin-table-card" style="margin-bottom:8px">
-      <div class="record-day-detail-head"><strong>${escapeHtml(selectedLabel)} 기록</strong><span class="category-chip">${selectedRecords.length}개</span></div>
-    </div>
-    ${selectedRecords.length ? renderRecordItemsHtml(selectedRecords) : `<div class="admin-empty">이 날짜에는 학습 기록이 없습니다.</div>`}
-  `;
-}
-
-function renderAdminRecords() {
-  const el = document.getElementById("admin-records");
-  const allRecent = [...STATE.records].sort((a, b) => getRecordTimestamp(b) - getRecordTimestamp(a));
-  if (RECORD_STUDENT_FILTER === null && allRecent.length) RECORD_STUDENT_FILTER = allRecent[0].studentCode;
-  const recs = getFilteredAdminRecords();
-  const selectedStudent = STATE.students.find(student => student.code === RECORD_STUDENT_FILTER);
-  const avg = recs.length
-    ? Math.round(recs.reduce((sum, r) => sum + (r.total ? (r.correct / r.total) * 100 : 0), 0) / recs.length)
-    : 0;
-  const perfect = recs.filter(r => Number(r.correct) === Number(r.total)).length;
-  const wrongTotal = recs.reduce((sum, r) => sum + Number(r.wrong || 0), 0);
-  const range = getRecordViewRange();
-
-  el.innerHTML = `
-    <div class="admin-page-head">
-      <div>
-        <div class="admin-page-title">학습 기록</div>
-        <div class="admin-page-desc">학생별로 주간·월간 학습, 테스트 점수와 오답을 확인하세요.</div>
-      </div>
-      <button class="btn btn-ghost" onclick="copyFilteredRecords()">현재 기록 복사</button>
-    </div>
-
-    <div class="record-layout">
-      <aside>
-        <div class="admin-toolbar">
-          <input class="admin-search-field" id="record-student-search" placeholder="학생 이름 또는 코드 검색" value="${escapeHtml(RECORD_STUDENT_SEARCH)}" oninput="onRecordStudentSearch(this.value)" autocomplete="off">
-        </div>
-        <div class="admin-table-card record-student-list" id="record-student-list">${renderRecordStudentListHtml()}</div>
-      </aside>
-      <section>
-        <div class="record-view-toolbar">
-          <div>
-            <strong style="color:var(--navy);font-size:14px">${escapeHtml(selectedStudent?.name || "전체 학생")}</strong>
-            <div style="color:var(--text3);font-size:11px;margin-top:2px">학습 기록 보기</div>
-          </div>
-          <div class="admin-period-tabs">
-            ${[
-              { key:"week", label:"주간 캘린더" },
-              { key:"month", label:"월간 캘린더" },
-              { key:"list", label:"목록" }
-            ].map(view => `<button class="${RECORD_VIEW_MODE === view.key ? "active" : ""}" onclick="setRecordView('${view.key}')">${view.label}</button>`).join("")}
-          </div>
-          ${RECORD_VIEW_MODE !== "list" ? `
-            <div class="record-date-nav">
-              <button onclick="shiftRecordCalendar(-1)" aria-label="이전 기간">‹</button>
-              <span class="record-range-label">${escapeHtml(range.label)}</span>
-              <button onclick="shiftRecordCalendar(1)" aria-label="다음 기간">›</button>
-              <button onclick="resetRecordCalendarToday()">오늘</button>
-            </div>
-          ` : ""}
-        </div>
-        <div class="admin-stat-grid">
-          <div class="admin-stat-card"><div class="admin-stat-value">${recs.length}</div><div class="admin-stat-label">학습·테스트 횟수</div></div>
-          <div class="admin-stat-card"><div class="admin-stat-value">${avg}%</div><div class="admin-stat-label">평균 정답률</div></div>
-          <div class="admin-stat-card"><div class="admin-stat-value">${perfect}</div><div class="admin-stat-label">100점 기록</div></div>
-          <div class="admin-stat-card"><div class="admin-stat-value">${wrongTotal}</div><div class="admin-stat-label">누적 오답</div></div>
-        </div>
-        ${RECORD_VIEW_MODE === "list"
-          ? renderRecordItemsHtml(recs, "선택한 학생의 기록이 없습니다.")
-          : renderRecordCalendarHtml(recs)
-        }
-      </section>
-    </div>
-  `;
-
-  const input = document.getElementById("record-student-search");
-  if (input && RECORD_STUDENT_SEARCH) {
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
-  }
-}
-
-function copyFilteredRecords() {
-  const recs = getFilteredAdminRecords();
-  const lines = recs
-    .map(r => `${r.date} | ${r.studentName}(${r.studentCode}) | ${r.setName} | ${r.correct}/${r.total} (${Math.round((r.correct / r.total) * 100)}%) | 틀린: ${r.wrongWords?.map(w => w.word).join(", ") || "없음"}`)
-    .join("\n");
-  clipCopy(lines, "현재 조건의 기록을 복사했어요");
-}
-
-function copyAllRecords() {
-  const lines = STATE.records
-    .sort((a, b) => Number(b.id) - Number(a.id))
-    .map(r => `${r.date} | ${r.studentName}(${r.studentCode}) | ${r.setName} | ${r.correct}/${r.total} (${Math.round((r.correct / r.total) * 100)}%) | 틀린: ${r.wrongWords?.map(w => Object.prototype.hasOwnProperty.call(w || {}, "attempt") ? `${w.word}→${w.attempt || (w.timedOut ? "시간 초과" : "미입력")}` : w.word).join(", ") || "없음"}`)
-    .join("\n");
-  clipCopy(lines, "📋 전체 기록 복사 완료!");
 }
 
 // ── 설정 ──
@@ -9566,6 +9087,8 @@ function initPwaSupport() {
 <script src="./wordfit/records.js"></script>
 <script src="./wordfit/library.js"></script>
 <script src="./wordfit/review.js"></script>
+<script src="./wordfit/activity.js"></script>
+<script src="./wordfit/history.js"></script>
 <script>init();</script>
 </body>
 </html>

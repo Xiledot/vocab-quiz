@@ -6,11 +6,17 @@ const WordReview=(()=>{
   const extras=new Map();
   const pendingId="-wf1-practice-",extraId="-wf1-extra-";
   const hidden=id=>String(id).startsWith("-wf1-")||String(id).startsWith("-sf1-");
-  const pack=rec=>rec.claims?.length?[{wf:rec.claims},...rec.wrongWords]:rec.wrongWords||[];
-  const unpack=row=>{
-    const list=row.wrong_words||[],claims=list[0]?.wf;
-    return {claims:Array.isArray(claims)?claims:[],wrongWords:Array.isArray(claims)?list.slice(1):list};
-  };
+  function pack(rec){
+    const meta={};
+    if(rec.claims?.length)meta.wf=rec.claims;
+    if(rec.metrics)meta.wfMetrics=rec.metrics;
+    return Object.keys(meta).length?[meta,...rec.wrongWords]:rec.wrongWords||[];
+  }
+  function unpack(row){
+    const list=Array.isArray(row.wrong_words)?row.wrong_words:[];
+    const claims=list[0]?.wf,metrics=list[0]?.wfMetrics;
+    return {metrics,claims:Array.isArray(claims)?claims:[],wrongWords:Array.isArray(claims)||metrics?list.slice(1):list};
+  }
   async function pages(query){
     const rows=[];
     for(let offset=0;;offset+=200){
@@ -125,6 +131,7 @@ const WordReview=(()=>{
     const name="학습 · "+studyModeLabel(mode)+" · "+s.setName;
     const ok=await withBusy("참작 저장 중…",()=>savePractice(name,[claim]));
     if(!ok){btn.disabled=false;showToast("저장에 실패했어요. 다시 시도하세요.");return;}
+    if(typing?s.typingRound===1:s.phase==="study"&&!s.initialStudySeenKeys.includes(masteryWordKey(word)))s.firstCredits++;
     showToast("참작으로 인정했어요. 선생님이 확인할 수 있어요.");
     if(typing){
       s.typingWrongWords=s.typingWrongWords.filter(w=>masteryWordKey(w)!==masteryWordKey(word));
@@ -206,7 +213,12 @@ const WordReview=(()=>{
     byId("wf-history").onclick=()=>{history=!history;drawAdmin();};
     root.querySelectorAll("[data-decision]").forEach(btn=>btn.onclick=async()=>{
       const {row,claim}=btn.parentNode.dataset;
-      const saved=adminRows[row],decision=btn.dataset.decision;
+      if(await decide(adminRows[row],claim,btn.dataset.decision))drawAdmin();
+    });
+  }
+  async function decide(saved,claim,decision){
+      if(!STATE.user?.isAdmin||!["accept","add","reject"].includes(decision))return;
+      let done=false;
       const rec=unpack(structuredClone(saved)), w=rec.claims[claim];
       if(w.decision)return;
       const practice=String(saved.id).startsWith(pendingId);
@@ -238,9 +250,9 @@ const WordReview=(()=>{
         if(!await sbPatch("records",{id:saved.id},changes)){showToast("저장에 실패했어요.");return;}
         Object.assign(saved,changes);
         if(decision==="reject")await updateWrong(saved.student_code,w,false);
-        await loadRecords(true);drawAdmin();
+        await loadRecords(true);done=true;
       });
-    });
+      return done;
   }
-  return {hidden,pack,unpack,item,loadExtras,isRight,isExtra,gradeCards,bindResult,practiceButton,practice,beginCheck,finalReview,admin};
+  return {hidden,pack,unpack,pages,decide,item,loadExtras,isRight,isExtra,gradeCards,bindResult,practiceButton,practice,beginCheck,finalReview,admin};
 })();

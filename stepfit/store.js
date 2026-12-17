@@ -110,8 +110,8 @@ const StepStore = (() => {
     const own=codes.get(user.code);
     const unsent=storageKeys(pending).map(k=>k.slice(pending.length)).filter(id=>user.isAdmin||id.endsWith("-"+own));
     await Promise.all(unsent.map(flush));
-    // The teacher needs only the selected lesson and journals with claims.
-    const query=user.isAdmin?
+    // The combined history reads all lessons, including earlier rounds in each journal.
+    const query=user.isAdmin&&n===null?"id=like.-sf1-*&id=neq."+teacherId:user.isAdmin?
       "id=like.-sf1-*&or=(id.like.-sf1-"+pad(n)+"-*,set_name.eq."+encodeURIComponent(claimed)+")":
       "id=like.-sf1-*-"+own;
     const [rows,teacherRows]=await Promise.all([read(query),read("id=eq."+teacherId)]);
@@ -145,6 +145,7 @@ const StepStore = (() => {
       book=await res.json();
     }
     const db=CONFIG.DEMO_MODE?localLoad():await syncLoad(n);
+    if(n===null)return {...db,book}; // Report only submitted rounds.
     for(const [key,l] of Object.entries(db.logs)){
       const r=l.draft;
       if(r?.limit&&Date.now()>=r.deadline){
