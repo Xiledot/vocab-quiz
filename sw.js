@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v6";
+const CACHE_NAME = "word-fit-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -19,6 +19,12 @@ const APP_SHELL = [
   "./wordfit/activity.js",
   "./wordfit/history.js",
   "./wordfit/history.css",
+  "./fit/core.js",
+  "./fit/materials.js",
+  "./fit/nav.js",
+  "./fit/admin.js",
+  "./fit/books.js",
+  "./fit/style.css",
   "./stepfit/book.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

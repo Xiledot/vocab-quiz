@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "WORD FIT",
-  "short_name": "WORD FIT",
+  "name": "FIT",
+  "short_name": "FIT",
   "description": "단어 학습과 테스트를 한 곳에서 진행하는 영어 어휘 학습 앱",
   "lang": "ko-KR",
   "start_url": "./",

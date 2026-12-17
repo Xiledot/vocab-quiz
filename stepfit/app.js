@@ -57,25 +57,9 @@ const StepFit = (() => {
     root.replaceChildren();
     $("admin-stepfit").replaceChildren();
   }
-  function menu(){
-    screen(`<div class="topbar"><span class="topbar-title">WORD FIT</span><button class="btn btn-ghost" data-act="exit">나가기</button></div>
-      <main class="sf-wrap sf-hub">
-        <div class="sf-eyebrow">VOCABULARY TRAINING</div>
-        <h1>${esc(STATE.user.name.replace(/ 학생$/,""))} 학생,<br>어떤 학습을 할까요?</h1>
-        <button class="sf-program" data-act="words">
-          <span class="sf-art sf-cards" aria-hidden="true"><i></i><i></i><i>Aa</i></span>
-          <span class="sf-brand">WORD <em>FIT</em></span><b>내 단어장</b>
-          <small>단어장 보기 · 학습 · 테스트</small><span class="sf-arrow">→</span>
-        </button>
-        <button class="sf-program sf-green" data-act="workbook">
-          <span class="sf-art sf-stairs" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>
-          <span class="sf-brand">STEP <em>FIT</em></span><b>고단끝 VOCA 워크북</b>
-          <small>120과 · 단계별 만점 도전</small><span class="sf-arrow">→</span>
-        </button>
-        <button class="sf-link" data-act="history">나의 STEP FIT 기록 →</button>
-      </main>`);
-  }
-  async function openBook(history=false){
+  function menu(){screen(FitNav.menu());}
+  function vocab(){screen(FitNav.menu(true));}
+  async function openBook(){
     const token=++epoch;
     await withBusy("워크북을 펼치는 중…",async()=>{
       try{
@@ -85,7 +69,7 @@ const StepFit = (() => {
         const recent=logs()[0];
         if(!volumes.size) volumes.add(recent?Math.floor((recent.lesson-1)/10):0);
         window.loadAudioIndex?.().catch(()=>{});
-        if(history) myHistory(); else home();
+        home();
       }catch(e){showToast(e.message);}
     });
   }
@@ -108,29 +92,29 @@ const StepFit = (() => {
     const n=recent?.lesson || (next>=0?next+1:1);
     const s=recent?.step || (next>=0?statuses[next].indexOf("start")+1:1);
     const progress=Math.round(done/120*100);
-    screen(top("STEP FIT")+ `<main class="sf-wrap">
+    screen(top("단어 워크북","vocab")+ `<main class="sf-wrap">
       <section class="sf-hero">
-        <div class="sf-eyebrow">VOCABULARY WORKBOOK</div>
+
         <div class="sf-line"><h1>고단끝 VOCA</h1><strong>${progress}%</strong></div>
         <div class="sf-track"><i style="width:${progress}%"></i></div>
         <div class="sf-line"><span>120과 중 ${done}과 완료</span><span>진행 중 ${active}과</span></div>
       </section>
       <button class="sf-panel sf-next" data-act="choose" data-n="${n}" data-s="${s}">
-        <span class="sf-eyebrow">${recent?"이어서 학습하기":done===120?"전 과 완료 · 다시 도전":"다음 학습"}</span>
-        <b>${num(n)}과 · STEP ${s}</b>
-        <small>${names[s]} · ${actionTitle(get(n,s))}</small><span class="sf-arrow">→</span>
+        <span class="sf-eyebrow">${recent?"이어서 학습하기":done===120?"전 과 완료　다시 도전":"다음 학습"}</span>
+        <b>${num(n)}과　${s}단계</b>
+        <small>${names[s]}　${actionTitle(get(n,s))}</small><span class="sf-arrow">→</span>
       </button>
       <div class="sf-line sf-section"><h2>전체 학습 목록</h2><button class="sf-secondary" data-act="find">과 번호 찾기</button></div>
       <div class="sf-pills">${tabs.map((t,i)=>`<button data-act="filter" data-i="${i}" aria-pressed="${filter===i}">${t}</button>`).join("")}</div>
       <div id="sf-volumes"></div>
-      <button class="sf-link" data-act="history">나의 STEP FIT 기록 →</button>
+
       <button class="sf-link" data-act="workbook">학습 기록 새로고침</button>
     </main>`);
     function row(n){
       const kinds=statuses[n-1], complete=kinds.every(k=>k==="done");
       if((filter===1&&(complete||kinds.every(k=>k==="start")))||(filter===2&&!complete)||(filter===3&&complete)) return "";
       return `<div class="sf-row" id="sf-lesson-${n}"><b>${num(n)}과</b>${kinds.map((k,i)=>
-        `<button class="sf-${k}" data-act="choose" data-n="${n}" data-s="${i+1}" aria-label="${n}과 STEP ${i+1} ${kindLabel[k]}">${k==="done"?"✓ ":""}${kindLabel[k]}</button>`).join("")}</div>`;
+        `<button class="sf-${k}" data-act="choose" data-n="${n}" data-s="${i+1}" aria-label="${n}과 ${i+1}단계 ${kindLabel[k]}">${k==="done"?"✓ ":""}${kindLabel[k]}</button>`).join("")}</div>`;
     }
     $("sf-volumes").innerHTML=Array.from({length:12},(_,v)=>{
       const list=lessonRows.slice(v*10,v*10+10);
@@ -139,7 +123,7 @@ const StepFit = (() => {
       const count=list.filter(n=>statuses[n-1].every(k=>k==="done")).length;
       return `<details class="sf-volume" data-v="${v}" ${volumes.has(v)||filter?"open":""}>
         <summary><small>VOL. ${String(v+1).padStart(2,"0")}</small><b>${num(list[0])}–${num(list[9])}과</b><span>${count===10?"✓ ":""}${count}/10</span></summary>
-        <div class="sf-row sf-head"><span>과</span><span>STEP 1</span><span>STEP 2</span><span>STEP 3</span></div>${rows}
+        <div class="sf-row sf-head"><span>과</span><span>1단계</span><span>2단계</span><span>3단계</span></div>${rows}
       </details>`;
     }).join("")||'<p class="sf-note">해당하는 과가 없어요.</p>';
     root.querySelectorAll("details").forEach(el=>el.ontoggle=()=>{if(!filter)volumes[el.open?"add":"delete"](+el.dataset.v)});
@@ -149,7 +133,7 @@ const StepFit = (() => {
     }else window.scrollTo(0,lastScroll);
   }
   function dialog(html){
-    sheet.innerHTML=`<div class="sf-line"><div class="sf-eyebrow">STEP FIT</div><button data-act="close" class="sf-x" aria-label="닫기">×</button></div>`+html;
+    sheet.innerHTML=`<div class="sf-line"><div class="sf-eyebrow">단어 워크북</div><button data-act="close" class="sf-x" aria-label="닫기">×</button></div>`+html;
     if(!sheet.open) sheet.showModal();
   }
   function find(){
@@ -182,8 +166,8 @@ const StepFit = (() => {
     const a=state(log),editable=["start","done"].includes(a.kind)&&!log.reviewing;
     const drill=log.draft?!log.draft.full:a.kind==="retry";
     const allowed=drill?0:limit;
-    dialog(`<small>고단끝 VOCA · ${num(lesson)}과</small>
-      <h2>STEP ${step} · ${names[step]}</h2>
+    dialog(`<small>고단끝 VOCA　${num(lesson)}과</small>
+      <h2>${step}단계　${names[step]}</h2>
       <p class="sf-note">${prompt[step]}</p>
       <div class="sf-line sf-info"><b>${log.reviewing?"제출 완료":a.ids.length+"문제"}</b><span>전체 33문제 만점 시 완료</span></div>
       ${log.reviewing?"":editable?`
@@ -191,7 +175,7 @@ const StepFit = (() => {
         <div class="sf-times">${[0,5,10,15,20].map(m=>`<button aria-pressed="${limit===m}" data-act="time" data-m="${m}">${timeLabel(m)}</button>`).join("")}</div>
         <div class="sf-adjust"><button data-act="time" data-m="${Math.max(0,limit-5)}" aria-label="5분 줄이기">−</button><b>${timeLabel(limit)}</b><button data-act="time" data-m="${limit+5}" aria-label="5분 늘리기">＋</button></div>
         <small>전체 시험에만 적용돼요. 오답은 시간 제한 없이 풀어요.</small>`:
-        `<p class="sf-note">${drill?"오답 연습 · 제한 없음<br>다음 전체 시험 · "+timeLabel(limit):"시험 시간 · "+timeLabel(allowed)}${log.draft?.limit?"<br>나가 있는 동안에도 제한 시간이 흘러요.":""}</p>`}
+        `<p class="sf-note">${drill?"오답 연습　제한 없음<br>다음 전체 시험　"+timeLabel(limit):"시험 시간　"+timeLabel(allowed)}${log.draft?.limit?"<br>나가 있는 동안에도 제한 시간이 흘러요.":""}</p>`}
       ${step===2&&!log.reviewing?'<small>영어 단어의 발음은 채점 후 들을 수 있어요.</small>':""}
       ${step!==2&&!log.reviewing?`<div class="sf-line sf-sound"><b>미국식 발음</b><div class="sf-pills">${["auto","on","off"].map((v,i)=>`<button data-act="sound" data-pref="${v}" aria-pressed="${v===sound}">${["자동","ON","OFF"][i]}</button>`).join("")}</div></div>`:""}
       ${log.rounds.length?`<h3>최근 응시 기록</h3>${log.rounds.slice(-3).map((r,i)=>roundLine(log,r,log.rounds.indexOf(r))).join("")}`:""}
@@ -209,7 +193,7 @@ const StepFit = (() => {
     }
     const r=log.draft;
     if(r.limit&&Date.now()>=r.deadline){finish(true);return;}
-    screen(`<div class="topbar"><span class="topbar-title">${num(lesson)}과 · STEP ${step}</span>
+    screen(`<div class="topbar"><span class="topbar-title">${num(lesson)}과　${step}단계</span>
       <button class="btn btn-ghost" data-act="leave">저장 후 나가기</button></div>
       <main class="sf-wrap sf-test"><div class="sf-line"><b id="sf-progress"></b><b id="sf-clock"></b></div>
       <div class="sf-track"><i id="sf-fill"></i></div><div id="sf-question"></div></main>`);
@@ -236,7 +220,7 @@ const StepFit = (() => {
   function question(){
     const r=log.draft, i=r.ids[r.pos], t=terms()[i],total=r.ids.length;
     const title=step===2?t.meaning:t.word;
-    $("sf-progress").textContent=(r.full?"전체 시험":"오답 연습")+" · "+(r.pos+1)+" / "+total;
+    $("sf-progress").textContent=(r.full?"전체 시험":"오답 연습")+"　"+(r.pos+1)+" / "+total;
     $("sf-fill").style.width=(r.pos+1)*100/total+"%";
     const buttons=r.choices[i]?.map((id,j)=>`
         <button class="sf-choice" data-act="chooseAnswer" data-id="${id}" aria-pressed="${r.answers[i]===id}">
@@ -286,9 +270,9 @@ const StepFit = (() => {
   function gate(){
     const r=log.rounds.at(-1);
     screen(`<main class="sf-wrap sf-center"><div class="sf-panel">
-      <div class="sf-eyebrow">${num(lesson)}과 · STEP ${step}</div>
+      <div class="sf-eyebrow">${num(lesson)}과　${step}단계</div>
       <h1>${r.expired?"시간이 종료됐어요":"테스트를 마쳤어요"}</h1>
-      <p class="sf-note">${r.ids.length}문제 · ${clock(r.elapsed)} 소요${r.expired?" · 자동 제출":""}</p>
+      <p class="sf-note">${r.ids.length}문제　${clock(r.elapsed)} 소요${r.expired?"　자동 제출":""}</p>
       <button class="sf-primary" data-act="reveal">정답 확인</button><button class="sf-link" data-act="home">목록으로</button>
     </div></main>`);
   }
@@ -299,8 +283,8 @@ const StepFit = (() => {
   }
   function roundLine(l,r,j){
     const value=R.score(r,db.review);
-    if(l.reviewing&&!l.reveal&&r===l.rounds.at(-1))return `<div class="sf-line sf-attempt"><span>${j+1}회 · 제출 완료</span><small>${clock(r.elapsed)}</small><b>정답 확인 전</b></div>`;
-    return `<div class="sf-line sf-attempt"><span>${j+1}회 · ${r.full?"전체":"오답"}${r.expired?" · 시간 종료":""}</span><small>${timeLabel(r.limit)} / ${clock(r.elapsed)}</small><b>${value}/${r.ids.length}</b></div>`;
+    if(l.reviewing&&!l.reveal&&r===l.rounds.at(-1))return `<div class="sf-line sf-attempt"><span>${j+1}회　제출 완료</span><small>${clock(r.elapsed)}</small><b>정답 확인 전</b></div>`;
+    return `<div class="sf-line sf-attempt"><span>${j+1}회　${r.full?"전체":"오답"}${r.expired?"　시간 종료":""}</span><small>${timeLabel(r.limit)} / ${clock(r.elapsed)}</small><b>${value}/${r.ids.length}</b></div>`;
   }
   function answerCard(r,i,j,canClaim){
     const item=terms()[i], tag=R.verdict(r,i,db.review);
@@ -312,40 +296,32 @@ const StepFit = (() => {
       <p class="sf-${tag}">내 답　${esc(typed(terms(),r,i,step)||"미입력")}</p>
       <p class="sf-base">기본 정답　${esc(step===2?item.word:item.meaning)}</p>
       ${step===1&&alternatives.length?`<p class="sf-extra">추가 정답　${esc(alternatives.join(", "))}</p>`:""}
-      ${decision?`<small>선생님 검토 · ${decision==="reject"?"오답 처리":decision==="add"?"정답 추가":"이번만 인정"}</small>`:
+      ${decision?`<small>선생님 검토　${decision==="reject"?"오답 처리":decision==="add"?"정답 추가":"이번만 인정"}</small>`:
       (canClaim&&r.grades[i]==="wrong"?
        `<button class="sf-secondary" data-act="claim" data-i="${i}" aria-pressed="${!!r.claims[i]}">${r.claims[i]?"참작 취소":"참작하기"}</button>`:"")}
     </article>`;
   }
-  function result(index=log.rounds.length-1,history=false){
+  function result(){
+    const index=log.rounds.length-1;
     const r=log.rounds[index],total=r.ids.length,correct=R.score(r,db.review);
     const done=state(log).kind==="done", count=Object.keys(r.claims).filter(i=>R.valid(R.verdict(r,i,db.review))).length;
-    const actions=history?`<button class="sf-primary" data-act="history">기록으로 돌아가기</button>`:
-      `<button class="sf-primary" data-act="continue">${done?(step===3?"학습 완료 · 목록으로":"완료 · STEP "+(step+1)+" 보기"):actionTitle({...log,reviewing:false})}</button>
+    const actions=`<button class="sf-primary" data-act="continue">${done?(step===3?"학습 완료　목록으로":"완료　"+(step+1)+"단계 보기"):actionTitle({...log,reviewing:false})}</button>
       <button class="sf-link" data-act="home">학습 목록으로</button>`;
     const attempts=log.rounds;
-    screen(top("STEP FIT",history?"history":"home")+`<main class="sf-wrap">
+    screen(top("단어 워크북","home")+`<main class="sf-wrap">
       <section class="sf-hero">
-        <div class="sf-eyebrow">${num(lesson)}과 · STEP ${step} · ${index+1}회차</div>
+        <div class="sf-eyebrow">${num(lesson)}과　${step}단계　${index+1}회차</div>
         <div class="sf-line"><h1>${r.full&&correct===total?"만점 달성":r.full?"전체 시험":"오답 연습"}</h1><strong>${correct}/${total}</strong></div>
-        <span>오답 ${total-correct}개 · 참작 ${count}개 · ${clock(r.elapsed)} 소요${r.expired?" · 시간 종료":""}</span>
+        <span>오답 ${total-correct}개　참작 ${count}개　${clock(r.elapsed)} 소요${r.expired?"　시간 종료":""}</span>
       </section>
-      ${done&&!history?`<section class="sf-panel sf-stats">
+      ${done?`<section class="sf-panel sf-stats">
         <b>최초 ${Object.values(attempts[0].grades).filter(R.valid).length}/33</b><b>전체 ${attempts.filter(x=>x.full).length}회</b>
         <b>오답 ${attempts.filter(x=>!x.full).length}회</b><b>총 ${clock(attempts.reduce((t,x)=>t+x.elapsed,0))}</b></section>`:""}
       <h2 class="sf-section">정답 확인</h2>
-      ${history?"":'<p class="sf-note">맞는 뜻인데 오답이 됐다면 참작을 누르세요. 선생님이 나중에 확인해요.</p>'}
-      ${r.ids.map((i,j)=>answerCard(r,i,j,!history&&log.reviewing)).join("")}
+      <p class="sf-note">맞는 뜻인데 오답이 됐다면 참작을 누르세요. 선생님이 나중에 확인해요.</p>
+      ${r.ids.map((i,j)=>answerCard(r,i,j,log.reviewing)).join("")}
       <div class="sf-bottom">${actions}</div>
     </main>`);
-  }
-  function myHistory(){
-    const rows=logs().flatMap(l=>l.rounds.map((r,j)=>({l,r,j}))).sort((a,b)=>b.r.ended-a.r.ended);
-    screen(top("나의 STEP FIT 기록")+`<main class="sf-wrap"><h1>최근 학습 기록</h1>
-      ${rows.map(({l,r,j})=>`<button class="sf-panel sf-hist" data-act="past" data-n="${l.lesson}" data-s="${l.step}" data-i="${j}">
-        <strong>${num(l.lesson)}과 · STEP ${l.step}</strong> <small>${new Date(r.ended).toLocaleString("ko-KR")}</small>
-        ${roundLine(l,r,j)}</button>`).join("")||'<p class="sf-note">아직 제출한 시험이 없어요.</p>'}
-      <button class="sf-primary" data-act="home">워크북으로</button></main>`);
   }
   function act(event){
     const btn=event.target.closest("[data-act]");
@@ -357,20 +333,16 @@ const StepFit = (() => {
       case "menu":menu();break;
       case "exit":doLogout();break;
       case "workbook":openBook();break;
+      case "locked":FitNav.locked();break;
+      case "vocab":vocab();break;
+      case "wrong":goHome(true);break;
       case "words":goHome();break;
-      case "history":openBook(true);break;
       case "home":
         if(log?.reviewing&&log.reveal&&root.querySelector('[data-act="continue"]')){
           log.reviewing=false;save();
         }
         home();break;
       case "leave":checkpoint(true);home();break;
-      case "past":
-        lesson=+n;step=+s;key=sessionKey(lesson,step);log=get(lesson,step);limit=log.limit;
-        if(+i===log.rounds.length-1&&log.reviewing){
-          if(log.reveal)result();else gate();
-        }else result(+i,true);
-        break;
       case "filter":filter=+i;lastScroll=window.scrollY;home();break;
       case "find":find();break;
       case "digit":digit(d);break;
@@ -418,6 +390,6 @@ const StepFit = (() => {
   });
   window.addEventListener("pagehide",()=>checkpoint(true));
   document.addEventListener("visibilitychange",()=>{if(running)document.hidden?checkpoint(true):tick()});
-  return {menu,reset,esc,num,clock,names,gradeLabel,timeLabel,typed,dialog,kindLabel};
+  return {menu,vocab,reset,esc,num,clock,names,gradeLabel,timeLabel,typed,dialog,kindLabel};
 })();
 window.StepFit=StepFit;

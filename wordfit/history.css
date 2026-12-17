@@ -114,7 +114,6 @@
 }
 #lh-body .lh-line,#lh-body .lh-tabs {scroll-margin-top:78px}
 @media(max-width:760px) {
-  .admin-main:has(#admin-records[style*="block"]) .admin-main-header {display:none}
 }
 @container (max-width:700px){
   .lh-line {margin-top:10px}

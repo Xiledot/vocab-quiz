@@ -38,7 +38,7 @@ const Activity = (()=>{
     if(last!=null)steps.push({label:study?"최종 점검":"참작 반영",value:last,total});
     return {...stamp(getRecordTimestamp(row)),program:"WORD FIT",code:String(row.student_code),type,
       title:practice?info.title.replace(/^(?:정규 |자율 )?학습 · /,""):info.title,
-      form:practice?"연습 중 참작":[type,info.format].filter(Boolean).join(" · "),
+      form:practice?"연습 중 참작":[type,info.format].filter(Boolean).join("　"),
       first,last,total,steps,elapsed:metrics?.elapsed??duration(info.duration),practice,
       missing:study&&!practice&&!metrics?.mistakes,
       wrong:[...(metrics?.mistakes||[]),...wrongWords],
@@ -52,8 +52,8 @@ const Activity = (()=>{
       let cycle;
       for(const [j,r] of l.rounds.entries()){
         if(!cycle)cycle={};
-        const form="STEP "+l.step+" · "+(r.full?"전체 시험":"오답 재시험");
-        const stage=(j+1)+"회 · "+form;
+        const form=l.step+"단계　"+(r.full?"전체 시험":"오답 재시험");
+        const stage=(j+1)+"회　"+form;
         const attempt=i=>({word:book[i].word,meaning:book[i].meaning,
           answer:l.step===2?book[i].word:book[i].meaning,stage,
           attempt:StepFit.typed(book,r,i,l.step)});
@@ -64,7 +64,7 @@ const Activity = (()=>{
         events.push({...stamp(r.ended),program:"STEP FIT",type:r.full?"테스트":"오답 재시험",form,
           code:String(l.student),title:"고단끝 "+l.lesson+"과",cycle,step:l.step,round:j,
           first,last:claims.length?correct:null,total,elapsed:r.elapsed,
-          steps:[{label:stage+(r.expired?" · 시간 종료":""),value:correct,total,raw:first,at:r.ended,elapsed:r.elapsed}],
+          steps:[{label:stage+(r.expired?"　시간 종료":""),value:correct,total,raw:first,at:r.ended,elapsed:r.elapsed}],
           wrong:StepRules.errors(r,db.review).map(attempt),claims});
         if(r.full&&correct===total)cycle=null;
       }
@@ -88,7 +88,7 @@ const Activity = (()=>{
       if(list.length===1){out.push(first);continue;}
       const full=list.filter(e=>e.type==="테스트");
       out.push({...first,...stamp(latest.at),last:full.length>1?(full.at(-1).last??full.at(-1).first):first.last,
-        form:"STEP "+first.step+" · "+list.length+"회",
+        form:first.step+"단계　"+list.length+"회",
         steps:list.flatMap(e=>e.steps),wrong:list.flatMap(e=>e.wrong),claims:list.flatMap(e=>e.claims),
         elapsed:list.reduce((n,e)=>n+e.elapsed,0)});
     }
@@ -126,9 +126,9 @@ const Activity = (()=>{
   const period=f=>f.from===f.to?f.from||"전체 기간":f.from+" ~ "+f.to;
   function report(name,f,events){
     const s=stats(events);
-    const lines=[name.replace(/ 학생$/,"")+" 학생 어휘 학습 현황",period(f)+" · "+(f.program||"전체 프로그램")+" · "+(f.type||"전체 유형")];
+    const lines=[name.replace(/ 학생$/,"")+" 학생 어휘 학습 현황",period(f)+"　"+(f.program==="STEP FIT"?"단어 워크북":f.program?"단어장 학습":"전체 프로그램")+"　"+(f.type||"전체 유형")];
     if(!s.count)return [...lines,"선택한 조건에 해당하는 학습·시험 제출 기록이 없습니다."].join("\n");
-    lines.push("학습 일수 "+s.days+"일 · 학습 및 시험 "+s.count+"회","누적 풀이 "+s.questions+"문항 (반복 포함)");
+    lines.push("학습 일수 "+s.days+"일　학습 및 시험 "+s.count+"회","누적 풀이 "+s.questions+"문항 (반복 포함)");
     if(s.first!=="—")lines.push("최초 평균 정답률 "+s.first);
     if(s.last!=="—")lines.push("최종 평균 정답률 "+s.last+" (최종 점수가 있는 기록 기준)");
     if(s.elapsed!=null)lines.push((s.missing?"기록된 시간 ":"총 학습 시간 ")+formatMasteryDuration(s.elapsed));

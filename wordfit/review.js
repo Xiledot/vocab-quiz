@@ -124,7 +124,7 @@ const WordReview=(()=>{
     const s=STATE.mastery,typing=s.phase==="typing";
     const mode=typing?"typing":s.masteryStrategy==="typing"?"easy":s.masteryStrategy;
     const word=typing?s.typingWords[s.typingIndex]:s.queue[0];
-    const answer=typing?s.typingFeedback?.answer:mode==="basic"?s.basicChoices[s.basicFeedback?.index]?.meaning:"X · 자가 채점";
+    const answer=typing?s.typingFeedback?.answer:mode==="basic"?s.basicChoices[s.basicFeedback?.index]?.meaning:"X 자가 채점";
     if(!word||!answer||btn.disabled)return;
     btn.disabled=true;
     const claim={...item(word,0,answer,mode),credited:true};
@@ -149,8 +149,8 @@ const WordReview=(()=>{
     const m=STATE.mastery,rec=m.wfCheck,el=document.getElementById("mastery-content");
     delete el.dataset.typingLayout;
     setMobileTypingMode(false);window.endTestSound?.();
-    el.innerHTML=`<div class="sf"><section class="sf-hero"><div class="sf-eyebrow">학습 · 최종 점검</div>
-      <h1>${rec.correct} / ${rec.total}</h1>오답 ${rec.wrong}개 · 참작 ${rec.claims.length}개</section></div>
+    el.innerHTML=`<div class="sf"><section class="sf-hero"><div class="sf-eyebrow">학습　최종 점검</div>
+      <h1>${rec.correct} / ${rec.total}</h1>오답 ${rec.wrong}개　참작 ${rec.claims.length}개</section></div>
       ${gradeCards(rec.words,rec)}
       <div class="sf sf-bottom"><button class="sf-primary" id="wf-proceed">${rec.wrong?"오답 복습하기":"학습 완료"}</button></div>`;
     el.querySelectorAll("[data-wf-claim]").forEach(btn=>btn.onclick=()=>{
@@ -196,7 +196,7 @@ const WordReview=(()=>{
       const status={accept:"이번만 인정",reject:"오답 처리",add:"정답 추가"}[w.decision]||"검토 전";
       cards.push(`<article class="sf-panel">
         <div class="sf-line"><strong>${esc(row.student_name)}</strong><span class="sf-badge sf-${w.decision==="reject"?"wrong":"credit"}">${status}</span></div>
-        <small>${esc(row.set_name)} · ${esc(row.date)}</small>
+        <small>${esc(row.set_name)}  ${esc(row.date)}</small>
         <h2>${esc(w.word)}</h2><p class="sf-base">정답　${esc(w.meaning)}</p>
         <p class="sf-credit">학생 답　${esc(w.attempt)}</p>
         ${w.decision?"":`<div class="wf-controls" data-row="${i}" data-claim="${j}">
@@ -205,8 +205,8 @@ const WordReview=(()=>{
           <button class="sf-secondary" data-decision="reject">오답 처리</button></div>`}
         </article>`);
     }));
-    root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">WORD FIT 참작</div>
-      <p class="admin-page-desc">미검토 ${pending}건 · 오답 처리하면 점수와 오답 단어장에 반영돼요.</p></div>
+    root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">단어장 참작</div>
+      <p class="admin-page-desc">미검토 ${pending}건　오답 처리하면 점수와 오답 단어장에 반영돼요.</p></div>
       <button class="sf-secondary" onclick="WordReview.admin()">새로고침</button></div>
       <div class="sf-pills"><button id="wf-history" aria-pressed="${history}">${history?"미검토만 보기":"처리 내역 포함"}</button></div>
       <div class="sf-groups wf-review">${cards.join("")||'<p class="sf-note">확인할 참작이 없어요.</p>'}</div>`;
@@ -250,7 +250,7 @@ const WordReview=(()=>{
         if(!await sbPatch("records",{id:saved.id},changes)){showToast("저장에 실패했어요.");return;}
         Object.assign(saved,changes);
         if(decision==="reject")await updateWrong(saved.student_code,w,false);
-        await loadRecords(true);done=true;
+        done=true;
       });
       return done;
   }

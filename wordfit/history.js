@@ -13,7 +13,7 @@ const LearningHistory=(()=>{
     `<button type="button" class="lh-btn ${cls}" data-do="${act}" data-val="${esc(value)}" ${active?'aria-pressed="true"':""}>${esc(label)}</button>`;
   const empty=t=>`<div class="lh-empty">${esc(t)}</div>`;
   const select=(name,label,list)=>`<select aria-label="${label}" data-filter="${name}">${["",...list].map(v=>
-    `<option value="${v}" ${f[name]===v?"selected":""}>${v||label}</option>`).join("")}</select>`;
+    `<option value="${v}" ${f[name]===v?"selected":""}>${v==="WORD FIT"?"단어장 학습":v==="STEP FIT"?"단어 워크북":v||label}</option>`).join("")}</select>`;
   let token=0,db,rows,events,people,registered,f,tab,page,status,query,month,selected,claims,shown,beforePerson;
   function reset(){
     token++;
@@ -33,18 +33,18 @@ const LearningHistory=(()=>{
     registered=new Set(people.keys());
     for(const r of rows)if(!people.has(String(r.student_code)))people.set(String(r.student_code),r.student_name||"이전 학생");
   }
-  async function open(keep=false){
+  async function open(keep=false,args={}){
     if(!STATE.user?.isAdmin)return;
     if(!keep||!f){
       reset();
-      f={program:"",type:"",code:""};period("today");
+      f={program:"",type:"",code:""};period(args.code||args.review?"all":"today");
+      f.code=args.code||"";f.review=args.review;f.queue="pending";status=args.status||"all";
     }
     const id=++token;
-    if(window.innerWidth<=760)document.querySelector(".admin-tab.active")?.scrollIntoView({inline:"center",block:"nearest"});
-    root.innerHTML='<div class="lh-empty" role="status">WORD FIT · STEP FIT 기록을 불러오는 중…</div>';
+    root.innerHTML='<div class="lh-empty" role="status">학습 기록을 불러오는 중…</div>';
     try{
       const [data,step]=await Promise.all([
-        WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*"),
+        WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),
         StepStore.load(null)
       ]);
       if(id!==token||!STATE.user?.isAdmin)return;
@@ -59,11 +59,15 @@ const LearningHistory=(()=>{
     }
   }
   function toolbar(){
+    if(f.review)return `<div class="lh-head"><h2>참작 관리</h2>${btn("refresh","새로고침")}</div>
+      <div class="lh-filters"><div class="lh-set">${Object.entries({pending:"검토 대기",accept:"승인 완료",reject:"오답 처리",add:"추가 정답"}).map(([k,t])=>btn("queue",t,k,k===f.queue)).join("")}</div>
+      ${select("program","전체 프로그램",["WORD FIT","STEP FIT"])}</div>`;
+
     const person=f.code?people.get(f.code):"";
     return `<div class="lh-head">
       <div>${f.code?btn("back","← 전체 학생"):""}
         <h2>${person?esc(person.replace(/ 학생$/,""))+" 학생":"학습 기록"}</h2>
-        <p>${A.period(f)} · ${f.code?"학생별 학습 기록":"학생 이름을 누르면 회차별 결과와 오답을 볼 수 있어요."}</p></div>
+        <p>${A.period(f)}　${f.code?"학생별 학습 기록":"학생 이름을 누르면 회차별 결과와 오답을 볼 수 있어요."}</p></div>
       <div class="lh-tools">${btn("refresh","새로고침")}${btn("copy","현재 기록 복사")}${f.code?btn("parent","학부모용 복사","",false,"lh-primary"):""}</div>
       </div>
       <div class="lh-filters">
@@ -96,10 +100,16 @@ const LearningHistory=(()=>{
     claims=[];
     const area=document.getElementById("lh-body");
     const filtered=A.filter(events,f);
+    if(f.review){
+      const rows=filtered.map(e=>({...e,claims:e.claims.filter(w=>(w.decision||"pending")===f.queue)})).filter(e=>e.claims.length);
+      shown=rows;
+      area.innerHTML=`<div class="lh-line"><h3>${rows.reduce((sum,r)=>sum+r.claims.length,0)}건</h3></div>`+reviewList(rows,false,true);
+      return;
+    }
     if(f.code){
       const s=A.stats(filtered);
       area.innerHTML=stats([[null,"학습 일수",s.days+"일"],[null,"최초 평균",s.first],[null,"최종 평균",s.last],[null,s.missing?"기록된 시간":"총 학습 시간",clock(s.elapsed)]])+
-        `<p class="lh-note">제출 ${s.count}회 · 누적 ${s.questions}문항 (반복 포함) · 평균은 오답 재시험을 제외하고 해당 점수가 있는 기록만 계산해요.${s.missing?" 시간 미기록 "+s.missing+"건.":""}</p>
+        `<p class="lh-note">제출 ${s.count}회　누적 ${s.questions}문항 (반복 포함)　평균은 오답 재시험을 제외하고 해당 점수가 있는 기록만 계산해요.${s.missing?" 시간 미기록 "+s.missing+"건.":""}</p>
         <div class="lh-tabs">${Object.entries(tabs).map(([k,v])=>btn("tab",v+(k==="claims"&&s.pending?" "+s.pending:""),k,k===tab)).join("")}</div>`;
       shown=filtered;
       if(tab==="calendar")area.insertAdjacentHTML("beforeend",calendar(filtered));
@@ -144,24 +154,24 @@ const LearningHistory=(()=>{
   }
   function studentRow({code,name,latest:e,records,wait}){
     return `<button class="lh-grid lh-person" data-do="person" data-val="${esc(code)}">
-      <span><strong>${esc(name)} ›</strong><small>${esc(code.slice(-4))}${registered.has(code)?"":" · 이전 학생"}</small></span>
-      ${e?`<span><strong>${esc(e.title)}</strong><small>${when(e)}${records.length>1?" · 외 "+(records.length-1)+"건":""}</small></span>
+      <span><strong>${esc(name)} ›</strong><small>${esc(code.slice(-4))}${registered.has(code)?"":"　이전 학생"}</small></span>
+      ${e?`<span><strong>${esc(e.title)}</strong><small>${when(e)}${records.length>1?"　외 "+(records.length-1)+"건":""}</small></span>
       <span>${tag(e)}<small>${esc(e.form)}</small></span>
       <span data-label="최초">${A.score(e.first,e.total)}</span><span data-label="최종">${A.score(e.last,e.total)}</span>
       <span data-label="소요">${clock(e.elapsed)}</span>`:'<span class="lh-none">기록 없음</span>'}
       <span class="${wait?"lh-wait":""}" data-label="참작">${wait?wait+"건":"—"}</span></button>`;
   }
-  function tag(e){return `<b class="lh-tag ${e.program==="STEP FIT"?"lh-step":""}">${e.program}</b>`;}
+  function tag(e){return `<b class="lh-tag ${e.program==="STEP FIT"?"lh-step":""}">${e.program==="STEP FIT"?"단어 워크북":"단어장 학습"}</b>`;}
   function historyList(items){
     return paged(A.group(items),e=>`<article class="lh-panel lh-log">
-      <div class="lh-line"><div>${tag(e)} <b>${esc(e.form)}</b></div><small>${when(e)} · ${clock(e.elapsed)}</small></div>
+      <div class="lh-line"><div>${tag(e)} <b>${esc(e.form)}</b></div><small>${when(e)}　${clock(e.elapsed)}</small></div>
       <h3>${esc(e.title)}</h3>
       <div class="lh-path">${e.steps.map(step=>`<div>
         <small>${esc(step.label)}</small><strong>${A.score(step.value,step.total)} <small>${pct(step.value,step.total)}</small></strong>
-        ${step.at?`<small>${when(stampFor(step.at))} · ${clock(step.elapsed)}${step.raw!==step.value?" · 최초 "+step.raw+"/"+step.total:""}</small>`:""}</div>`).join("")}</div>
+        ${step.at?`<small>${when(stampFor(step.at))}　${clock(step.elapsed)}${step.raw!==step.value?"　최초 "+step.raw+"/"+step.total:""}</small>`:""}</div>`).join("")}</div>
       ${e.missing?'<p class="lh-note">이전 학습은 중간 오답 단어가 저장되지 않았어요.</p>':""}
       ${e.wrong.length?`<details><summary>오답 ${e.wrong.length}개</summary>${e.wrong.map(w=>answer(w,false)).join("")}</details>`:""}
-      ${e.claims.length?`<details><summary>참작 ${e.claims.length}개 · 검토 대기 ${pending([e])}개</summary>${e.claims.map(w=>answer(w,true)).join("")}</details>`:""}
+      ${e.claims.length?`<details><summary>참작 ${e.claims.length}개　검토 대기 ${pending([e])}개</summary>${e.claims.map(w=>answer(w,true)).join("")}</details>`:""}
       </article>`);
   }
   function stampFor(at){return {at,day:A.day(new Date(at))};}
@@ -169,16 +179,16 @@ const LearningHistory=(()=>{
     const i=review?claims.push(w)-1:null;
     return `<div class="lh-answer">
       <div><strong lang="en">${esc(w.word)}</strong><small>${esc(w.stage)}</small></div>
-      <div>학생 답　${esc(w.attempt??(w.timedOut?"시간 초과":"미기록"))||"미입력"}<small>정답　${esc(w.answer||w.meaning)}</small></div>
+      <div>학생 답　${esc(w.attempt?.replaceAll?.(" · ","　")??(w.timedOut?"시간 초과":"미기록"))||"미입력"}<small>정답　${esc(w.answer||w.meaning)}</small></div>
       ${review?`<div class="lh-tools" data-index="${i}">${w.decision?`<b>${esc(statuses[w.decision])}</b>`:
         btn("decide","이번만 인정","accept")+(w.mode==="typing"?btn("decide","정답 추가","add"):"")+btn("decide","오답 처리","reject",false,"lh-danger")}</div>`:""}
     </div>`;
   }
-  function reviewList(items,onlyPending){
+  function reviewList(items,onlyPending,showNames=false){
     const pairs=items.flatMap(e=>e.claims.filter(w=>!onlyPending||!w.decision).map(w=>({e,w})));
     pairs.sort((a,b)=>Number(!!a.w.decision)-Number(!!b.w.decision)||b.e.at-a.e.at);
     return pairs.length?paged(pairs,({e,w})=>`<article class="lh-panel lh-log">
-      <div class="lh-line"><div>${onlyPending?btn("person",people.get(e.code)+" ›",e.code):""} ${tag(e)} ${esc(e.title)} · ${esc(e.form)}</div>
+      <div class="lh-line"><div>${onlyPending||showNames?btn("person",people.get(e.code)+" ›",e.code):""} ${tag(e)} ${esc(e.title)}　${esc(e.form)}</div>
       <small>${when(e)}</small></div>${answer(w,true)}</article>`):empty("해당하는 참작 내역이 없어요.");
   }
   function calendar(items){
@@ -215,7 +225,7 @@ const LearningHistory=(()=>{
   }
   function copy(){
     const lines=[...shown].sort((a,b)=>b.at-a.at).map(e=>
-      [when(e),people.get(e.code),e.program,e.title,e.form,...e.steps.map(s=>s.label+" "+A.score(s.value,s.total)),clock(e.elapsed),
+      [when(e),people.get(e.code),e.program==="STEP FIT"?"단어 워크북":"단어장 학습",e.title,e.form,...e.steps.map(s=>s.label+" "+A.score(s.value,s.total)),clock(e.elapsed),
         "오답 "+(e.wrong.map(w=>w.word).join(", ")||"없음"),"참작 "+e.claims.length+"건"].join(" | "));
     if(!lines.length)return showToast("복사할 기록이 없어요.");
     clipCopy(lines.join("\n"),"현재 기록을 복사했어요.");
@@ -224,6 +234,8 @@ const LearningHistory=(()=>{
     const b=ev.target.closest("[data-do]");
     if(!b||!STATE.user?.isAdmin||b.disabled||root.inert)return;
     const {do:act,val}=b.dataset;
+    if(act==="queue"){f.queue=val;page=0;draw();return;}
+    if(act==="person"&&f.review)return FitNav.open("records",{code:val});
     if(act==="refresh")return open(true);
     if(act==="parent"&&f.code){
       const scope=tab==="calendar"&&selected?{...f,from:selected,to:selected}:f;
@@ -236,7 +248,7 @@ const LearningHistory=(()=>{
       root.inert=true;
       try{
         if(await decide(claims[b.parentElement.dataset.index],val)&&id===token){
-          collect();body();showToast("검토 결과를 저장했어요.");
+          collect();body();FitAdmin.dashboard();showToast("검토 결과를 저장했어요.");
         }
       }catch{showToast("저장하지 못했어요. 새로고침 후 다시 확인해 주세요.");}
       finally{if(id===token)root.inert=false;}

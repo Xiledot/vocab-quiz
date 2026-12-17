@@ -27,7 +27,8 @@ async function renderAdminAudio() {
       const word = String(item.word || "").trim();
       const term = spokenForm(word);
       const key = term || "#" + word;
-      if (!unique.has(key)) unique.set(key, {word, term, book: ws.name});
+      if (!unique.has(key)) unique.set(key, {word, term, book: ws.name,books:new Set()});
+      unique.get(key).books.add(ws.id);
     }
   }
   const rows = [...unique.values()];
@@ -48,7 +49,7 @@ async function renderAdminAudio() {
     <div class="admin-page-head">
       <div>
         <div class="admin-page-title">발음 관리</div>
-        <div class="admin-page-desc">Heart · 미국식 영어 · 1배속 · 같은 발음은 한 번만 집계해요.</div>
+        <div class="admin-page-desc">Heart　미국식 영어　1배속　같은 발음은 한 번만 집계해요.</div>
       </div>
       <button class="btn btn-ghost" id="audio-refresh">새로고침</button>
     </div>
@@ -59,15 +60,16 @@ async function renderAdminAudio() {
           <span class="admin-stat-label">${label}</span>
         </button>`).join("")}
     </div>
-    <div class="admin-toolbar">
+    <details class="admin-toolbar"><summary>발음 생성 설정</summary>
       <div class="admin-toolbar-row">
         <strong>신규 단어 자동 생성</strong>
         <a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${heartWorkflow}">GitHub에서 실행 ↗</a>
       </div>
       <p class="admin-page-desc">4시간마다 새 단어를 확인해요. 먼저 생성하려면 GitHub에서 Run workflow를 누르고 발음 ID를 비워 두세요.</p>
       <p class="admin-page-desc">한 단어를 다시 만들려면 해당 행의 ID를 복사해 Run workflow의 발음 ID에 붙여 넣으세요. GitHub 쓰기 권한이 필요해요.</p>
-    </div>
+    </details>
     <div class="admin-toolbar">
+      <select id="audio-book" class="form-input" aria-label="교재 선택"><option value="">전체 교재</option>${STATE.wordsets.map(w=>`<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join("")}</select>
       <input class="admin-search-field" type="search" id="audio-query" aria-label="단어 검색" placeholder="단어 또는 표현 검색">
       <p class="admin-page-desc" id="audio-count" aria-live="polite"></p>
       <div id="audio-rows"></div>
@@ -85,13 +87,13 @@ async function renderAdminAudio() {
   function draw() {
     stopVoicePreview();
     const query = find("query").value.trim().toLowerCase();
-    const matching = rows.filter(r => (filter === "all" || filter === r.status) &&
+    const matching = rows.filter(r => (!find("book").value||r.books.has(find("book").value)) && (filter === "all" || filter === r.status) &&
       (!query || r.word.toLowerCase().includes(query) || r.term.includes(query)));
     root.querySelectorAll(".audio-stat").forEach(button => {
       button.setAttribute("aria-pressed",String(button.dataset.status === filter));
     });
     const pages = Math.max(1,Math.ceil(matching.length/size));
-    find("count").textContent = labels[filter] + " · " + matching.length.toLocaleString("ko-KR") + "개";
+    find("count").textContent = labels[filter] + "　" + matching.length.toLocaleString("ko-KR") + "개";
     find("page").textContent = (page+1) + " / " + pages;
     find("prev").disabled = !page;
     find("next").disabled = page+1 >= pages;
@@ -100,7 +102,7 @@ async function renderAdminAudio() {
       <div class="audio-row">
         <div>
           <strong>${escapeHtml(r.word)}</strong>
-          <div class="admin-page-desc">${escapeHtml(r.book || "")}${r.term && r.term !== r.word.toLowerCase() ? " · 발음 " + escapeHtml(r.term) : ""}</div>
+          <div class="admin-page-desc">${escapeHtml(r.book || "")}${r.term && r.term !== r.word.toLowerCase() ? "　발음 " + escapeHtml(r.term) : ""}</div>
         </div>
         <div class="admin-toolbar-row">
           ${r.status === "ready" ? `
@@ -131,6 +133,7 @@ async function renderAdminAudio() {
   find("query").oninput = () => { page = 0; draw(); };
   find("prev").onclick = () => { page--; draw(); find("query").scrollIntoView({block:"center"}); };
   find("next").onclick = () => { page++; draw(); find("query").scrollIntoView({block:"center"}); };
+  find("book").onchange=()=>{page=0;draw();};
   find("refresh").onclick = async () => {
     stopVoicePreview();
     await loadWordsets(true);

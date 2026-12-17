@@ -9,8 +9,8 @@ const WordLibrary=(()=>{
     }
     const all=window._selectedCount==="all";
     const first=$("cnt-all"),second=$("cnt-custom");
-    first.textContent=total?"전체 · "+total+"개":"전체";
-    second.textContent=all?"개별 설정":"개별 · "+window._selectedCount+"개";
+    first.textContent=total?"전체　"+total+"개":"전체";
+    second.textContent=all?"개별 설정":"개별　"+window._selectedCount+"개";
     second.disabled=!total;
     for(const b of [first,second]){
       const active=(b===first)===all;
@@ -28,7 +28,7 @@ const WordLibrary=(()=>{
       <p class="sf-note" id="wf-qty-note"></p>
       <div class="sf-keys">${[1,2,3,4,5,6,7,8,9,"지우기",0,"⌫"].map(k=>`<button data-qty="${k}" aria-label="${k==="⌫"?"한 자리 지우기":k}">${k}</button>`).join("")}</div>
       <button class="sf-primary" data-qty="enter" disabled>적용하기</button>`);
-    dialog.querySelector(".sf-eyebrow").textContent="WORD FIT";
+    dialog.querySelector(".sf-eyebrow").textContent="FIT";
     digit("");
   }
   function digit(k){
@@ -71,7 +71,7 @@ const WordLibrary=(()=>{
     root.innerHTML=`<div class="topbar"><span class="topbar-title">단어장 보기</span>
       <button class="btn btn-ghost" data-reader="back">학습 설정으로</button></div>
       <main class="content">
-        <div class="selection-section-kicker">WORD FIT</div>
+        <div class="selection-section-kicker">FIT</div>
         <h1>${escapeHtml(range?.label||ws.name+" 전체")}</h1>
         <div class="wf-library-tools">
           <input id="wf-query" class="wf-find" type="search" placeholder="단어 또는 뜻 검색" aria-label="단어 또는 뜻 검색">

@@ -13,7 +13,7 @@ const WordUI=(()=>{
       <output class="wf-dots" aria-live="polite"></output>
       <div class="sf-keys">${[1,2,3,4,5,6,7,8,9,"지우기",0,"⌫"].map(k=>`<button data-pin="${k}" aria-label="${k==="⌫"?"한 자리 지우기":k}">${k}</button>`).join("")}</div>
       <button class="sf-primary" data-pin="enter" disabled>입장하기</button>`);
-    layer.querySelector(".sf-eyebrow").textContent="WORD FIT";
+    layer.querySelector(".sf-eyebrow").textContent="FIT";
     change("");
   }
   async function change(k){
