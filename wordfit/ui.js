@@ -2,10 +2,11 @@ const WordUI=(()=>{
   const byId=id=>document.getElementById(id);
   const layer=byId("sf-sheet");
   let pref="auto", digits="", submitting=false;
-  async function isAdmin(code){
+  async function adminFor(code){
     const data=new TextEncoder().encode("wordfit/pin/"+code);
     const digest=await crypto.subtle.digest("SHA-256",data);
-    return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("")===CONFIG.ADMIN_DIGEST;
+    const hash=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("");
+    return CONFIG.ADMINS.find(admin=>admin.digest===hash);
   }
   function pin(){
     digits="";
@@ -128,5 +129,5 @@ const WordUI=(()=>{
     speak(words,current,[m.phase,m.reviewed,m.typingRound,m.testAttempts,current].join(":"),hide);
   }
   function reset(){pref="auto";digits="";}
-  return {isAdmin,lectures,find,range,countGroups,group,speak,masterySound,sound:()=>pref,reset};
+  return {adminFor,lectures,find,range,countGroups,group,speak,masterySound,sound:()=>pref,reset};
 })();
