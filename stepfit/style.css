@@ -161,7 +161,9 @@ body:has(#sf-sheet[open]) {overflow:hidden}
 .sf-shelf{max-width:570px;padding-top:clamp(24px,7vh,64px)}
 .sf .sf-cover{display:flex;align-items:center;gap:14px;width:100%;min-height:100px;margin-bottom:14px;border:1px solid var(--line);border-radius:18px;padding:18px;background:white;box-shadow:0 3px 10px #34280d05;text-align:left}
 .sf-cover i{display:grid;place-items:center;flex:none;width:48px;height:54px;color:var(--pine);background:var(--sage);border-radius:13px}
-.sf-cover:nth-child(even) i{color:#334d81;background:#eaf0fb}
+.sf-cover[data-id=startup] i{color:#93511c;background:#fff0dd}
+.sf-cover[data-id=jumpup] i{color:#695091;background:#f0eafa}
+.sf-cover[data-id=godan] i{color:#334d81;background:#eaf0fb}
 .sf-cover svg{width:29px}
 .sf-cover b{flex:1;letter-spacing:-.04em;font-size:clamp(16px,4.8vw,21px);word-break:keep-all}
 .sf-cover small{font-weight:600}
@@ -170,3 +172,7 @@ body:has(#sf-sheet[open]) {overflow:hidden}
 .sf-courses button{padding:11px 18px;border:1px solid var(--line);background:white;border-radius:12px}
 .sf-courses button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
 @media(max-width:370px){.sf .sf-cover{padding:13px;gap:9px;min-height:85px}}
+@media(max-width:620px){
+  .sf-courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sf-courses button{padding-inline:5px;word-break:keep-all}
+}

@@ -6,6 +6,15 @@ const original=require("../stepfit/book.json");
 const words=Array.from({length:40},(_,i)=>({lecture:"1",word:"term "+i,meaning:"뜻 "+i}));
 const source=B.find("buildup");
 
+test("all three middle school wordsets and the original workbook have independent storage",()=>{
+  const ids=["startup","buildup","jumpup","godan"];
+  const books=ids.map(id=>B.find(id));
+  assert.equal(new Set(books.map(b=>b.source||b.file)).size,ids.length);
+  assert.equal(new Set(ids.map(B.prefix)).size,ids.length);
+  assert.equal(new Set(ids.map(B.local)).size,ids.length);
+  assert.ok(books.slice(0,3).every(b=>b.source&&b.unit==="강"));
+});
+
 test("source lessons follow the wordset without copying metadata",()=>{
   const book=B.fromWords([...words,{lecture:"8",word:" test ",meaning:"시험",example:"a test"}]);
   assert.deepEqual(Object.keys(book),["1","8"]);
@@ -69,21 +78,21 @@ test("old and new journals, drafts and teacher decisions round-trip through sepa
   });
   const store=vm.runInContext(fs.readFileSync(require.resolve("../stepfit/store.js"),"utf8")+"\nStepStore",context);
   const key=user.code+":1:1";
-  for(const id of ["godan","buildup"]){
+  for(const {id,source:wordset} of B.list){
     const db=await store.load(1,id);
     const log={student:user.code,lesson:1,step:1,rounds:[],limit:0};
-    if(id===source.id)Object.assign(log,{course:id,terms:db.book[1]});
+    if(wordset)Object.assign(log,{course:id,terms:db.book[1]});
     log.draft=R.begin(1,R.status(log).ids,true,0,db.book[1]);
     store.save(key,log,true);
     const resumed=(await store.load(1,id)).logs[key];
-    assert.equal(resumed.draft.ids.length,id===source.id?40:33);
+    assert.equal(resumed.draft.ids.length,wordset?40:33);
     const r=R.submit(resumed,1,1,db.book[1],{},500);
     r.claims[0]=true;
     store.save(key,resumed,true);
     await store.load(1,id);
   }
   assert.ok(rows.has("-sf1-001-1-hash"));
-  assert.equal(rows.size,2);
+  assert.equal(rows.size,B.list.length);
   state.wordsets[0].words.reverse();
   state.user={isAdmin:true};
   const db=await store.load(null,source.id);
@@ -92,7 +101,9 @@ test("old and new journals, drafts and teacher decisions round-trip through sepa
   db.extras[R.itemKey(db.logs[key],0)]=["추가"];
   await store.teacher(db);
   const after=await store.loadAll();
-  assert.equal(Object.keys(after.find(d=>d.course.id==="godan").extras).length,0);
-  assert.equal(Object.keys(after.find(d=>d.course.id===source.id).extras).length,1);
+  for(const d of after){
+    assert.equal(d.logs[key].course||"godan",d.course.id);
+    assert.equal(Object.keys(d.extras).length,d.course.id===source.id?1:0);
+  }
   assert.equal(Object.keys(storage).length,0);
 });
