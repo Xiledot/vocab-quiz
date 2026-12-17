@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v10";
+const CACHE_NAME = "word-fit-shell-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,6 +22,7 @@ const APP_SHELL = [
   "./wordfit/history.css",
   "./fit/core.js",
   "./fit/materials.js",
+  "./fit/school.js",
   "./fit/nav.js",
   "./fit/admin.js",
   "./fit/books.js",
@@ -51,9 +52,12 @@ self.addEventListener("fetch", event => {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
+  // Never cache a preview or substitute its redirect for the main login page.
+  const workbook = new URL("workbook", self.registration.scope).pathname;
+  if (requestUrl.pathname === workbook || requestUrl.pathname.startsWith(workbook + "/")) return;
 
   // New releases must not keep running an older cached audio player.
-  if (/\/(?:pronunciation|heart-player|heart-admin)\.js$|\/(?:stepfit|wordfit)\/[^/]+\.(?:js|css|json)$/.test(requestUrl.pathname)) {
+  if (/\/(?:pronunciation|heart-player|heart-admin)\.js$|\/(?:stepfit|wordfit|fit)\/[^/]+\.(?:js|css|json)$/.test(requestUrl.pathname)) {
     event.respondWith(
       fetch(request).then(async response => {
         if (response.ok) {

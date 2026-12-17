@@ -357,6 +357,7 @@ const StepFit = (() => {
       case "workbook":shelf();break;
       case "book":openBook(id);break;
       case "reload":openBook(db.course.id);break;
+      case "school":FitSchool.open();break;
       case "locked":FitNav.locked();break;
       case "vocab":vocab();break;
       case "wrong":goHome(true);break;

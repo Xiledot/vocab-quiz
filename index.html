@@ -2322,6 +2322,9 @@ body {
 
   <div id="sf-screen" class="screen sf"></div>
   <dialog id="sf-sheet" class="sf"></dialog>
+  <dialog id="fit-school-panel" aria-label="내신 학습">
+    <header><button type="button">‹ FIT 홈</button><b>내신 학습</b></header>
+  </dialog>
 
   <!-- 홈 -->
   <div id="home-screen" class="screen" style="flex-direction:column;">
@@ -3231,9 +3234,10 @@ async function loadStudents(forceRemote = false) {
     STATE.students = mapped;
     lset("students", mapped);
     cset("students", mapped);
-    return;
+    return true;
   }
   STATE.students = lget("students") || [];
+  return false;
 }
 
 async function loadWordsets(forceRemote = false) {
@@ -3315,7 +3319,7 @@ async function doLogin(code) {
       return;
     }
 
-    await loadStudents(true);
+    const verified = await loadStudents(true);
     const found = STATE.students.find(s => CONFIG.DEMO_MODE ? code==="7732" && s.code==="demo" : String(s.code).slice(-4)===code);
     if (!found) {
       showToast("등록된 코드가 아니에요. 끝 4자리를 확인해 주세요.");
@@ -3330,8 +3334,10 @@ async function doLogin(code) {
     };
 
     document.getElementById("home-user-badge").textContent = found.name;
+    const openSchool = await FitSchool.prepare(STATE.user,code,verified);
     if (window.StepFit) StepFit.menu();
     else showScreen("home-screen");
+    if (openSchool) FitSchool.open();
 
     await Promise.all([
       loadWordsets(true),
@@ -3344,6 +3350,7 @@ async function doLogin(code) {
 }
 
 function doLogout() {
+  FitSchool.reset();
   LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.toggle(false);
   window.StepFit?.reset();
   window.stopVoicePreview?.();
@@ -7955,6 +7962,7 @@ function initPwaSupport() {
 <script src="./wordfit/history.js"></script>
 <script src="./fit/core.js"></script>
 <script src="./fit/materials.js"></script>
+<script src="./fit/school.js"></script>
 <script src="./fit/nav.js"></script>
 <script src="./fit/admin.js"></script>
 <script src="./fit/books.js"></script>

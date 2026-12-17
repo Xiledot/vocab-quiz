@@ -186,3 +186,11 @@
   #sf-screen .fit-tile{padding:16px;gap:13px}
 }
 @media(max-height:735px) and (min-width:761px){.admin-sidebar{padding-top:12px}.admin-tabs .admin-tab{padding:6px 10px}.admin-tabs summary{padding:6px}.admin-tabs details{margin:4px 0}.admin-brand{padding-bottom:8px}}
+
+/* The school workbook owns its viewport and styles inside a sandbox. */
+body:has(#fit-school-panel[open]){overflow:hidden}
+#fit-school-panel{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f1f5f9;overflow:hidden}
+#fit-school-panel[open]{display:flex;flex-direction:column}
+#fit-school-panel header{display:flex;align-items:center;flex:none;gap:16px;padding:calc(5px + env(safe-area-inset-top)) 14px 5px;background:var(--navy);color:#fff;font-size:16px}
+#fit-school-panel button{background:none;color:inherit;min-height:38px;font:inherit;font-weight:700;font-size:14px;border:1px solid #ffffff55;border-radius:10px;padding:6px 12px;cursor:pointer}
+#fit-school-panel iframe{width:100%;flex:1;min-height:0;border:0}

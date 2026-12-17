@@ -11,7 +11,7 @@ const FitNav=(()=>{
   const icon=k=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
   function menu(sub=false){
     const items=sub?[["words","단어장 학습"],["workbook","단어 워크북"],["wrong","나의 오답 단어장"]]:
-      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",true],["school","내신 학습",true]];
+      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",true],["school","내신 학습",!FitSchool.allowed()]];
     return `<main class="fit-hub"><header>${sub?'<button class="fit-back" data-act="menu" aria-label="처음으로">‹</button>':'<b class="fit-logo">FIT</b>'}
       ${sub?'<h1>단어 학습</h1>':`<strong>${escapeHtml(STATE.user.name)}</strong>`}
       <button class="fit-exit" data-act="exit">나가기</button></header>
