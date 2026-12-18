@@ -364,6 +364,7 @@ const StepFit = (() => {
       case "reload":openBook(db.course.id);break;
       case "listen":FitListening.open();break;
       case "grammar":FitGrammar.open();break;
+      case "structure":FitStructure.open();break;
       case "school":PassageLibrary.shelf();break;
       case "locked":FitNav.locked();break;
       case "vocab":vocab();break;

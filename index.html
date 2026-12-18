@@ -2325,6 +2325,7 @@ body {
   <dialog id="sf-sheet" class="sf"></dialog>
   <dialog id="fit-listening-panel" aria-label="듣기 학습"></dialog>
   <dialog id="fit-grammar-panel" aria-label="어법 학습"></dialog>
+  <dialog id="fit-structure-panel" aria-label="구조 학습"></dialog>
   <dialog id="fit-passage-panel" aria-label="내신 지문">
     <header><button type="button">‹ 목록</button><b></b></header>
   </dialog>
@@ -3342,10 +3343,11 @@ async function doLogin(code) {
     };
 
     document.getElementById("home-user-badge").textContent = found.name;
-    const [openSchool,openListening,openGrammar] = await Promise.all([
+    const [openSchool,openListening,openGrammar,openStructure] = await Promise.all([
       FitSchool.prepare(STATE.user,code,verified),
       FitListening.prepare(STATE.user,code,verified).catch(()=>false),
       FitGrammar.prepare(STATE.user,code,verified).catch(()=>false),
+      FitStructure.prepare(STATE.user,code,verified).catch(()=>false),
       PassageStore.prepare(STATE.user,code,verified).catch(()=>false)
     ]);
     if (window.StepFit) StepFit.menu();
@@ -3353,6 +3355,7 @@ async function doLogin(code) {
     if (openSchool) FitSchool.open();
     else if (openListening) FitListening.open();
     else if (openGrammar) FitGrammar.open();
+    else if (openStructure) FitStructure.open();
 
     await Promise.all([
       loadWordsets(true),
@@ -3368,6 +3371,7 @@ function doLogout() {
   PassageLibrary.reset();
   FitListening.reset();
   FitGrammar.reset();
+  FitStructure.reset();
   FitSchool.reset();
   LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.reset();
   window.StepFit?.reset();
@@ -7985,6 +7989,7 @@ function initPwaSupport() {
 <script src="./fit/school.js"></script>
 <script src="./fit/listening.js"></script>
 <script src="./fit/grammar.js"></script>
+<script src="./fit/structure.js"></script>
 <script src="./fit/passages.js"></script>
 <script src="./fit/passage-store.js"></script>
 <script src="./fit/library.js"></script>
