@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v21";
+const CACHE_NAME = "word-fit-shell-v22";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ const APP_SHELL = [
   "./fit/passages.js",
   "./fit/passage-store.js",
   "./fit/listening.js",
+  "./fit/grammar.js",
   "./fit/nav.js",
   "./fit/admin.js",
   "./fit/books.js",
@@ -59,6 +60,7 @@ self.addEventListener("fetch", event => {
   if (requestUrl.origin !== self.location.origin) return;
   // Never cache a preview or substitute its redirect for the main login page.
   if (requestUrl.pathname.startsWith(new URL("listening/", self.registration.scope).pathname)) return;
+  if (requestUrl.pathname.startsWith(new URL("grammar/", self.registration.scope).pathname)) return;
   const workbook = new URL("workbook", self.registration.scope).pathname;
   if (requestUrl.pathname === workbook || requestUrl.pathname.startsWith(workbook + "/")) return;
 

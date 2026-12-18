@@ -4,6 +4,7 @@ const FitNav=(()=>{
     vocab:"M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14",
     listen:"M3 15v-3a9 9 0 0 1 18 0v3M3 14q0-2 2-2h2v8H5q-2 0-2-2zm18 0q0-2-2-2h-2v8h2q2 0 2-2z",
     school:"M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v8",
+    grammar:"M4 6h16M4 12h10M4 18h7m6-4 3 3 5-5",
     words:"M5 3h14v18H6a2 2 0 0 1-2-2V5q0-2 2-2M4 19q0-2 2-2h13M8 7h7m-7 4h4",
     workbook:"M4 3h16v18H4zM8 3v18M2 8h4m-4 8h4m5-4 2 2 4-5",
     wrong:"M4 20l4-1L21 6l-3-3L5 16zM14 7l3 3M3 4l6 6m-6 0 6-6m4 16h8"
@@ -11,7 +12,7 @@ const FitNav=(()=>{
   const icon=k=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
   function menu(sub=false){
     const items=sub?[["words","단어장 학습"],["workbook","단어 워크북"],["wrong","나의 오답 단어장"]]:
-      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",!FitListening.allowed()],["school","내신 학습",!(FitSchool.allowed()||PassageStore.assigned())]];
+      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",!FitListening.allowed()],["school","내신 학습",!(FitSchool.allowed()||PassageStore.assigned())],["grammar","어법 학습",!(typeof FitGrammar!=="undefined"&&FitGrammar.allowed())]];
     return `<main class="fit-hub"><header>${sub?'<button class="fit-back" data-act="menu" aria-label="처음으로">‹</button>':'<b class="fit-logo">FIT</b>'}
       ${sub?'<h1>단어 학습</h1>':`<strong>${escapeHtml(STATE.user.name)}</strong>`}
       <button class="fit-exit" data-act="exit">나가기</button></header>

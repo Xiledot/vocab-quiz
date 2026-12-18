@@ -1,0 +1,3820 @@
+{
+  "id": "unit-01-pattern5",
+  "number": 1,
+  "title": "5형식 문장",
+  "formula": "S + V + O + OC",
+  "subtitle": "목적어(O)의 상태·동작을 보충 설명하는 목적격 보어(OC) 완전 정복",
+  "tracks": [
+    {
+      "id": "middle",
+      "group": "middle",
+      "label": "중등",
+      "badge": "중등 내신",
+      "desc": "5형식 기본 구조(S+V+O+OC), 형용사 보어, to부정사·사역·지각동사와 기초 수동(p.p.)을 탄탄하게 익힙니다.",
+      "concept": {
+        "intro": "5형식은 '주어(S) + 동사(V) + 목적어(O) + 목적격 보어(OC)' 구조로, 목적어(O)가 어떤 상태인지 또는 무엇을 하는지를 OC가 보충 설명합니다.",
+        "formulaRule": "판단 2단계: ① 동사 종류 확인 (일반 / to V / 사역 / 지각) → ② O와 OC가 능동인지 수동(p.p.)인지 확인!",
+        "cards": [
+          {
+            "tag": "패턴 1",
+            "title": "명사 · 형용사 보어 (부사 함정 주의)",
+            "verbs": [
+              "make",
+              "keep",
+              "find",
+              "call",
+              "name"
+            ],
+            "summary": "목적어(O)의 이름이나 상태를 설명할 때 명사나 형용사를 씁니다. 우리말로 '~하게'라고 해석돼도 부사(-ly)는 쓸 수 없습니다.",
+            "tip": "make me happily (✕) → make me happy (○) · keep the room cleanly (✕) → keep the room clean (○)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "The good news"
+                  },
+                  {
+                    "role": "V",
+                    "text": "made"
+                  },
+                  {
+                    "role": "O",
+                    "text": "us"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "happy."
+                  }
+                ],
+                "ko": "그 좋은 소식은 우리를 행복하게 만들었다.",
+                "note": "형용사 happy가 목적어 us의 상태를 설명합니다."
+              },
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "People"
+                  },
+                  {
+                    "role": "V",
+                    "text": "call"
+                  },
+                  {
+                    "role": "O",
+                    "text": "this dog"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "Lucky."
+                  }
+                ],
+                "ko": "사람들은 이 개를 Lucky라고 부른다.",
+                "note": "명사 Lucky가 목적어 this dog와 동격(O = OC)을 이룹니다."
+              }
+            ]
+          },
+          {
+            "tag": "패턴 2",
+            "title": "to부정사를 보어로 취하는 동사",
+            "verbs": [
+              "want",
+              "ask",
+              "tell",
+              "allow",
+              "advise",
+              "expect",
+              "order"
+            ],
+            "summary": "목적어가 미래에 어떤 행동을 하도록 원하거나 요청·허락·충고할 때 OC 자리에 'to + 동사원형'을 씁니다.",
+            "tip": "부정형은 'not + to V' 순서입니다! (told me not to run)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "My teacher"
+                  },
+                  {
+                    "role": "V",
+                    "text": "asked"
+                  },
+                  {
+                    "role": "O",
+                    "text": "me"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "to read the passage."
+                  }
+                ],
+                "ko": "선생님은 나에게 그 지문을 읽으라고 요청하셨다.",
+                "note": "ask + O + to V: 목적어에게 ~해 달라고 요청하다"
+              },
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "The doctor"
+                  },
+                  {
+                    "role": "V",
+                    "text": "advised"
+                  },
+                  {
+                    "role": "O",
+                    "text": "him"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "not to eat late."
+                  }
+                ],
+                "ko": "의사는 그에게 늦게 먹지 말라고 충고했다.",
+                "note": "to부정사의 부정은 to 앞에 not을 둡니다."
+              }
+            ]
+          },
+          {
+            "tag": "패턴 3",
+            "title": "사역동사 & 준사역동사 help",
+            "verbs": [
+              "make",
+              "have",
+              "let",
+              "help (원형 / to V)"
+            ],
+            "summary": "'~하게 시키다/허락하다' 뜻의 사역동사(make, have, let)는 O와 OC가 능동 관계일 때 동사원형을 씁니다. help는 동사원형과 to V 둘 다 가능합니다.",
+            "tip": "get은 뜻은 사역과 비슷하지만 'get + O + to V'를 씁니다!",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "My mom"
+                  },
+                  {
+                    "role": "V",
+                    "text": "made"
+                  },
+                  {
+                    "role": "O",
+                    "text": "me"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "clean my room."
+                  }
+                ],
+                "ko": "엄마는 나에게 내 방을 청소하게 시키셨다.",
+                "note": "사역동사 make + O + 동사원형(clean)"
+              },
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Minho"
+                  },
+                  {
+                    "role": "V",
+                    "text": "helped"
+                  },
+                  {
+                    "role": "O",
+                    "text": "his sister"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "(to) carry the box."
+                  }
+                ],
+                "ko": "민호는 여동생이 상자를 나르는 것을 도왔다.",
+                "note": "help는 OC 자리에 carry와 to carry 모두 허용됩니다."
+              }
+            ]
+          },
+          {
+            "tag": "패턴 4",
+            "title": "지각동사 (보고·듣고·느끼고)",
+            "verbs": [
+              "see",
+              "watch",
+              "hear",
+              "feel",
+              "notice",
+              "listen to"
+            ],
+            "summary": "감각으로 목적어의 동작을 알아차릴 때 동사원형(동작 전체) 또는 현재분사 -ing(진행 중 강조)를 씁니다. to부정사는 쓰지 않습니다.",
+            "tip": "saw him to cross (✕) → saw him cross / crossing (○)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "I"
+                  },
+                  {
+                    "role": "V",
+                    "text": "saw"
+                  },
+                  {
+                    "role": "O",
+                    "text": "the boy"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "running across the street."
+                  }
+                ],
+                "ko": "나는 그 소년이 길을 건너 뛰고 있는 것을 보았다.",
+                "note": "지각동사 see + O + -ing(진행 중인 동작 강조)"
+              }
+            ]
+          },
+          {
+            "tag": "패턴 5",
+            "title": "과거분사(p.p.) — O와 OC가 수동 관계일 때",
+            "verbs": [
+              "have + O + p.p.",
+              "hear/see + O + p.p.",
+              "keep/find + O + p.p."
+            ],
+            "summary": "동사가 사역이든 지각이든, 목적어(O)가 동작을 직접 하는 게 아니라 '당하는(수동)' 관계라면 무조건 과거분사(p.p.)를 씁니다.",
+            "tip": "내 머리(my hair)가 자르는 게 아니라 '잘리는' 것 → have my hair cut!",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "She"
+                  },
+                  {
+                    "role": "V",
+                    "text": "had"
+                  },
+                  {
+                    "role": "O",
+                    "text": "her bike"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "repaired yesterday."
+                  }
+                ],
+                "ko": "그녀는 어제 자신의 자전거를 수리되게 했다(수리 맡겼다).",
+                "note": "her bike가 직접 수리하는 게 아니라 수리되는 수동 관계이므로 repaired"
+              }
+            ]
+          }
+        ],
+        "checklist": [
+          "우리말 해석이 '~하게'라도 보어 자리엔 부사(-ly) 대신 형용사!",
+          "사역(make/have/let)·지각(see/hear/feel)은 능동일 때 to 없이 원형(지각은 -ing도 가능)",
+          "목적어가 동작을 당하면 동사 종류와 상관없이 과거분사(p.p.)!"
+        ]
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "문장 성분 끊기",
+          "short": "구조 끊기",
+          "desc": "문장에서 목적어(O)와 목적격 보어(OC)에 해당하는 덩어리를 순서대로 골라보세요.",
+          "items": [
+            {
+              "id": "m-1-1",
+              "type": "roles",
+              "tag": "형용사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The warm soup"
+                },
+                {
+                  "role": "V",
+                  "text": "made"
+                },
+                {
+                  "role": "O",
+                  "text": "me"
+                },
+                {
+                  "role": "OC",
+                  "text": "happy."
+                }
+              ],
+              "ko": "그 따뜻한 수프는 나를 행복하게 만들었다.",
+              "explain": "목적어 me가 어떤 상태인지 형용사 happy(OC)가 보충 설명합니다."
+            },
+            {
+              "id": "m-1-2",
+              "type": "roles",
+              "tag": "명사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Everyone in the class"
+                },
+                {
+                  "role": "V",
+                  "text": "calls"
+                },
+                {
+                  "role": "O",
+                  "text": "Jisu"
+                },
+                {
+                  "role": "OC",
+                  "text": "a genius."
+                }
+              ],
+              "ko": "반의 모든 친구들이 지수를 천재라고 부른다.",
+              "explain": "call + O(Jisu) + OC(a genius): 목적어를 ~라고 부르다."
+            },
+            {
+              "id": "m-1-3",
+              "type": "roles",
+              "tag": "형용사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Please"
+                },
+                {
+                  "role": "V",
+                  "text": "keep"
+                },
+                {
+                  "role": "O",
+                  "text": "your desk"
+                },
+                {
+                  "role": "OC",
+                  "text": "clean."
+                }
+              ],
+              "ko": "네 책상을 깨끗하게 유지해 줘.",
+              "explain": "keep + O(your desk) + OC(clean): 목적어를 깨끗한 상태로 유지하다."
+            },
+            {
+              "id": "m-1-4",
+              "type": "roles",
+              "tag": "to부정사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "My parents"
+                },
+                {
+                  "role": "V",
+                  "text": "want"
+                },
+                {
+                  "role": "O",
+                  "text": "me"
+                },
+                {
+                  "role": "OC",
+                  "text": "to study abroad."
+                }
+              ],
+              "ko": "부모님은 내가 유학 가기를 원하신다.",
+              "explain": "want + O(me) + OC(to study abroad): O가 ~하기를 원하다."
+            },
+            {
+              "id": "m-1-5",
+              "type": "roles",
+              "tag": "to부정사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The librarian"
+                },
+                {
+                  "role": "V",
+                  "text": "told"
+                },
+                {
+                  "role": "O",
+                  "text": "the students"
+                },
+                {
+                  "role": "OC",
+                  "text": "to stay quiet."
+                }
+              ],
+              "ko": "사서 선생님은 학생들에게 조용히 있으라고 말씀하셨다.",
+              "explain": "tell + O(the students) + OC(to stay quiet): O에게 ~하라고 말하다."
+            },
+            {
+              "id": "m-1-6",
+              "type": "roles",
+              "tag": "사역동사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The coach"
+                },
+                {
+                  "role": "V",
+                  "text": "made"
+                },
+                {
+                  "role": "O",
+                  "text": "the players"
+                },
+                {
+                  "role": "OC",
+                  "text": "run five laps."
+                }
+              ],
+              "ko": "코치는 선수들에게 다섯 바퀴를 뛰게 했다.",
+              "explain": "사역동사 made 뒤에서 O(the players)의 동작을 원형부정사구 run five laps(OC)가 설명합니다."
+            },
+            {
+              "id": "m-1-7",
+              "type": "roles",
+              "tag": "사역동사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "My brother"
+                },
+                {
+                  "role": "V",
+                  "text": "let"
+                },
+                {
+                  "role": "O",
+                  "text": "me"
+                },
+                {
+                  "role": "OC",
+                  "text": "borrow his guitar."
+                }
+              ],
+              "ko": "오빠는 내가 그의 기타를 빌리도록 허락해 주었다.",
+              "explain": "let + O(me) + OC(borrow his guitar): O가 ~하도록 허락하다."
+            },
+            {
+              "id": "m-1-8",
+              "type": "roles",
+              "tag": "지각동사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "We"
+                },
+                {
+                  "role": "V",
+                  "text": "watched"
+                },
+                {
+                  "role": "O",
+                  "text": "the sun"
+                },
+                {
+                  "role": "OC",
+                  "text": "rising over the sea."
+                }
+              ],
+              "ko": "우리는 태양이 바다 위로 떠오르는 것을 지켜보았다.",
+              "explain": "지각동사 watched 뒤에서 O(the sun)가 하는 동작이 rising over the sea(OC)입니다."
+            },
+            {
+              "id": "m-1-9",
+              "type": "roles",
+              "tag": "지각동사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "I"
+                },
+                {
+                  "role": "V",
+                  "text": "heard"
+                },
+                {
+                  "role": "O",
+                  "text": "someone"
+                },
+                {
+                  "role": "OC",
+                  "text": "knocking on the door."
+                }
+              ],
+              "ko": "나는 누군가가 문을 두드리는 소리를 들었다.",
+              "explain": "heard + O(someone) + OC(knocking on the door) 구조입니다."
+            },
+            {
+              "id": "m-1-10",
+              "type": "roles",
+              "tag": "수동 보어(p.p.)",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "She"
+                },
+                {
+                  "role": "V",
+                  "text": "found"
+                },
+                {
+                  "role": "O",
+                  "text": "the front window"
+                },
+                {
+                  "role": "OC",
+                  "text": "broken."
+                }
+              ],
+              "ko": "그녀는 앞쪽 창문이 깨져 있는 것을 발견했다.",
+              "explain": "found + O(the front window) + OC(broken): 창문이 깨진 상태임을 보충 설명합니다."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "title": "동사별 보어 형태",
+          "short": "보어 형태",
+          "desc": "5형식 동사의 종류를 확인하고 빈칸에 알맞은 목적격 보어(OC)를 고르세요.",
+          "items": [
+            {
+              "id": "m-2-1",
+              "type": "choice",
+              "tag": "형용사 보어",
+              "sentence": "The thick coat kept the baby ___ all winter.",
+              "ko": "두꺼운 코트가 겨울 내내 아기를 따뜻하게 지켜 주었다.",
+              "options": [
+                "warm",
+                "warmly",
+                "warmth",
+                "warming"
+              ],
+              "answer": "warm",
+              "explain": "keep + O + 형용사: '~하게'로 해석돼도 보어 자리에는 부사 warmly가 아니라 형용사 warm을 씁니다."
+            },
+            {
+              "id": "m-2-2",
+              "type": "choice",
+              "tag": "to부정사 보어",
+              "sentence": "My teacher asked us ___ the homework by Friday.",
+              "ko": "선생님은 우리에게 금요일까지 숙제를 제출하라고 요청하셨다.",
+              "options": [
+                "submit",
+                "to submit",
+                "submitting",
+                "submitted"
+              ],
+              "answer": "to submit",
+              "explain": "ask는 5형식에서 목적격 보어로 to부정사(to submit)를 취합니다."
+            },
+            {
+              "id": "m-2-3",
+              "type": "choice",
+              "tag": "사역동사 make",
+              "sentence": "The funny movie made everyone ___ out loud.",
+              "ko": "그 재미있는 영화는 모두가 큰 소리로 웃게 만들었다.",
+              "options": [
+                "laugh",
+                "to laugh",
+                "laughing",
+                "laughed"
+              ],
+              "answer": "laugh",
+              "explain": "사역동사 make는 목적어와 능동 관계일 때 동사원형(laugh)을 보어로 씁니다."
+            },
+            {
+              "id": "m-2-4",
+              "type": "choice",
+              "tag": "지각동사 hear",
+              "sentence": "Did you hear him ___ the piano in the music room?",
+              "ko": "음악실에서 그가 피아노 치는 소리를 들었니?",
+              "options": [
+                "to play",
+                "playing",
+                "played",
+                "plays"
+              ],
+              "answer": "playing",
+              "explain": "지각동사 hear는 능동일 때 동사원형이나 -ing(playing)를 씁니다. to play는 불가합니다."
+            },
+            {
+              "id": "m-2-5",
+              "type": "choice",
+              "tag": "to부정사 부정",
+              "sentence": "Mom told me ___ too much time on my phone.",
+              "ko": "엄마는 나에게 휴대폰에 시간을 너무 많이 쓰지 말라고 하셨다.",
+              "options": [
+                "to not spend",
+                "not to spend",
+                "not spend",
+                "don't spend"
+              ],
+              "answer": "not to spend",
+              "explain": "tell + O + to V의 부정형은 to 앞에 not을 붙여 'not to spend'로 씁니다."
+            },
+            {
+              "id": "m-2-6",
+              "type": "choice",
+              "tag": "사역동사 let",
+              "sentence": "Please let me ___ if you need any help.",
+              "ko": "도움이 필요하면 나에게 알려 줘.",
+              "options": [
+                "know",
+                "to know",
+                "knowing",
+                "known"
+              ],
+              "answer": "know",
+              "explain": "사역동사 let + O + 동사원형(know): let me know는 필수 5형식 표현입니다."
+            },
+            {
+              "id": "m-2-7",
+              "type": "choice",
+              "tag": "to부정사 allow",
+              "sentence": "This museum does not allow visitors ___ photos inside.",
+              "ko": "이 박물관은 방문객들이 안에서 사진 찍는 것을 허용하지 않는다.",
+              "options": [
+                "take",
+                "to take",
+                "taking",
+                "taken"
+              ],
+              "answer": "to take",
+              "explain": "allow + O + to V: 목적어가 ~하는 것을 허락하다."
+            },
+            {
+              "id": "m-2-8",
+              "type": "choice",
+              "tag": "형용사 보어",
+              "sentence": "I found the math quiz very ___ to solve.",
+              "ko": "나는 그 수학 퀴즈가 풀기에 매우 쉽다는 것을 알았다.",
+              "options": [
+                "easy",
+                "easily",
+                "easiness",
+                "easing"
+              ],
+              "answer": "easy",
+              "explain": "find + O + 형용사(easy): O가 ~하다는 것을 알다/발견하다."
+            },
+            {
+              "id": "m-2-9",
+              "type": "choice",
+              "tag": "지각동사 feel",
+              "sentence": "Suddenly, I felt the ground ___ under my feet.",
+              "ko": "갑자기 나는 발밑의 땅이 흔들리는 것을 느꼈다.",
+              "options": [
+                "shake",
+                "to shake",
+                "shaken",
+                "shook"
+              ],
+              "answer": "shake",
+              "explain": "지각동사 feel + O + 동사원형(shake) / -ing: 땅이 스스로 흔들리는 능동 동작입니다."
+            },
+            {
+              "id": "m-2-10",
+              "type": "choice",
+              "tag": "준사역동사 get",
+              "sentence": "I got my older brother ___ me with my science project.",
+              "ko": "나는 형이 내 과학 프로젝트를 도와주도록 했다.",
+              "options": [
+                "help",
+                "to help",
+                "helped",
+                "helping"
+              ],
+              "answer": "to help",
+              "explain": "get은 사역의 뜻을 가지지만, 능동 관계일 때 동사원형이 아니라 'to V(to help)'를 씁니다!"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "title": "능동 vs 수동 판별",
+          "short": "능동·수동",
+          "desc": "목적어(O)가 직접 하면 능동, 당하면 수동(p.p.)! O와 OC의 관계를 따져보세요.",
+          "items": [
+            {
+              "id": "m-3-1",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "I went to the barbershop to have my hair ___.",
+              "ko": "나는 머리를 자르려고 이발소에 갔다.",
+              "objectFocus": "my hair",
+              "relationHint": "머리카락이 직접 자르나, 잘리나?",
+              "options": [
+                "cut",
+                "cutting",
+                "to cut"
+              ],
+              "answer": "cut",
+              "explain": "my hair는 '잘리는(수동)' 대상이므로 과거분사 cut(cut-cut-cut)을 씁니다."
+            },
+            {
+              "id": "m-3-2",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "My dad had his car ___ at the local garage.",
+              "ko": "아빠는 동네 정비소에서 차를 수리 맡기셨다.",
+              "objectFocus": "his car",
+              "relationHint": "차가 직접 고치나, 고쳐지나?",
+              "options": [
+                "fix",
+                "fixing",
+                "fixed",
+                "to fix"
+              ],
+              "answer": "fixed",
+              "explain": "his car는 수리를 '당하는(수동)' 대상이므로 과거분사 fixed를 씁니다."
+            },
+            {
+              "id": "m-3-3",
+              "type": "voice",
+              "tag": "능동 (원형)",
+              "sentence": "My dad had the mechanic ___ his car.",
+              "ko": "아빠는 정비사에게 차를 고치게 하셨다.",
+              "objectFocus": "the mechanic",
+              "relationHint": "정비사가 직접 고치나, 고쳐지나?",
+              "options": [
+                "fix",
+                "fixed",
+                "to fix"
+              ],
+              "answer": "fix",
+              "explain": "목적어 the mechanic(정비사)이 직접 차를 고치는 능동 관계이고, 사역동사 have이므로 동사원형 fix를 씁니다."
+            },
+            {
+              "id": "m-3-4",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "I heard my name ___ from behind the classroom.",
+              "ko": "나는 교실 뒤쪽에서 내 이름이 불리는 소리를 들었다.",
+              "objectFocus": "my name",
+              "relationHint": "이름이 부르나, 불리나?",
+              "options": [
+                "call",
+                "calling",
+                "called",
+                "to call"
+              ],
+              "answer": "called",
+              "explain": "my name은 누군가에 의해 '불리는(수동)' 대상이므로 과거분사 called를 씁니다."
+            },
+            {
+              "id": "m-3-5",
+              "type": "voice",
+              "tag": "능동 (-ing)",
+              "sentence": "I heard my friend ___ my name from across the street.",
+              "ko": "나는 길 건너편에서 친구가 내 이름을 부르는 소리를 들었다.",
+              "objectFocus": "my friend",
+              "relationHint": "친구가 직접 부르나, 불리나?",
+              "options": [
+                "calling",
+                "called",
+                "to call"
+              ],
+              "answer": "calling",
+              "explain": "목적어 my friend가 직접 이름을 부르는 능동 관계이므로 지각동사 뒤에서 calling(또는 call)을 씁니다."
+            },
+            {
+              "id": "m-3-6",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "Please keep the back door ___ at night.",
+              "ko": "밤에는 뒷문을 잠근 상태로 유지해 주세요.",
+              "objectFocus": "the back door",
+              "relationHint": "문이 스스로 잠그나, 잠겨 있나?",
+              "options": [
+                "lock",
+                "locking",
+                "locked",
+                "to lock"
+              ],
+              "answer": "locked",
+              "explain": "the back door는 '잠겨지는(수동)' 상태이므로 과거분사 locked를 씁니다."
+            },
+            {
+              "id": "m-3-7",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "We saw a tiny kitten ___ by the firefighters.",
+              "ko": "우리는 작은 아기 고양이가 소방관들에게 구조되는 것을 보았다.",
+              "objectFocus": "a tiny kitten",
+              "relationHint": "아기 고양이가 구조하나, 구조되나?",
+              "options": [
+                "rescue",
+                "rescuing",
+                "rescued",
+                "to rescue"
+              ],
+              "answer": "rescued",
+              "explain": "뒤에 'by the firefighters'가 있고, 아기 고양이는 구조되는 수동 관계이므로 rescued를 씁니다."
+            },
+            {
+              "id": "m-3-8",
+              "type": "voice",
+              "tag": "능동 (원형/to V)",
+              "sentence": "She helped her grandmother ___ the stairs safely.",
+              "ko": "그녀는 할머니가 계단을 안전하게 오르시는 것을 도왔다.",
+              "objectFocus": "her grandmother",
+              "relationHint": "할머니가 직접 오르시나?",
+              "options": [
+                "climb",
+                "climbed",
+                "climbing"
+              ],
+              "answer": "climb",
+              "explain": "할머니가 직접 계단을 오르시는 능동 관계이며, help는 동사원형(climb) 또는 to V를 씁니다."
+            },
+            {
+              "id": "m-3-9",
+              "type": "voice",
+              "tag": "수동 (p.p.)",
+              "sentence": "Minji got her smartphone screen ___ this morning.",
+              "ko": "민지는 오늘 아침에 스마트폰 액정을 교체 받았다.",
+              "objectFocus": "her smartphone screen",
+              "relationHint": "액정이 직접 교체하나, 교체되나?",
+              "options": [
+                "replace",
+                "replacing",
+                "replaced",
+                "to replace"
+              ],
+              "answer": "replaced",
+              "explain": "스마트폰 액정은 '교체되는(수동)' 대상이므로 get + O + p.p.(replaced)를 씁니다."
+            },
+            {
+              "id": "m-3-10",
+              "type": "voice",
+              "tag": "능동 (-ing)",
+              "sentence": "I watched the children ___ soccer in the park.",
+              "ko": "나는 아이들이 공원에서 축구하는 것을 지켜보았다.",
+              "objectFocus": "the children",
+              "relationHint": "아이들이 직접 축구하나?",
+              "options": [
+                "playing",
+                "played",
+                "to play"
+              ],
+              "answer": "playing",
+              "explain": "the children이 직접 축구를 하는 능동 관계이므로 지각동사 watched 뒤에서 playing을 씁니다."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "title": "오류 찾기 · 동사 변형",
+          "short": "오류·변형",
+          "desc": "어법상 틀린 부분을 찾아내거나 괄호 안의 단어를 알맞은 형태로 고쳐 쓰세요.",
+          "items": [
+            {
+              "id": "m-4-1",
+              "type": "error",
+              "tag": "형용사 보어",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Good music always "
+                },
+                {
+                  "mark": 1,
+                  "text": "makes"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "me"
+                },
+                {
+                  "text": " feel "
+                },
+                {
+                  "mark": 3,
+                  "text": "calmly"
+                },
+                {
+                  "text": " after "
+                },
+                {
+                  "mark": 4,
+                  "text": "school"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 3,
+              "correction": "calmly → calm",
+              "ko": "좋은 음악은 방과 후 언제나 나를 차분하게 느끼게 해 준다.",
+              "explain": "감각동사 feel(및 5형식 보어) 뒤에는 부사 calmly가 아니라 형용사 calm이 와야 합니다."
+            },
+            {
+              "id": "m-4-2",
+              "type": "error",
+              "tag": "사역동사 make",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "The strict teacher "
+                },
+                {
+                  "mark": 1,
+                  "text": "made"
+                },
+                {
+                  "text": " all the students "
+                },
+                {
+                  "mark": 2,
+                  "text": "to stay"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "until"
+                },
+                {
+                  "text": " they finished "
+                },
+                {
+                  "mark": 4,
+                  "text": "the test"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "to stay → stay",
+              "ko": "엄격한 선생님은 모든 학생들이 시험을 끝낼 때까지 남게 하셨다.",
+              "explain": "사역동사 made 뒤의 능동 목적격 보어는 to 없이 동사원형 stay를 써야 합니다."
+            },
+            {
+              "id": "m-4-3",
+              "type": "error",
+              "tag": "지각동사 see",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Yesterday I "
+                },
+                {
+                  "mark": 1,
+                  "text": "saw"
+                },
+                {
+                  "text": " a little bird "
+                },
+                {
+                  "mark": 2,
+                  "text": "to fly"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "into"
+                },
+                {
+                  "text": " our classroom "
+                },
+                {
+                  "mark": 4,
+                  "text": "window"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "to fly → fly / flying",
+              "ko": "어제 나는 작은 새 한 마리가 우리 교실 창문으로 날아 들어오는 것을 보았다.",
+              "explain": "지각동사 saw는 목적격 보어로 to부정사를 쓸 수 없고, 원형(fly)이나 -ing(flying)를 씁니다."
+            },
+            {
+              "id": "m-4-4",
+              "type": "error",
+              "tag": "to부정사 보어",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "My doctor "
+                },
+                {
+                  "mark": 1,
+                  "text": "advised"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "me"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "drink"
+                },
+                {
+                  "text": " more water "
+                },
+                {
+                  "mark": 4,
+                  "text": "every morning"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 3,
+              "correction": "drink → to drink",
+              "ko": "의사 선생님은 나에게 매일 아침 물을 더 마시라고 충고하셨다.",
+              "explain": "advise는 5형식에서 목적격 보어로 to부정사(to drink)를 취하는 동사입니다."
+            },
+            {
+              "id": "m-4-5",
+              "type": "error",
+              "tag": "수동 보어(p.p.)",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "When I got home, I "
+                },
+                {
+                  "mark": 1,
+                  "text": "found"
+                },
+                {
+                  "text": " my bedroom window "
+                },
+                {
+                  "mark": 2,
+                  "text": "breaking"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "by"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "the strong wind"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "breaking → broken",
+              "ko": "집에 돌아왔을 때 나는 내 침실 창문이 강한 바람에 깨져 있는 것을 발견했다.",
+              "explain": "창문(my bedroom window)이 바람에 의해 '깨진(수동)' 상태이므로 과거분사 broken이 맞습니다."
+            },
+            {
+              "id": "m-4-6",
+              "type": "transform",
+              "tag": "to부정사 보어",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "The coach encouraged the team ___ (try) one more time.",
+              "cue": "try",
+              "answers": [
+                "to try"
+              ],
+              "ko": "코치는 팀에게 한 번 더 시도해 보라고 격려했다.",
+              "explain": "encourage + O + to V: 목적어가 ~하도록 격려하다."
+            },
+            {
+              "id": "m-4-7",
+              "type": "transform",
+              "tag": "사역동사 let",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Her parents didn't let her ___ (go) to the concert alone.",
+              "cue": "go",
+              "answers": [
+                "go"
+              ],
+              "ko": "그녀의 부모님은 그녀가 혼자 콘서트에 가는 것을 허락하지 않으셨다.",
+              "explain": "사역동사 let + O + 동사원형(go)."
+            },
+            {
+              "id": "m-4-8",
+              "type": "transform",
+              "tag": "형용사 보어",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Please keep the library ___ (quietly) for other readers.",
+              "cue": "quietly",
+              "answers": [
+                "quiet"
+              ],
+              "ko": "다른 독자들을 위해 도서관을 조용하게 유지해 주세요.",
+              "explain": "keep + O + 형용사: 부사 quietly를 형용사 quiet로 고쳐야 합니다."
+            },
+            {
+              "id": "m-4-9",
+              "type": "transform",
+              "tag": "수동 (p.p.)",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "He had his watch ___ (steal) on the crowded subway.",
+              "cue": "steal",
+              "answers": [
+                "stolen"
+              ],
+              "ko": "그는 붐비는 지하철에서 시계를 도난당했다.",
+              "explain": "시계(his watch)는 도난을 '당하는(수동)' 대상이므로 steal의 과거분사 stolen을 씁니다."
+            },
+            {
+              "id": "m-4-10",
+              "type": "transform",
+              "tag": "준사역동사 help",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Can you help me ___ (solve) this riddle?",
+              "cue": "solve",
+              "answers": [
+                "solve",
+                "to solve"
+              ],
+              "ko": "이 수수께끼를 푸는 것을 도와줄 수 있니?",
+              "explain": "help + O + 동사원형(solve) 또는 to부정사(to solve) 둘 다 정답입니다."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "title": "어순 배열 · 서술형 영작",
+          "short": "배열·영작",
+          "desc": "우리말 뜻에 맞게 5형식 어순(S + V + O + OC)으로 문장을 완성해 보세요.",
+          "items": [
+            {
+              "id": "m-5-1",
+              "type": "order",
+              "tag": "형용사 보어",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 편지는 나를 매우 행복하게 만들었다.",
+              "tokens": [
+                "The letter",
+                "made",
+                "me",
+                "very happy."
+              ],
+              "explain": "S(The letter) + V(made) + O(me) + OC(very happy)"
+            },
+            {
+              "id": "m-5-2",
+              "type": "order",
+              "tag": "to부정사 보어",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "나의 선생님은 나에게 더 열심히 연습하라고 말씀하셨다.",
+              "tokens": [
+                "My teacher",
+                "told",
+                "me",
+                "to practice",
+                "harder."
+              ],
+              "explain": "S(My teacher) + V(told) + O(me) + OC(to practice harder)"
+            },
+            {
+              "id": "m-5-3",
+              "type": "order",
+              "tag": "사역동사",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "엄마는 내가 내 방을 청소하게 시키셨다.",
+              "tokens": [
+                "My mom",
+                "made",
+                "me",
+                "clean",
+                "my room."
+              ],
+              "explain": "사역동사 made + O(me) + 동사원형(clean my room)"
+            },
+            {
+              "id": "m-5-4",
+              "type": "order",
+              "tag": "지각동사",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "나는 그가 무대 위에서 노래하는 것을 보았다.",
+              "tokens": [
+                "I",
+                "saw",
+                "him",
+                "singing",
+                "on the stage."
+              ],
+              "explain": "지각동사 saw + O(him) + OC(singing on the stage)"
+            },
+            {
+              "id": "m-5-5",
+              "type": "order",
+              "tag": "수동 보어(p.p.)",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "나는 어제 내 머리를 잘랐다(자르게 했다).",
+              "tokens": [
+                "I",
+                "had",
+                "my hair",
+                "cut",
+                "yesterday."
+              ],
+              "explain": "have + O(my hair) + p.p.(cut) + yesterday"
+            },
+            {
+              "id": "m-5-6",
+              "type": "order",
+              "tag": "to부정사 부정",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "아빠는 나에게 거짓말을 하지 말라고 충고하셨다.",
+              "tokens": [
+                "My dad",
+                "advised",
+                "me",
+                "not to",
+                "tell a lie."
+              ],
+              "explain": "advise + O(me) + not to V(not to tell a lie)"
+            },
+            {
+              "id": "m-5-7",
+              "type": "write",
+              "tag": "형용사 보어",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "제발 그 방을 깨끗하게 유지해 주세요.",
+              "prefix": "Please ",
+              "suffix": ".",
+              "wordBank": [
+                "keep",
+                "the room",
+                "clean"
+              ],
+              "answers": [
+                "keep the room clean"
+              ],
+              "explain": "keep + O(the room) + OC(clean)"
+            },
+            {
+              "id": "m-5-8",
+              "type": "write",
+              "tag": "to부정사 보어",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "나는 네가 내 생일 파티에 오기를 원한다.",
+              "prefix": "I ",
+              "suffix": " to my birthday party.",
+              "wordBank": [
+                "want",
+                "you",
+                "come"
+              ],
+              "answers": [
+                "want you to come"
+              ],
+              "explain": "want + O(you) + to V(to come)"
+            },
+            {
+              "id": "m-5-9",
+              "type": "write",
+              "tag": "사역동사 let",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "그녀는 내가 그녀의 우산을 쓰게 해 주었다.",
+              "prefix": "She ",
+              "suffix": ".",
+              "wordBank": [
+                "let",
+                "me",
+                "use",
+                "her umbrella"
+              ],
+              "answers": [
+                "let me use her umbrella"
+              ],
+              "explain": "사역동사 let(과거형 let) + O(me) + 동사원형(use)"
+            },
+            {
+              "id": "m-5-10",
+              "type": "write",
+              "tag": "수동 보어(p.p.)",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "나는 내 이름이 불리는 소리를 들었다.",
+              "prefix": "I ",
+              "suffix": ".",
+              "wordBank": [
+                "hear",
+                "my name",
+                "call"
+              ],
+              "answers": [
+                "heard my name called"
+              ],
+              "explain": "지각동사 heard + O(my name) + 수동 p.p.(called)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high-school",
+      "group": "high",
+      "subLabel": "내신",
+      "label": "고등 내신",
+      "badge": "고등 내신",
+      "desc": "가목적어 it, 5형식 수동태의 to 부활, get/leave/keep 분사 보어, 서술형 최다 빈출 함정을 집중 공략합니다.",
+      "concept": {
+        "intro": "고등 내신에서는 단순 사역·지각을 넘어 가목적어 it, 5형식 수동태 전환(to 부활), 재귀대명사+p.p., 분사 보어의 능수동이 객관식과 서술형 단골로 출제됩니다.",
+        "formulaRule": "내신 핵심 공식: ① 가목적어 it 자리 확인 → ② 동사별 OC 제한(get + to V / let + be p.p.) → ③ 수동태 전환 시 원형에 to 부활!",
+        "cards": [
+          {
+            "tag": "내신 포인트 1",
+            "title": "가목적어 it 구문 (서술형 1순위)",
+            "verbs": [
+              "find",
+              "make",
+              "think",
+              "believe",
+              "consider"
+            ],
+            "summary": "목적어가 to부정사구나 that절처럼 길 때, 목적어 자리에 가목적어 it을 두고 진목적어를 OC(형용사/명사) 뒤로 보냅니다.",
+            "tip": "this/that (✕) 반드시 it! 보어 자리엔 부사(-ly) 불가 → make it easy to ~ (○)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Smartphones"
+                  },
+                  {
+                    "role": "V",
+                    "text": "make"
+                  },
+                  {
+                    "role": "O",
+                    "text": "it"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "convenient"
+                  },
+                  {
+                    "role": "M",
+                    "text": "to check the news anytime."
+                  }
+                ],
+                "ko": "스마트폰은 언제든 뉴스를 확인하는 것을 편리하게 만든다.",
+                "note": "가목적어 it + OC(convenient) + 진목적어(to check...) 구조입니다."
+              }
+            ]
+          },
+          {
+            "tag": "내신 포인트 2",
+            "title": "5형식 수동태 전환 — 생략됐던 to 부활!",
+            "verbs": [
+              "be made to V",
+              "be seen to V / -ing",
+              "be encouraged to V"
+            ],
+            "summary": "사역동사(make)와 지각동사(see/hear)가 수동태가 되면, 능동태에서 생략했던 동사원형 앞의 'to'가 반드시 살아납니다. (지각동사의 -ing는 그대로 유지)",
+            "tip": "was made wait (✕) → was made to wait (○) · let은 수동태로 be allowed to V로 바꿔 씁니다.",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "The students"
+                  },
+                  {
+                    "role": "V",
+                    "text": "were made"
+                  },
+                  {
+                    "role": "O",
+                    "text": "(원래 O가 주어로)"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "to rewrite the report."
+                  }
+                ],
+                "ko": "학생들은 보고서를 다시 쓰도록 강요받았다.",
+                "note": "make + O + V가 수동태가 되면서 to rewrite로 to가 부활합니다."
+              }
+            ]
+          },
+          {
+            "tag": "내신 포인트 3",
+            "title": "사역·준사역 심화: get · make oneself p.p. · let be p.p.",
+            "verbs": [
+              "get + O + to V / p.p.",
+              "make oneself understood",
+              "let + O + be p.p."
+            ],
+            "summary": "get은 능동일 때 to V, 수동일 때 p.p.를 씁니다. '자신의 말을 이해시키다'는 make oneself understood(수동 p.p.), let의 수동 보어는 'be + p.p.' 형태를 씁니다.",
+            "tip": "make myself understand (✕) → make myself understood (○) · let the work done (✕) → let the work be done (○)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "He"
+                  },
+                  {
+                    "role": "V",
+                    "text": "couldn't make"
+                  },
+                  {
+                    "role": "O",
+                    "text": "himself"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "heard over the noise."
+                  }
+                ],
+                "ko": "그는 소음 속에서 자기 목소리가 들리게 할 수 없었다.",
+                "note": "자신의 말/목소리가 남에게 '들려지는(수동)' 관계이므로 heard를 씁니다."
+              }
+            ]
+          },
+          {
+            "tag": "내신 포인트 4",
+            "title": "상태 유지·방치 동사: leave / keep / find + O + 분사·형용사",
+            "verbs": [
+              "leave + O + adj / -ing / p.p.",
+              "keep + O + -ing / p.p.",
+              "find + O + -ing / p.p."
+            ],
+            "summary": "목적어가 ~한 채로 '남겨두다(leave)/유지하다(keep)/발견하다(find)'를 표현하며, O가 직접 하면 -ing, 당하면 p.p.를 씁니다.",
+            "tip": "leave the engine running(능동) vs leave the door unlocked(수동)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Don't"
+                  },
+                  {
+                    "role": "V",
+                    "text": "leave"
+                  },
+                  {
+                    "role": "O",
+                    "text": "your luggage"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "unattended in the station."
+                  }
+                ],
+                "ko": "역 안에 짐을 방치된 채로 두지 마세요.",
+                "note": "짐(your luggage)은 방치되는(수동) 대상이므로 unattended(p.p.)를 씁니다."
+              }
+            ]
+          },
+          {
+            "tag": "내신 포인트 5",
+            "title": "고등 빈출 to부정사 5형식 동사 & with 부대상황",
+            "verbs": [
+              "enable",
+              "encourage",
+              "persuade",
+              "cause",
+              "force",
+              "motivate",
+              "forbid"
+            ],
+            "summary": "내신 지문에 가장 자주 나오는 enable/cause/force/persuade 등은 모두 'O + to V'를 취합니다. 또한 'with + O + 분사'도 O와 분사의 능수동으로 풉니다.",
+            "tip": "with her eyes closed(눈이 감긴 채로, 수동) vs with tears falling(눈물이 떨어지며, 능동)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "The new app"
+                  },
+                  {
+                    "role": "V",
+                    "text": "enables"
+                  },
+                  {
+                    "role": "O",
+                    "text": "users"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "to track their habits easily."
+                  }
+                ],
+                "ko": "그 새 앱은 사용자들이 습관을 쉽게 추적할 수 있게 해 준다.",
+                "note": "enable + O + to V: O가 ~할 수 있게 하다"
+              }
+            ]
+          }
+        ],
+        "checklist": [
+          "find/make/think/consider 뒤에 형용사 + to V가 보이면 가목적어 it 체크!",
+          "be made / be seen 뒤에는 동사원형이 아니라 to V(또는 지각 -ing)!",
+          "make oneself understood / heard는 무조건 과거분사(p.p.)!"
+        ]
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "문장 성분 끊기",
+          "short": "구조 끊기",
+          "desc": "고등 내신 문장에서 목적어(O)와 목적격 보어(OC)를 정확히 구분해 보세요.",
+          "items": [
+            {
+              "id": "hs-1-1",
+              "type": "roles",
+              "tag": "가목적어 it",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Many learners"
+                },
+                {
+                  "role": "V",
+                  "text": "find"
+                },
+                {
+                  "role": "O",
+                  "text": "it"
+                },
+                {
+                  "role": "OC",
+                  "text": "difficult"
+                },
+                {
+                  "role": "M",
+                  "text": "to memorize idioms."
+                }
+              ],
+              "ko": "많은 학습자들이 관용어를 외우는 것을 어렵다고 생각한다.",
+              "explain": "가목적어 it이 O 자리, 형용사 difficult가 OC 자리이며 to memorize idioms가 진목적어입니다."
+            },
+            {
+              "id": "hs-1-2",
+              "type": "roles",
+              "tag": "형용사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The committee"
+                },
+                {
+                  "role": "V",
+                  "text": "considered"
+                },
+                {
+                  "role": "O",
+                  "text": "his proposal"
+                },
+                {
+                  "role": "OC",
+                  "text": "quite practical."
+                }
+              ],
+              "ko": "위원회는 그의 제안이 꽤 실용적이라고 여겼다.",
+              "explain": "consider + O(his proposal) + OC(quite practical)"
+            },
+            {
+              "id": "hs-1-3",
+              "type": "roles",
+              "tag": "to부정사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The scholarship"
+                },
+                {
+                  "role": "V",
+                  "text": "enabled"
+                },
+                {
+                  "role": "O",
+                  "text": "the student"
+                },
+                {
+                  "role": "OC",
+                  "text": "to continue her research."
+                }
+              ],
+              "ko": "그 장학금은 그 학생이 연구를 계속할 수 있게 해 주었다.",
+              "explain": "enable + O(the student) + OC(to continue her research)"
+            },
+            {
+              "id": "hs-1-4",
+              "type": "roles",
+              "tag": "leave + 분사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The sudden announcement"
+                },
+                {
+                  "role": "V",
+                  "text": "left"
+                },
+                {
+                  "role": "O",
+                  "text": "the audience"
+                },
+                {
+                  "role": "OC",
+                  "text": "completely shocked."
+                }
+              ],
+              "ko": "갑작스러운 발표는 청중을 완전히 충격에 빠진 채로 남겨두었다.",
+              "explain": "leave + O(the audience) + OC(completely shocked)"
+            },
+            {
+              "id": "hs-1-5",
+              "type": "roles",
+              "tag": "재귀대명사 + p.p.",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "She"
+                },
+                {
+                  "role": "V",
+                  "text": "tried to make"
+                },
+                {
+                  "role": "O",
+                  "text": "herself"
+                },
+                {
+                  "role": "OC",
+                  "text": "understood in French."
+                }
+              ],
+              "ko": "그녀는 프랑스어로 자신의 말을 이해시키려고 노력했다.",
+              "explain": "make + O(herself) + OC(understood in French)"
+            },
+            {
+              "id": "hs-1-6",
+              "type": "roles",
+              "tag": "get + to V",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "We finally"
+                },
+                {
+                  "role": "V",
+                  "text": "got"
+                },
+                {
+                  "role": "O",
+                  "text": "the local council"
+                },
+                {
+                  "role": "OC",
+                  "text": "to approve the budget."
+                }
+              ],
+              "ko": "우리는 마침내 지역 의회가 예산을 승인하도록 설득했다.",
+              "explain": "get + O(the local council) + OC(to approve the budget)"
+            },
+            {
+              "id": "hs-1-7",
+              "type": "roles",
+              "tag": "keep + -ing",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The delay"
+                },
+                {
+                  "role": "V",
+                  "text": "kept"
+                },
+                {
+                  "role": "O",
+                  "text": "hundreds of passengers"
+                },
+                {
+                  "role": "OC",
+                  "text": "waiting at the gate."
+                }
+              ],
+              "ko": "그 지연은 수백 명의 승객들을 탑승구에서 계속 기다리게 했다.",
+              "explain": "keep + O(hundreds of passengers) + OC(waiting at the gate)"
+            },
+            {
+              "id": "hs-1-8",
+              "type": "roles",
+              "tag": "명사 보어",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The club members"
+                },
+                {
+                  "role": "V",
+                  "text": "elected"
+                },
+                {
+                  "role": "O",
+                  "text": "Sora"
+                },
+                {
+                  "role": "OC",
+                  "text": "their new president."
+                }
+              ],
+              "ko": "동아리 회원들은 소라를 새 회장으로 선출했다.",
+              "explain": "elect + O(Sora) + OC(their new president)"
+            },
+            {
+              "id": "hs-1-9",
+              "type": "roles",
+              "tag": "cause + to V",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Heavy rainfall"
+                },
+                {
+                  "role": "V",
+                  "text": "caused"
+                },
+                {
+                  "role": "O",
+                  "text": "the river"
+                },
+                {
+                  "role": "OC",
+                  "text": "to overflow its banks."
+                }
+              ],
+              "ko": "폭우는 강이 제방을 넘어 범람하게 만들었다.",
+              "explain": "cause + O(the river) + OC(to overflow its banks)"
+            },
+            {
+              "id": "hs-1-10",
+              "type": "roles",
+              "tag": "find + p.p.",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The travelers"
+                },
+                {
+                  "role": "V",
+                  "text": "found"
+                },
+                {
+                  "role": "O",
+                  "text": "the village"
+                },
+                {
+                  "role": "OC",
+                  "text": "covered in thick snow."
+                }
+              ],
+              "ko": "여행자들은 그 마을이 두꺼운 눈으로 덮여 있는 것을 발견했다.",
+              "explain": "find + O(the village) + OC(covered in thick snow)"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "title": "동사별 보어 형태",
+          "short": "보어 형태",
+          "desc": "고등 내신 빈출 5형식 동사와 수동태/가목적어 구문에 알맞은 형태를 고르세요.",
+          "items": [
+            {
+              "id": "hs-2-1",
+              "type": "choice",
+              "tag": "가목적어 it",
+              "sentence": "Online dictionaries make ___ much faster to look up unfamiliar terms.",
+              "ko": "온라인 사전은 낯선 용어를 찾아보는 것을 훨씬 더 빠르게 만든다.",
+              "options": [
+                "it",
+                "that",
+                "them",
+                "what"
+              ],
+              "answer": "it",
+              "explain": "진목적어(to look up...)가 뒤로 빠질 때 목적어 자리에는 반드시 가목적어 it만 씁니다."
+            },
+            {
+              "id": "hs-2-2",
+              "type": "choice",
+              "tag": "5형식 수동태",
+              "sentence": "Because of the mistake, he was made ___ an official apology.",
+              "ko": "그 실수 때문에 그는 공식 사과문을 쓰도록 요구받았다.",
+              "options": [
+                "write",
+                "to write",
+                "writing",
+                "written"
+              ],
+              "answer": "to write",
+              "explain": "사역동사 make가 수동태(was made)로 바뀌면 생략됐던 to가 반드시 살아납니다(to write)."
+            },
+            {
+              "id": "hs-2-3",
+              "type": "choice",
+              "tag": "준사역 get",
+              "sentence": "How did you get your brother ___ his mind so quickly?",
+              "ko": "어떻게 형이 그렇게 빨리 마음을 바꾸게 했니?",
+              "options": [
+                "change",
+                "to change",
+                "changed",
+                "changing"
+              ],
+              "answer": "to change",
+              "explain": "get은 능동 관계일 때 동사원형이 아니라 to부정사(to change)를 보어로 씁니다."
+            },
+            {
+              "id": "hs-2-4",
+              "type": "choice",
+              "tag": "형용사 보어",
+              "sentence": "The editor considered the last paragraph completely ___ to the topic.",
+              "ko": "편집자는 마지막 문단이 주제와 완전히 무관하다고 여겼다.",
+              "options": [
+                "irrelevant",
+                "irrelevantly",
+                "irrelevance",
+                "being irrelevantly"
+              ],
+              "answer": "irrelevant",
+              "explain": "consider + O + 형용사(irrelevant): 보어 자리에 부사 irrelevantly는 올 수 없습니다."
+            },
+            {
+              "id": "hs-2-5",
+              "type": "choice",
+              "tag": "forbid + to V",
+              "sentence": "School regulations forbid students ___ electronic devices during exams.",
+              "ko": "학교 규정은 학생들이 시험 중 전자 기기를 사용하는 것을 금지한다.",
+              "options": [
+                "use",
+                "to use",
+                "using",
+                "used"
+              ],
+              "answer": "to use",
+              "explain": "forbid + O + to V: O가 ~하는 것을 금지하다."
+            },
+            {
+              "id": "hs-2-6",
+              "type": "choice",
+              "tag": "let 수동 보어",
+              "sentence": "Never let your precious time ___ on meaningless arguments.",
+              "ko": "소중한 시간이 무의미한 논쟁에 낭비되게 두지 마라.",
+              "options": [
+                "waste",
+                "wasted",
+                "be wasted",
+                "to be wasted"
+              ],
+              "answer": "be wasted",
+              "explain": "사역동사 let은 목적어와 수동 관계일 때 p.p. 단독이 아니라 'be + p.p.(be wasted)'를 씁니다!"
+            },
+            {
+              "id": "hs-2-7",
+              "type": "choice",
+              "tag": "지각 수동태",
+              "sentence": "The suspect was seen ___ the back entrance around midnight.",
+              "ko": "용의자가 자정 무렵 뒷문으로 들어가는 것이 목격되었다.",
+              "options": [
+                "enter",
+                "to enter",
+                "entered",
+                "being enter"
+              ],
+              "answer": "to enter",
+              "explain": "지각동사 see가 수동태(was seen)가 되면 동사원형 enter는 불가하며 to enter(또는 entering)를 씁니다."
+            },
+            {
+              "id": "hs-2-8",
+              "type": "choice",
+              "tag": "persuade + to V",
+              "sentence": "Her passionate speech persuaded the voters ___ the new law.",
+              "ko": "그녀의 열정적인 연설은 유권자들이 새 법안을 지지하도록 설득했다.",
+              "options": [
+                "support",
+                "to support",
+                "supporting",
+                "supported"
+              ],
+              "answer": "to support",
+              "explain": "persuade + O + to V: O가 ~하도록 설득하다."
+            },
+            {
+              "id": "hs-2-9",
+              "type": "choice",
+              "tag": "leave + 형용사",
+              "sentence": "The sudden power outage left the entire neighborhood completely ___.",
+              "ko": "갑작스러운 정전은 온 동네를 완전히 캄캄한 채로 남겨두었다.",
+              "options": [
+                "dark",
+                "darkly",
+                "darkness",
+                "darkenedly"
+              ],
+              "answer": "dark",
+              "explain": "leave + O + 형용사(dark): O를 ~한 상태로 두다."
+            },
+            {
+              "id": "hs-2-10",
+              "type": "choice",
+              "tag": "expect + to V",
+              "sentence": "The professor expects every team member ___ actively in the seminar.",
+              "ko": "교수님은 모든 팀원이 세미나에 적극적으로 참여하기를 기대하신다.",
+              "options": [
+                "participate",
+                "to participate",
+                "participating",
+                "participated"
+              ],
+              "answer": "to participate",
+              "explain": "expect + O + to V: O가 ~하기를 기대하다."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "title": "능동 vs 수동 판별",
+          "short": "능동·수동",
+          "desc": "목적어(O)와의 능동·수동 관계를 정밀하게 따져 내신 함정을 피하세요.",
+          "items": [
+            {
+              "id": "hs-3-1",
+              "type": "voice",
+              "tag": "재귀대명사 + p.p.",
+              "sentence": "Because of the loud cheers, I couldn't make myself ___ across the stadium.",
+              "ko": "큰 환호성 때문에 나는 경기장 건너편까지 내 목소리가 들리게 할 수 없었다.",
+              "objectFocus": "myself",
+              "relationHint": "내 목소리가 남에게 '들려지는'가?",
+              "options": [
+                "hear",
+                "hearing",
+                "heard",
+                "to hear"
+              ],
+              "answer": "heard",
+              "explain": "make oneself heard는 '자기 목소리가 (남에게) 들리게 하다'라는 수동 관계이므로 heard를 씁니다."
+            },
+            {
+              "id": "hs-3-2",
+              "type": "voice",
+              "tag": "leave + -ing",
+              "sentence": "Please don't leave the water ___ while you brush your teeth.",
+              "ko": "양치하는 동안 물을 틀어 놓은 채로 두지 마세요.",
+              "objectFocus": "the water",
+              "relationHint": "물이 계속 흐르고(능동) 있나?",
+              "options": [
+                "run",
+                "running",
+                "ran",
+                "to run"
+              ],
+              "answer": "running",
+              "explain": "물이 스스로 계속 흐르는 진행·능동 상태이므로 leave + O + running을 씁니다."
+            },
+            {
+              "id": "hs-3-3",
+              "type": "voice",
+              "tag": "leave + p.p.",
+              "sentence": "Several important questions were left ___ at the end of the meeting.",
+              "ko": "회의가 끝날 때 몇 가지 중요한 질문들이 답해지지 않은 채 남았다.",
+              "objectFocus": "Several important questions",
+              "relationHint": "질문이 답하나, 답해지나?",
+              "options": [
+                "unanswering",
+                "unanswered",
+                "unanswer",
+                "to unanswer"
+              ],
+              "answer": "unanswered",
+              "explain": "질문은 '답해지지 않는(수동)' 대상이므로 과거분사형 형용사 unanswered를 씁니다."
+            },
+            {
+              "id": "hs-3-4",
+              "type": "voice",
+              "tag": "keep + p.p.",
+              "sentence": "Please keep me ___ of any changes to the exam schedule.",
+              "ko": "시험 일정에 변경 사항이 생기면 나에게 계속 알려 주세요.",
+              "objectFocus": "me",
+              "relationHint": "내가 정보를 알리나, 전달받나?",
+              "options": [
+                "inform",
+                "informing",
+                "informed",
+                "to inform"
+              ],
+              "answer": "informed",
+              "explain": "keep + O + informed of ~: O가 정보를 '전달받는(수동)' 상태이므로 informed를 씁니다."
+            },
+            {
+              "id": "hs-3-5",
+              "type": "voice",
+              "tag": "have + p.p. (피해)",
+              "sentence": "Unfortunately, the tourist had his passport ___ at the airport.",
+              "ko": "안타깝게도 그 여행객은 공항에서 여권을 도난당했다.",
+              "objectFocus": "his passport",
+              "relationHint": "여권이 훔치나, 도난당하나?",
+              "options": [
+                "steal",
+                "stealing",
+                "stolen",
+                "to steal"
+              ],
+              "answer": "stolen",
+              "explain": "have + O + p.p.는 '(불행한 일을) 당하다'는 경험/피해 의미로도 쓰이며, 여권은 도난당하는 수동 관계입니다."
+            },
+            {
+              "id": "hs-3-6",
+              "type": "voice",
+              "tag": "with + O + p.p.",
+              "sentence": "She sat quietly with her arms ___ during the entire lecture.",
+              "ko": "그녀는 강의 내내 팔짱을 낀 채 조용히 앉아 있었다.",
+              "objectFocus": "her arms",
+              "relationHint": "팔이 스스로 꼬나, (주어에 의해) 팔짱 껴지나?",
+              "options": [
+                "fold",
+                "folding",
+                "folded",
+                "to fold"
+              ],
+              "answer": "folded",
+              "explain": "신체 부위(her arms)가 팔짱이 껴진 수동 상태이므로 with + O + p.p.(folded)를 씁니다."
+            },
+            {
+              "id": "hs-3-7",
+              "type": "voice",
+              "tag": "with + O + -ing",
+              "sentence": "He fell asleep on the sofa with the television still ___.",
+              "ko": "그는 텔레비전이 여전히 켜져 재생되는 채로 소파에서 잠들었다.",
+              "objectFocus": "the television",
+              "relationHint": "TV가 계속 작동·재생 중인가?",
+              "options": [
+                "play",
+                "playing",
+                "played",
+                "to play"
+              ],
+              "answer": "playing",
+              "explain": "TV가 계속 소리를 내며 재생되고 있는 진행·능동 상황이므로 playing을 씁니다."
+            },
+            {
+              "id": "hs-3-8",
+              "type": "voice",
+              "tag": "find + p.p.",
+              "sentence": "When we arrived, we found all the front seats already ___.",
+              "ko": "도착했을 때 우리는 앞자리가 모두 이미 차 있는(점유된) 것을 발견했다.",
+              "objectFocus": "all the front seats",
+              "relationHint": "좌석이 차지하나, 차지되나?",
+              "options": [
+                "occupy",
+                "occupying",
+                "occupied",
+                "to occupy"
+              ],
+              "answer": "occupied",
+              "explain": "좌석(seats)은 사람들에 의해 '차지되는(수동)' 대상이므로 occupied를 씁니다."
+            },
+            {
+              "id": "hs-3-9",
+              "type": "voice",
+              "tag": "get + p.p.",
+              "sentence": "I need to get this application form ___ before the deadline.",
+              "ko": "나는 마감 전에 이 지원서를 제출되도록(처리되도록) 해야 한다.",
+              "objectFocus": "this application form",
+              "relationHint": "지원서가 스스로 제출하나, 제출되나?",
+              "options": [
+                "submit",
+                "submitting",
+                "submitted",
+                "to submit"
+              ],
+              "answer": "submitted",
+              "explain": "지원서(form)는 제출되는 수동 대상이므로 get + O + p.p.(submitted)를 씁니다."
+            },
+            {
+              "id": "hs-3-10",
+              "type": "voice",
+              "tag": "keep + -ing",
+              "sentence": "The coach's encouraging words kept the runners ___ toward the finish line.",
+              "ko": "코치의 격려하는 말은 주자들이 결승선을 향해 계속 나아가게 했다.",
+              "objectFocus": "the runners",
+              "relationHint": "주자들이 직접 나아가나?",
+              "options": [
+                "push",
+                "pushing",
+                "pushed",
+                "to push"
+              ],
+              "answer": "pushing",
+              "explain": "주자들(the runners)이 직접 계속 나아가는 능동 동작이므로 keep + O + -ing(pushing)를 씁니다."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "title": "오류 찾기 · 동사 변형",
+          "short": "오류·변형",
+          "desc": "고등 내신 스타일의 밑줄 어법 오류를 찾거나 괄호 안 단어를 알맞게 변형하세요.",
+          "items": [
+            {
+              "id": "hs-4-1",
+              "type": "error",
+              "tag": "가목적어 it",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "She "
+                },
+                {
+                  "mark": 1,
+                  "text": "found"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "that"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "impossible"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "to finish"
+                },
+                {
+                  "text": " the essay in one hour."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "that → it",
+              "ko": "그녀는 한 시간 안에 에세이를 끝내는 것이 불가능하다는 것을 알았다.",
+              "explain": "진목적어(to finish...)를 대신하는 가목적어는 that이 아니라 반드시 it을 써야 합니다."
+            },
+            {
+              "id": "hs-4-2",
+              "type": "error",
+              "tag": "5형식 수동태",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "During the drill, all employees "
+                },
+                {
+                  "mark": 1,
+                  "text": "were made"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "leave"
+                },
+                {
+                  "text": " the building "
+                },
+                {
+                  "mark": 3,
+                  "text": "within"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "three minutes"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "leave → to leave",
+              "ko": "훈련 동안 모든 직원들은 3분 이내에 건물을 나가도록 지시받았다.",
+              "explain": "사역동사 make의 수동태(were made) 뒤에는 원형부정사에 to가 부활해 to leave가 됩니다."
+            },
+            {
+              "id": "hs-4-3",
+              "type": "error",
+              "tag": "형용사 vs 부사 보어",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Modern technology has "
+                },
+                {
+                  "mark": 1,
+                  "text": "made"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "it"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "easily"
+                },
+                {
+                  "text": " for people "
+                },
+                {
+                  "mark": 4,
+                  "text": "to connect"
+                },
+                {
+                  "text": " globally."
+                }
+              ],
+              "wrongMark": 3,
+              "correction": "easily → easy",
+              "ko": "현대 기술은 사람들이 전 세계적으로 연결되는 것을 쉽게 만들었다.",
+              "explain": "가목적어 it 뒤의 목적격 보어 자리이므로 부사 easily가 아니라 형용사 easy가 맞습니다."
+            },
+            {
+              "id": "hs-4-4",
+              "type": "error",
+              "tag": "재귀대명사 + p.p.",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Although his English was basic, he "
+                },
+                {
+                  "mark": 1,
+                  "text": "managed"
+                },
+                {
+                  "text": " to "
+                },
+                {
+                  "mark": 2,
+                  "text": "make"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "himself"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "understand"
+                },
+                {
+                  "text": " clearly."
+                }
+              ],
+              "wrongMark": 4,
+              "correction": "understand → understood",
+              "ko": "그의 영어는 기초 수준이었지만, 그는 자신의 말을 분명히 이해시킬 수 있었다.",
+              "explain": "make oneself understood(자신의 말이 남에게 이해되게 하다)는 수동 관계이므로 understood가 맞습니다."
+            },
+            {
+              "id": "hs-4-5",
+              "type": "error",
+              "tag": "get + O + to V",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "I tried hard "
+                },
+                {
+                  "mark": 1,
+                  "text": "to get"
+                },
+                {
+                  "text": " my younger sister "
+                },
+                {
+                  "mark": 2,
+                  "text": "clean"
+                },
+                {
+                  "text": " the messy desk "
+                },
+                {
+                  "mark": 3,
+                  "text": "before"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "dinner"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "clean → to clean",
+              "ko": "나는 저녁 식사 전에 여동생이 어질러진 책상을 치우게 하려고 애썼다.",
+              "explain": "get은 사역동사(make/have/let)와 달리 능동 보어로 to부정사(to clean)를 취합니다."
+            },
+            {
+              "id": "hs-4-6",
+              "type": "transform",
+              "tag": "5형식 수동태",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "The witness was heard ___ (say) that the car sped away.",
+              "cue": "say",
+              "answers": [
+                "to say",
+                "saying"
+              ],
+              "ko": "목격자가 그 차가 빠르게 달아났다고 말하는 것이 들렸다.",
+              "explain": "지각동사 hear가 수동태(was heard)가 되면 원형에 to가 부활하여 to say(또는 saying)를 씁니다."
+            },
+            {
+              "id": "hs-4-7",
+              "type": "transform",
+              "tag": "keep + O + p.p.",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "We should keep our personal information ___ (protect) online.",
+              "cue": "protect",
+              "answers": [
+                "protected"
+              ],
+              "ko": "우리는 온라인에서 개인정보가 보호되도록 유지해야 한다.",
+              "explain": "개인정보(personal information)는 보호되는 수동 대상이므로 protected를 씁니다."
+            },
+            {
+              "id": "hs-4-8",
+              "type": "transform",
+              "tag": "enable + O + to V",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Regular exercise enables your body ___ (recover) much faster.",
+              "cue": "recover",
+              "answers": [
+                "to recover"
+              ],
+              "ko": "규칙적인 운동은 당신의 몸이 훨씬 빠르게 회복할 수 있게 해 준다.",
+              "explain": "enable + O + to V 구조입니다."
+            },
+            {
+              "id": "hs-4-9",
+              "type": "transform",
+              "tag": "with + O + p.p.",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "He stood on the balcony with his eyes ___ (close) in the cool breeze.",
+              "cue": "close",
+              "answers": [
+                "closed"
+              ],
+              "ko": "그는 시원한 바람 속에서 눈을 감은 채 발코니에 서 있었다.",
+              "explain": "eyes가 감겨 있는 수동 상태이므로 closed를 씁니다."
+            },
+            {
+              "id": "hs-4-10",
+              "type": "transform",
+              "tag": "let + O + be p.p.",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Don't let the secret ___ (reveal) before the official launch.",
+              "cue": "reveal",
+              "answers": [
+                "be revealed"
+              ],
+              "ko": "공식 출시 전에 그 비밀이 드러나게 두지 마라.",
+              "explain": "let의 수동 목적격 보어는 'be + p.p.(be revealed)' 형태로 씁니다."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "title": "어순 배열 · 서술형 영작",
+          "short": "배열·영작",
+          "desc": "고등 내신 서술형 출제 패턴에 맞춰 5형식 문장을 정확히 배열하고 영작하세요.",
+          "items": [
+            {
+              "id": "hs-5-1",
+              "type": "order",
+              "tag": "가목적어 it",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "나는 매일 일기를 쓰는 것이 유용하다고 생각한다.",
+              "tokens": [
+                "I",
+                "find",
+                "it",
+                "useful",
+                "to keep a diary",
+                "every day."
+              ],
+              "explain": "find + 가목적어 it + OC(useful) + 진목적어(to keep a diary every day)"
+            },
+            {
+              "id": "hs-5-2",
+              "type": "order",
+              "tag": "5형식 수동태",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 학생들은 발표를 영어로 준비하도록 요구받았다.",
+              "tokens": [
+                "The students",
+                "were made",
+                "to prepare",
+                "their presentation",
+                "in English."
+              ],
+              "explain": "make + O + V의 수동태: were made to prepare"
+            },
+            {
+              "id": "hs-5-3",
+              "type": "order",
+              "tag": "재귀대명사 + p.p.",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그는 소음 속에서 자기 말을 이해시키려고 애썼다.",
+              "tokens": [
+                "He",
+                "tried to make",
+                "himself",
+                "understood",
+                "in the noise."
+              ],
+              "explain": "make + O(himself) + p.p.(understood)"
+            },
+            {
+              "id": "hs-5-4",
+              "type": "order",
+              "tag": "enable + to V",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 장치는 의사들이 질병을 더 일찍 발견할 수 있게 해 준다.",
+              "tokens": [
+                "The device",
+                "enables",
+                "doctors",
+                "to detect",
+                "diseases earlier."
+              ],
+              "explain": "enable + O(doctors) + OC(to detect diseases earlier)"
+            },
+            {
+              "id": "hs-5-5",
+              "type": "order",
+              "tag": "가목적어 + 의미상 주어",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "이 규칙은 모든 사람이 제시간에 도착하는 것을 가능하게 한다.",
+              "tokens": [
+                "This rule",
+                "makes",
+                "it possible",
+                "for everyone",
+                "to arrive on time."
+              ],
+              "explain": "make + it + OC(possible) + 의미상 주어(for everyone) + 진목적어(to arrive on time)"
+            },
+            {
+              "id": "hs-5-6",
+              "type": "order",
+              "tag": "keep + O + p.p.",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "이 뉴스레터는 독자들이 최신 소식을 계속 알게 해 준다.",
+              "tokens": [
+                "This newsletter",
+                "keeps",
+                "readers",
+                "informed",
+                "of the latest news."
+              ],
+              "explain": "keep + O(readers) + p.p.(informed) + of ~"
+            },
+            {
+              "id": "hs-5-7",
+              "type": "write",
+              "tag": "가목적어 it",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "그녀는 그 수학 문제를 푸는 것이 어렵다고 생각했다.",
+              "prefix": "She ",
+              "suffix": " the math problem.",
+              "wordBank": [
+                "find",
+                "it",
+                "hard",
+                "solve"
+              ],
+              "answers": [
+                "found it hard to solve"
+              ],
+              "explain": "find(과거 found) + 가목적어 it + 형용사 hard + 진목적어 to solve"
+            },
+            {
+              "id": "hs-5-8",
+              "type": "write",
+              "tag": "5형식 수동태",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "나는 1시간 넘게 밖에서 기다리게 되었다.",
+              "prefix": "I ",
+              "suffix": " outside for over an hour.",
+              "wordBank": [
+                "make",
+                "wait"
+              ],
+              "answers": [
+                "was made to wait"
+              ],
+              "explain": "make + O + wait의 수동태는 to가 부활해 was made to wait"
+            },
+            {
+              "id": "hs-5-9",
+              "type": "write",
+              "tag": "leave + O + p.p.",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "도서관을 나갈 때 불을 켜 둔 채로 두지 마라.",
+              "prefix": "Don't ",
+              "suffix": " when you leave the library.",
+              "wordBank": [
+                "leave",
+                "the lights",
+                "turn on"
+              ],
+              "answers": [
+                "leave the lights turned on",
+                "leave the lights on"
+              ],
+              "explain": "lights가 켜져 있는 상태이므로 leave the lights turned on (또는 leave the lights on)"
+            },
+            {
+              "id": "hs-5-10",
+              "type": "write",
+              "tag": "get + O + p.p.",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "나는 내일까지 이 보고서가 번역되게 해야 한다.",
+              "prefix": "I have to ",
+              "suffix": " by tomorrow.",
+              "wordBank": [
+                "get",
+                "this report",
+                "translate"
+              ],
+              "answers": [
+                "get this report translated"
+              ],
+              "explain": "this report가 번역되는 수동 관계이므로 get this report translated"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high-csat",
+      "group": "high",
+      "subLabel": "수능",
+      "label": "고등 수능",
+      "badge": "고등 수능",
+      "desc": "긴 수식어가 끼어든 5형식 구조 파악, 분사 보어 능수동, keep O -ing vs from -ing 등 수능·평가원 어법 핵심을 훈련합니다.",
+      "concept": {
+        "intro": "수능·평가원 어법에서 5형식은 '긴 목적어 뒤에 떨어진 보어 찾기', '분사 보어(-ing vs p.p.)의 능수동 판별', '형용사 vs 부사 보어' 형태로 거의 매년 출제됩니다.",
+        "formulaRule": "수능 어법 3초 판독: ① 목적어 뒤 수식어구(전치사구/관계절)를 괄호로 묶어 V와 OC를 바로 연결 → ② 형용사/부사 및 -ing/p.p. 판별!",
+        "cards": [
+          {
+            "tag": "수능 출제 1순위",
+            "title": "긴 목적어(O) 뒤에 숨은 형용사 보어",
+            "verbs": [
+              "make",
+              "find",
+              "keep",
+              "leave",
+              "render",
+              "deem",
+              "consider"
+            ],
+            "summary": "목적어 뒤에 긴 전치사구나 관계사절이 붙어 동사와 보어가 멀어져도, 보어 자리에는 반드시 형용사(부사 ✕)가 와야 합니다.",
+            "tip": "V + [O + 긴 수식어구] + OC(형용사) — 수식어구를 지우고 V + O + OC만 붙여 읽으세요!",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Rapid climate shifts"
+                  },
+                  {
+                    "role": "V",
+                    "text": "make"
+                  },
+                  {
+                    "role": "O",
+                    "text": "the survival of coastal species"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "increasingly uncertain."
+                  }
+                ],
+                "ko": "급격한 기후 변화는 연안 종들의 생존을 점점 더 불확실하게 만든다.",
+                "note": "of coastal species를 묶고 보면 make [the survival] [uncertain] (형용사 보어)이 보입니다."
+              }
+            ]
+          },
+          {
+            "tag": "수능 출제 2순위",
+            "title": "추상적 목적어와 분사 보어 (-ing vs p.p.)",
+            "verbs": [
+              "leave",
+              "keep",
+              "find",
+              "have",
+              "see",
+              "get"
+            ],
+            "summary": "수능 지문은 사람보다 정책·데이터·시스템 같은 추상·사물 목적어가 많아, 해석이 아닌 '목적어가 동작의 주체인가 대상인가'로 -ing / p.p.를 가릅니다.",
+            "tip": "목적어가 '동작을 당하는 대상'이면 p.p.(unresolved, compromised), '스스로 작동/진행'이면 -ing(functioning, operating)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "The report"
+                  },
+                  {
+                    "role": "V",
+                    "text": "left"
+                  },
+                  {
+                    "role": "O",
+                    "text": "several ethical dilemmas"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "unresolved."
+                  }
+                ],
+                "ko": "그 보고서는 여러 윤리적 딜레마를 해결되지 않은 채로 남겨두었다.",
+                "note": "윤리적 딜레마는 해결되는(수동) 대상이므로 과거분사형 unresolved를 씁니다."
+              }
+            ]
+          },
+          {
+            "tag": "수능 출제 3순위",
+            "title": "가목적어 it + 의미상 주어(for O) + 진목적어",
+            "verbs": [
+              "make it + adj + to V",
+              "find it + adj + to V",
+              "deem it + adj + to V"
+            ],
+            "summary": "수능 장문에서 가목적어 it을 빠뜨리거나, it 자리에 them/that을 넣거나, 보어에 부사를 넣는 함정이 자주 나옵니다.",
+            "tip": "make possible to ~ (✕) → make it possible to ~ (○)",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Digital archives"
+                  },
+                  {
+                    "role": "V",
+                    "text": "make"
+                  },
+                  {
+                    "role": "O",
+                    "text": "it"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "feasible"
+                  },
+                  {
+                    "role": "M",
+                    "text": "for historians to compare ancient texts."
+                  }
+                ],
+                "ko": "디지털 아카이브는 역사가들이 고대 문헌을 비교하는 것을 실행 가능하게 만든다.",
+                "note": "make + it(O) + feasible(OC) + for historians to compare...(진목적어)"
+              }
+            ]
+          },
+          {
+            "tag": "수능 출제 4순위",
+            "title": "수동태 5형식의 보어 잔류 & keep O -ing vs from -ing",
+            "verbs": [
+              "be considered + adj",
+              "be forced to V",
+              "keep O -ing vs keep O from -ing"
+            ],
+            "summary": "5형식이 수동태가 되어도 원래 OC(형용사·명사·to V)는 동사 뒤에 그대로 남습니다. 또한 'keep O -ing(계속 ~하게 하다)'와 'keep O from -ing(~하지 못하게 막다)'은 정반대 뜻입니다.",
+            "tip": "be deemed essential (형용사 보어 유지!) · keep O from -ing = prevent O from -ing",
+            "examples": [
+              {
+                "parts": [
+                  {
+                    "role": "S",
+                    "text": "Sleep deprivation"
+                  },
+                  {
+                    "role": "V",
+                    "text": "is widely considered"
+                  },
+                  {
+                    "role": "O",
+                    "text": "(원래 O가 주어로)"
+                  },
+                  {
+                    "role": "OC",
+                    "text": "harmful to cognitive performance."
+                  }
+                ],
+                "ko": "수면 부족은 인지 수행 능력에 해롭다고 널리 여겨진다.",
+                "note": "consider + O + harmful의 수동태이므로 보어 harmful(형용사)이 그대로 남습니다."
+              }
+            ]
+          }
+        ],
+        "checklist": [
+          "목적어가 길어도 V + O + OC 뼈대만 남기면 형용사/부사 함정이 3초 만에 보입니다.",
+          "make/find/deem 뒤에 바로 형용사+to V가 오면 가목적어 it 누락 의심!",
+          "분사 보어(-ing vs p.p.)는 뒤 목적어 유무 + O와의 능수동 관계 두 가지로 검증!"
+        ]
+      },
+      "steps": [
+        {
+          "step": 1,
+          "title": "문장 성분 끊기",
+          "short": "구조 끊기",
+          "desc": "긴 수식어가 포함된 수능형 문장에서 진짜 목적어(O)와 목적격 보어(OC)를 골라보세요.",
+          "items": [
+            {
+              "id": "hc-1-1",
+              "type": "roles",
+              "tag": "긴 목적어 + 형용사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Automated algorithms"
+                },
+                {
+                  "role": "V",
+                  "text": "make"
+                },
+                {
+                  "role": "O",
+                  "text": "the distribution of tailored content"
+                },
+                {
+                  "role": "OC",
+                  "text": "remarkably efficient."
+                }
+              ],
+              "ko": "자동화된 알고리즘은 맞춤형 콘텐츠의 배포를 놀라울 정도로 효율적으로 만든다.",
+              "explain": "O(the distribution of tailored content)가 길지만, 핵심 뼈대는 make + O + OC(remarkably efficient)입니다."
+            },
+            {
+              "id": "hc-1-2",
+              "type": "roles",
+              "tag": "render + 형용사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Prolonged droughts"
+                },
+                {
+                  "role": "V",
+                  "text": "rendered"
+                },
+                {
+                  "role": "O",
+                  "text": "vast areas of farmland"
+                },
+                {
+                  "role": "OC",
+                  "text": "completely barren."
+                }
+              ],
+              "ko": "장기간의 가뭄은 광활한 농경지를 완전히 척박하게 만들었다.",
+              "explain": "render + O(vast areas of farmland) + OC(completely barren): O를 ~한 상태로 만들다."
+            },
+            {
+              "id": "hc-1-3",
+              "type": "roles",
+              "tag": "가목적어 it",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Cognitive biases"
+                },
+                {
+                  "role": "V",
+                  "text": "often make"
+                },
+                {
+                  "role": "O",
+                  "text": "it"
+                },
+                {
+                  "role": "OC",
+                  "text": "challenging"
+                },
+                {
+                  "role": "M",
+                  "text": "to evaluate evidence objectively."
+                }
+              ],
+              "ko": "인지 편향은 종종 증거를 객관적으로 평가하는 것을 어렵게 만든다.",
+              "explain": "가목적어 it이 O, 형용사 challenging이 OC이며 to evaluate...가 진목적어입니다."
+            },
+            {
+              "id": "hc-1-4",
+              "type": "roles",
+              "tag": "leave + p.p.",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The revised treaty"
+                },
+                {
+                  "role": "V",
+                  "text": "left"
+                },
+                {
+                  "role": "O",
+                  "text": "key territorial disputes"
+                },
+                {
+                  "role": "OC",
+                  "text": "largely unresolved."
+                }
+              ],
+              "ko": "개정된 조약은 핵심 영토 분쟁들을 대체로 해결되지 않은 채로 남겨두었다.",
+              "explain": "leave + O(key territorial disputes) + OC(largely unresolved)"
+            },
+            {
+              "id": "hc-1-5",
+              "type": "roles",
+              "tag": "find + -ing",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Researchers"
+                },
+                {
+                  "role": "V",
+                  "text": "found"
+                },
+                {
+                  "role": "O",
+                  "text": "the newly introduced bacteria"
+                },
+                {
+                  "role": "OC",
+                  "text": "adapting rapidly to antibiotics."
+                }
+              ],
+              "ko": "연구자들은 새로 도입된 박테리아가 항생제에 빠르게 적응하고 있는 것을 발견했다.",
+              "explain": "find + O(the newly introduced bacteria) + OC(adapting rapidly...)"
+            },
+            {
+              "id": "hc-1-6",
+              "type": "roles",
+              "tag": "deem + 형용사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "The ethics board"
+                },
+                {
+                  "role": "V",
+                  "text": "deemed"
+                },
+                {
+                  "role": "O",
+                  "text": "the experimental procedure"
+                },
+                {
+                  "role": "OC",
+                  "text": "sufficiently safe."
+                }
+              ],
+              "ko": "윤리위원회는 그 실험 절차가 충분히 안전하다고 판단했다.",
+              "explain": "deem + O(the experimental procedure) + OC(sufficiently safe)"
+            },
+            {
+              "id": "hc-1-7",
+              "type": "roles",
+              "tag": "enable + to V",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Cross-cultural dialogue"
+                },
+                {
+                  "role": "V",
+                  "text": "enables"
+                },
+                {
+                  "role": "O",
+                  "text": "citizens of diverse backgrounds"
+                },
+                {
+                  "role": "OC",
+                  "text": "to challenge inherited assumptions."
+                }
+              ],
+              "ko": "문화 간 대화는 다양한 배경의 시민들이 물려받은 전제에 의문을 제기할 수 있게 해 준다.",
+              "explain": "enable + O(citizens of diverse backgrounds) + OC(to challenge...)"
+            },
+            {
+              "id": "hc-1-8",
+              "type": "roles",
+              "tag": "keep + p.p.",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Transparent reporting"
+                },
+                {
+                  "role": "V",
+                  "text": "keeps"
+                },
+                {
+                  "role": "O",
+                  "text": "stakeholders across the region"
+                },
+                {
+                  "role": "OC",
+                  "text": "accurately informed."
+                }
+              ],
+              "ko": "투명한 보고는 지역 전역의 이해관계자들이 정확히 정보를 알도록 유지한다.",
+              "explain": "keep + O(stakeholders across the region) + OC(accurately informed)"
+            },
+            {
+              "id": "hc-1-9",
+              "type": "roles",
+              "tag": "cause + to V",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Rising ocean temperatures"
+                },
+                {
+                  "role": "V",
+                  "text": "cause"
+                },
+                {
+                  "role": "O",
+                  "text": "delicate coral ecosystems"
+                },
+                {
+                  "role": "OC",
+                  "text": "to lose their primary nutrients."
+                }
+              ],
+              "ko": "상승하는 해수 온도는 연약한 산호 생태계가 주요 영양분을 잃게 만든다.",
+              "explain": "cause + O(delicate coral ecosystems) + OC(to lose their primary nutrients)"
+            },
+            {
+              "id": "hc-1-10",
+              "type": "roles",
+              "tag": "prove + 형용사",
+              "chunks": [
+                {
+                  "role": "S",
+                  "text": "Subsequent trials"
+                },
+                {
+                  "role": "V",
+                  "text": "proved"
+                },
+                {
+                  "role": "O",
+                  "text": "the initial hypothesis"
+                },
+                {
+                  "role": "OC",
+                  "text": "fundamentally flawed."
+                }
+              ],
+              "ko": "후속 실험들은 초기 가설이 근본적으로 결함이 있음을 입증했다.",
+              "explain": "prove + O(the initial hypothesis) + OC(fundamentally flawed)"
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "title": "동사별 보어 형태",
+          "short": "보어 형태",
+          "desc": "수능·평가원 기출 유형의 5형식 문장에서 어법상 정확한 보어를 고르세요.",
+          "items": [
+            {
+              "id": "hc-2-1",
+              "type": "choice",
+              "tag": "긴 O + 형용사 보어",
+              "sentence": "Clear visual cues make the interpretation of complex statistical graphs significantly ___.",
+              "ko": "명확한 시각적 단서는 복잡한 통계 그래프의 해석을 상당히 더 쉽게 만든다.",
+              "options": [
+                "easier",
+                "more easily",
+                "easiness",
+                "easing"
+              ],
+              "answer": "easier",
+              "explain": "make + [the interpretation of complex statistical graphs](O) + easier(OC): 보어 자리에는 부사가 아닌 형용사 비교급 easier를 씁니다."
+            },
+            {
+              "id": "hc-2-2",
+              "type": "choice",
+              "tag": "render + 형용사",
+              "sentence": "Outdated encryption standards can render even private networks ___ to cyberattacks.",
+              "ko": "구식 암호화 표준은 사설 네트워크조차 사이버 공격에 취약하게 만들 수 있다.",
+              "options": [
+                "vulnerable",
+                "vulnerably",
+                "vulnerability",
+                "to be vulnerably"
+              ],
+              "answer": "vulnerable",
+              "explain": "render + O + 형용사(vulnerable): '~한 상태로 만들다'의 대표 수능 5형식 동사입니다."
+            },
+            {
+              "id": "hc-2-3",
+              "type": "choice",
+              "tag": "가목적어 it",
+              "sentence": "Biologists consider ___ essential to preserve genetic diversity within small populations.",
+              "ko": "생물학자들은 소규모 개체군 내의 유전적 다양성을 보존하는 것이 필수적이라고 여긴다.",
+              "options": [
+                "it",
+                "that",
+                "them",
+                "what"
+              ],
+              "answer": "it",
+              "explain": "진목적어(to preserve...)를 대신하는 가목적어 it이 필수입니다."
+            },
+            {
+              "id": "hc-2-4",
+              "type": "choice",
+              "tag": "수동태 보어 잔류",
+              "sentence": "In early astronomy, planetary orbits were generally assumed ___ perfectly circular.",
+              "ko": "초기 천문학에서 행성 궤도는 일반적으로 완벽한 원형이라고 가정되었다.",
+              "options": [
+                "be",
+                "to be",
+                "being",
+                "been"
+              ],
+              "answer": "to be",
+              "explain": "assume + O + to be ~의 수동태이므로 보어 to be가 그대로 남습니다."
+            },
+            {
+              "id": "hc-2-5",
+              "type": "choice",
+              "tag": "compel + to V",
+              "sentence": "Economic pressures often compel small farmers ___ traditional crops for cash crops.",
+              "ko": "경제적 압박은 종종 소농들이 환금 작물을 위해 전통 작물을 포기하도록 강요한다.",
+              "options": [
+                "abandon",
+                "to abandon",
+                "abandoning",
+                "abandoned"
+              ],
+              "answer": "to abandon",
+              "explain": "compel + O + to V: O가 ~하도록 강요하다."
+            },
+            {
+              "id": "hc-2-6",
+              "type": "choice",
+              "tag": "keep vs prevent",
+              "sentence": "Strong social ties keep older adults ___ isolated from their communities.",
+              "ko": "강한 사회적 유대는 노년층이 지역사회로부터 고립되지 않도록 막아 준다.",
+              "options": [
+                "become",
+                "becoming",
+                "from becoming",
+                "to become"
+              ],
+              "answer": "from becoming",
+              "explain": "문맥상 '고립되지 않도록 막다'이므로 'keep + O + from -ing(from becoming)'가 정답입니다!"
+            },
+            {
+              "id": "hc-2-7",
+              "type": "choice",
+              "tag": "deem + 형용사",
+              "sentence": "The panel deemed the submitted evidence ___ to overturn the original verdict.",
+              "ko": "심사단은 제출된 증거가 원심 판결을 뒤집기에는 불충분하다고 판단했다.",
+              "options": [
+                "insufficient",
+                "insufficiently",
+                "insufficiency",
+                "being insufficiently"
+              ],
+              "answer": "insufficient",
+              "explain": "deem + O + 형용사(insufficient): O를 ~하다고 여기다/판단하다."
+            },
+            {
+              "id": "hc-2-8",
+              "type": "choice",
+              "tag": "prompt + to V",
+              "sentence": "Unexpected market fluctuations prompted investors ___ their long-term portfolios.",
+              "ko": "예기치 못한 시장 변동은 투자자들이 장기 포트폴리오를 재평가하도록 촉발했다.",
+              "options": [
+                "reassess",
+                "to reassess",
+                "reassessing",
+                "reassessed"
+              ],
+              "answer": "to reassess",
+              "explain": "prompt + O + to V: O가 ~하도록 촉발/유도하다."
+            },
+            {
+              "id": "hc-2-9",
+              "type": "choice",
+              "tag": "수동태 형용사 보어",
+              "sentence": "Excessive screen exposure before bedtime is widely regarded as ___ to sleep quality.",
+              "ko": "취침 전 과도한 화면 노출은 수면의 질에 해롭다고 널리 여겨진다.",
+              "options": [
+                "detrimental",
+                "detrimentally",
+                "detriment",
+                "detrimented"
+              ],
+              "answer": "detrimental",
+              "explain": "regard A as B의 수동태 'be regarded as + 형용사/명사(detrimental)' 구조입니다."
+            },
+            {
+              "id": "hc-2-10",
+              "type": "choice",
+              "tag": "lead + to V",
+              "sentence": "Chronic stress can lead individuals ___ impulsive decisions under uncertainty.",
+              "ko": "만성 스트레스는 개인이 불확실성 속에서 충동적인 결정을 내리도록 이끌 수 있다.",
+              "options": [
+                "make",
+                "to make",
+                "making",
+                "made"
+              ],
+              "answer": "to make",
+              "explain": "lead + O + to V: O가 ~하도록 이끌다."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "title": "능동 vs 수동 판별",
+          "short": "능동·수동",
+          "desc": "수능 어법 최다 출제 포인트! 추상·사물 목적어와 분사 보어의 능수동을 판별하세요.",
+          "items": [
+            {
+              "id": "hc-3-1",
+              "type": "voice",
+              "tag": "have + p.p. (경험/피해)",
+              "sentence": "Several major corporations had their customer databases ___ during the breach.",
+              "ko": "여러 대기업이 그 침해 사고 동안 고객 데이터베이스가 유출(손상)되는 피해를 겪었다.",
+              "objectFocus": "their customer databases",
+              "relationHint": "데이터베이스가 손상시키나, 손상되나?",
+              "options": [
+                "compromise",
+                "compromising",
+                "compromised",
+                "to compromise"
+              ],
+              "answer": "compromised",
+              "explain": "데이터베이스는 외부 침해에 의해 손상되는(수동) 대상이므로 과거분사 compromised를 씁니다."
+            },
+            {
+              "id": "hc-3-2",
+              "type": "voice",
+              "tag": "find + -ing",
+              "sentence": "Ecologists found the invasive species ___ far beyond its predicted habitat.",
+              "ko": "생태학자들은 그 외래종이 예측된 서식지를 훨씬 넘어 퍼지고 있는 것을 발견했다.",
+              "objectFocus": "the invasive species",
+              "relationHint": "외래종이 스스로 퍼져 나가나?",
+              "options": [
+                "spread",
+                "spreading",
+                "being spread",
+                "to spread"
+              ],
+              "answer": "spreading",
+              "explain": "외래종이 스스로 확산되는 능동·진행 동작이며 자동사적 쓰임이므로 spreading이 자연스럽습니다."
+            },
+            {
+              "id": "hc-3-3",
+              "type": "voice",
+              "tag": "leave + p.p.",
+              "sentence": "Focusing exclusively on test scores can leave students' creative potential ___.",
+              "ko": "시험 점수에만 전적으로 집중하는 것은 학생들의 창의적 잠재력을 계발되지 않은 채로 둘 수 있다.",
+              "objectFocus": "students' creative potential",
+              "relationHint": "잠재력이 계발하나, 계발되나?",
+              "options": [
+                "untapping",
+                "untapped",
+                "untap",
+                "to untap"
+              ],
+              "answer": "untapped",
+              "explain": "창의적 잠재력은 계발되지 않은(수동) 상태이므로 과거분사형 untapped를 씁니다."
+            },
+            {
+              "id": "hc-3-4",
+              "type": "voice",
+              "tag": "keep + -ing",
+              "sentence": "Microbial activity in healthy soil keeps essential nutrients ___ through the ecosystem.",
+              "ko": "건강한 토양 속 미생물 활동은 필수 영양분이 생태계 전반에 계속 순환하게 유지한다.",
+              "objectFocus": "essential nutrients",
+              "relationHint": "영양분이 계속 순환(자동사)하나?",
+              "options": [
+                "circulate",
+                "circulating",
+                "circulated",
+                "to circulate"
+              ],
+              "answer": "circulating",
+              "explain": "circulate(순환하다)가 자동사로 쓰여 영양분이 계속 순환하는 진행 상태이므로 keep + O + circulating을 씁니다."
+            },
+            {
+              "id": "hc-3-5",
+              "type": "voice",
+              "tag": "see + p.p.",
+              "sentence": "Historians have rarely seen such a sweeping reform ___ so rapidly without resistance.",
+              "ko": "역사가들은 그렇게 대대적인 개혁이 저항 없이 그토록 빠르게 시행되는 것을 거의 본 적이 없다.",
+              "objectFocus": "such a sweeping reform",
+              "relationHint": "개혁이 시행하나, 시행되나?",
+              "options": [
+                "implement",
+                "implementing",
+                "implemented",
+                "to implement"
+              ],
+              "answer": "implemented",
+              "explain": "개혁(reform)은 사람들에 의해 '시행되는(수동)' 대상이고 뒤에 목적어도 없으므로 implemented가 맞습니다."
+            },
+            {
+              "id": "hc-3-6",
+              "type": "voice",
+              "tag": "with + O + -ing",
+              "sentence": "With urban populations ___ at an unprecedented rate, housing policies require urgent redesign.",
+              "ko": "도시 인구가 전례 없는 속도로 증가함에 따라, 주택 정책은 시급한 재설계가 필요하다.",
+              "objectFocus": "urban populations",
+              "relationHint": "도시 인구가 스스로 증가(자동사)하나?",
+              "options": [
+                "expand",
+                "expanding",
+                "expanded",
+                "to expand"
+              ],
+              "answer": "expanding",
+              "explain": "expand가 자동사로 '인구가 증가하다'라는 능동·진행 상황이므로 with + O + expanding을 씁니다."
+            },
+            {
+              "id": "hc-3-7",
+              "type": "voice",
+              "tag": "with + O + p.p.",
+              "sentence": "With funding severely ___, the laboratory had to postpone two clinical trials.",
+              "ko": "자금이 심각하게 축소된 상태에서 그 연구소는 두 건의 임상 시험을 연기해야 했다.",
+              "objectFocus": "funding",
+              "relationHint": "자금이 스스로 줄이나, 축소되나?",
+              "options": [
+                "reduce",
+                "reducing",
+                "reduced",
+                "to reduce"
+              ],
+              "answer": "reduced",
+              "explain": "자금(funding)은 외부 결정에 의해 축소되는(수동) 대상이고 뒤에 목적어가 없으므로 reduced가 맞습니다."
+            },
+            {
+              "id": "hc-3-8",
+              "type": "voice",
+              "tag": "get + p.p.",
+              "sentence": "Peer review helps researchers get flawed assumptions ___ before publication.",
+              "ko": "동료 심사는 연구자들이 출판 전에 결함 있는 가정이 바로잡히도록 돕는다.",
+              "objectFocus": "flawed assumptions",
+              "relationHint": "가정이 스스로 고치나, 수정되나?",
+              "options": [
+                "correct",
+                "correcting",
+                "corrected",
+                "to correct"
+              ],
+              "answer": "corrected",
+              "explain": "결함 있는 가정(flawed assumptions)은 수정되는 수동 대상이므로 get + O + corrected를 씁니다."
+            },
+            {
+              "id": "hc-3-9",
+              "type": "voice",
+              "tag": "find + p.p.",
+              "sentence": "Many consumers find themselves ___ by subtle framing effects in advertisements.",
+              "ko": "많은 소비자들이 광고 속 미묘한 프레이밍 효과에 자신이 영향을 받고 있음을 깨닫는다.",
+              "objectFocus": "themselves",
+              "relationHint": "소비자들이 영향을 주나, 받나? (by ~)",
+              "options": [
+                "influence",
+                "influencing",
+                "influenced",
+                "to influence"
+              ],
+              "answer": "influenced",
+              "explain": "뒤에 'by subtle framing effects'가 있어 소비자들이 영향을 '받는(수동)' 관계이므로 influenced가 맞습니다."
+            },
+            {
+              "id": "hc-3-10",
+              "type": "voice",
+              "tag": "watch + -ing",
+              "sentence": "Economists are closely watching emerging technologies ___ traditional labor markets.",
+              "ko": "경제학자들은 신흥 기술이 전통적 노동 시장을 재편하는 것을 면밀히 지켜보고 있다.",
+              "objectFocus": "emerging technologies",
+              "relationHint": "신흥 기술이 노동 시장을 재편(뒤에 목적어 있음!)하나?",
+              "options": [
+                "reshaping",
+                "reshaped",
+                "to reshape"
+              ],
+              "answer": "reshaping",
+              "explain": "뒤에 목적어(traditional labor markets)가 살아 있는 능동 관계이므로 지각동사 뒤에서 reshaping을 씁니다."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "title": "오류 찾기 · 동사 변형",
+          "short": "오류·변형",
+          "desc": "수능·평가원 스타일의 어법 오류를 판별하거나 괄호 안 단어를 알맞게 변형하세요.",
+          "items": [
+            {
+              "id": "hc-4-1",
+              "type": "error",
+              "tag": "긴 목적어 + 형용사",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Advances in satellite imaging have "
+                },
+                {
+                  "mark": 1,
+                  "text": "made"
+                },
+                {
+                  "text": " the monitoring of remote glaciers "
+                },
+                {
+                  "mark": 2,
+                  "text": "far"
+                },
+                {
+                  "text": " more "
+                },
+                {
+                  "mark": 3,
+                  "text": "accurately"
+                },
+                {
+                  "text": " than "
+                },
+                {
+                  "mark": 4,
+                  "text": "ever before"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 3,
+              "correction": "accurately → accurate",
+              "ko": "위성 영상의 발전은 외딴 빙하의 관측을 그 어느 때보다 훨씬 더 정확하게 만들었다.",
+              "explain": "make + [the monitoring of remote glaciers](O) + [far more accurate](OC) 구조이므로 형용사 accurate가 와야 합니다."
+            },
+            {
+              "id": "hc-4-2",
+              "type": "error",
+              "tag": "가목적어 누락/오류",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Tighter privacy laws "
+                },
+                {
+                  "mark": 1,
+                  "text": "make"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "that"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "mandatory"
+                },
+                {
+                  "text": " for platforms "
+                },
+                {
+                  "mark": 4,
+                  "text": "to disclose"
+                },
+                {
+                  "text": " how data is used."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "that → it",
+              "ko": "더 엄격해진 개인정보법은 플랫폼이 데이터 사용 방식을 공개하는 것을 의무화한다.",
+              "explain": "진목적어(to disclose...)를 받는 가목적어 자리에 that은 불가하며 반드시 it을 써야 합니다."
+            },
+            {
+              "id": "hc-4-3",
+              "type": "error",
+              "tag": "분사 보어 능수동",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "When the negotiations collapsed, both parties "
+                },
+                {
+                  "mark": 1,
+                  "text": "left"
+                },
+                {
+                  "text": " the core trade agreement "
+                },
+                {
+                  "mark": 2,
+                  "text": "unsigning"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "despite"
+                },
+                {
+                  "text": " months of "
+                },
+                {
+                  "mark": 4,
+                  "text": "effort"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "unsigning → unsigned",
+              "ko": "협상이 결렬되었을 때 양측은 수개월의 노력에도 불구하고 핵심 무역 협정을 서명되지 않은 채로 남겨두었다.",
+              "explain": "무역 협정(agreement)은 서명되지 않은 수동 대상이므로 과거분사 unsigned가 맞습니다."
+            },
+            {
+              "id": "hc-4-4",
+              "type": "error",
+              "tag": "수동태 5형식",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Under the new policy, public institutions "
+                },
+                {
+                  "mark": 1,
+                  "text": "are required"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "publish"
+                },
+                {
+                  "text": " their annual carbon emissions "
+                },
+                {
+                  "mark": 3,
+                  "text": "in an accessible"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 4,
+                  "text": "format"
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "wrongMark": 2,
+              "correction": "publish → to publish",
+              "ko": "새 정책에 따라 공공기관들은 연간 탄소 배출량을 접근 가능한 형식으로 공개하도록 요구받는다.",
+              "explain": "require + O + to V의 수동태이므로 be required 뒤에 to publish가 와야 합니다."
+            },
+            {
+              "id": "hc-4-5",
+              "type": "error",
+              "tag": "형용사 vs 부사 보어",
+              "prompt": "다음 문장에서 어법상 틀린 부분을 고르세요.",
+              "segments": [
+                {
+                  "text": "Although the theory "
+                },
+                {
+                  "mark": 1,
+                  "text": "was initially"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 2,
+                  "text": "considered"
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "mark": 3,
+                  "text": "implausibly"
+                },
+                {
+                  "text": ", later experiments "
+                },
+                {
+                  "mark": 4,
+                  "text": "confirmed"
+                },
+                {
+                  "text": " its predictions."
+                }
+              ],
+              "wrongMark": 3,
+              "correction": "implausibly → implausible",
+              "ko": "그 이론은 처음에는 그럴듯하지 않다고 여겨졌지만, 후속 실험들이 그 예측을 입증했다.",
+              "explain": "consider + O + 형용사의 수동태(was considered + OC)이므로 형용사 implausible이 와야 합니다."
+            },
+            {
+              "id": "hc-4-6",
+              "type": "transform",
+              "tag": "render + 형용사",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "The discovery rendered previous explanations of the phenomenon ___ (obsoletely).",
+              "cue": "obsoletely",
+              "answers": [
+                "obsolete"
+              ],
+              "ko": "그 발견은 그 현상에 대한 이전 설명들을 쓸모없게 만들었다.",
+              "explain": "render + O + 형용사: 부사 obsoletely를 형용사 obsolete로 고쳐야 합니다."
+            },
+            {
+              "id": "hc-4-7",
+              "type": "transform",
+              "tag": "분사 보어 수동",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Keep your research notes well ___ (organize) so you can cite sources accurately.",
+              "cue": "organize",
+              "answers": [
+                "organized"
+              ],
+              "ko": "출처를 정확히 인용할 수 있도록 연구 노트를 잘 정리된 상태로 유지하라.",
+              "explain": "연구 노트(notes)는 정리되는 수동 대상이므로 organized를 씁니다."
+            },
+            {
+              "id": "hc-4-8",
+              "type": "transform",
+              "tag": "with + O + -ing",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "With artificial intelligence ___ (transform) entry-level jobs, universities are updating curricula.",
+              "cue": "transform",
+              "answers": [
+                "transforming"
+              ],
+              "ko": "인공지능이 초급 일자리를 변화시킴에 따라 대학들은 교육과정을 개편하고 있다.",
+              "explain": "뒤에 목적어(entry-level jobs)가 있는 능동 관계이므로 transforming을 씁니다."
+            },
+            {
+              "id": "hc-4-9",
+              "type": "transform",
+              "tag": "compel + to V",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Scarcity of fresh water has forced local authorities ___ (adopt) strict rationing.",
+              "cue": "adopt",
+              "answers": [
+                "to adopt"
+              ],
+              "ko": "담수 부족은 지방 당국이 엄격한 배급제를 채택하도록 강요했다.",
+              "explain": "force + O + to V 구조입니다."
+            },
+            {
+              "id": "hc-4-10",
+              "type": "transform",
+              "tag": "have + O + p.p.",
+              "prompt": "괄호 안의 단어를 어법에 맞게 고쳐 쓰세요.",
+              "sentence": "Writers often have their manuscripts ___ (review) by editors before submitting them.",
+              "cue": "review",
+              "answers": [
+                "reviewed"
+              ],
+              "ko": "작가들은 원고를 제출하기 전에 편집자들에게 검토를 맡기곤 한다.",
+              "explain": "원고(manuscripts)는 검토되는 수동 대상이므로 reviewed를 씁니다."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "title": "어순 배열 · 서술형 영작",
+          "short": "배열·영작",
+          "desc": "수능 고난도 구문과 서술형 핵심 5형식 문장을 정확히 배열하고 영작하세요.",
+          "items": [
+            {
+              "id": "hc-5-1",
+              "type": "order",
+              "tag": "가목적어 + 의미상 주어",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "디지털 도구는 연구자들이 방대한 데이터를 분석하는 것을 가능하게 만든다.",
+              "tokens": [
+                "Digital tools",
+                "make",
+                "it possible",
+                "for researchers",
+                "to analyze vast data."
+              ],
+              "explain": "make + it + possible + for researchers + to analyze vast data"
+            },
+            {
+              "id": "hc-5-2",
+              "type": "order",
+              "tag": "긴 목적어 + 형용사",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 변화는 장기적인 계획 수립을 매우 어렵게 만들었다.",
+              "tokens": [
+                "The shift",
+                "rendered",
+                "the process of long-term planning",
+                "extremely difficult."
+              ],
+              "explain": "render + O(the process of long-term planning) + OC(extremely difficult)"
+            },
+            {
+              "id": "hc-5-3",
+              "type": "order",
+              "tag": "leave + p.p.",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 보고서는 몇 가지 핵심 질문을 해결되지 않은 채로 남겨두었다.",
+              "tokens": [
+                "The report",
+                "left",
+                "several key questions",
+                "completely unresolved."
+              ],
+              "explain": "leave + O(several key questions) + p.p.(completely unresolved)"
+            },
+            {
+              "id": "hc-5-4",
+              "type": "order",
+              "tag": "with + O + p.p.",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "예산이 대폭 삭감되면서, 그 프로젝트는 연기되어야 했다.",
+              "tokens": [
+                "With",
+                "the budget",
+                "sharply cut,",
+                "the project",
+                "had to be delayed."
+              ],
+              "explain": "with + O(the budget) + p.p.(sharply cut)"
+            },
+            {
+              "id": "hc-5-5",
+              "type": "order",
+              "tag": "수동태 5형식",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "충분한 수면은 기억력 강화에 필수적이라고 널리 여겨진다.",
+              "tokens": [
+                "Adequate sleep",
+                "is widely considered",
+                "essential",
+                "for strengthening memory."
+              ],
+              "explain": "be considered + OC(essential) + for ~"
+            },
+            {
+              "id": "hc-5-6",
+              "type": "order",
+              "tag": "keep + O + from -ing",
+              "prompt": "우리말에 맞게 단어를 올바른 순서로 배열하세요.",
+              "ko": "그 장벽은 소음이 주거 지역으로 퍼지는 것을 막아 준다.",
+              "tokens": [
+                "The barrier",
+                "keeps",
+                "noise",
+                "from spreading",
+                "into residential areas."
+              ],
+              "explain": "keep + O(noise) + from -ing(from spreading)"
+            },
+            {
+              "id": "hc-5-7",
+              "type": "write",
+              "tag": "가목적어 it",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "많은 전문가들은 그 제안을 실행하는 것이 비현실적이라고 여긴다.",
+              "prefix": "Many experts ",
+              "suffix": " the proposal.",
+              "wordBank": [
+                "consider",
+                "it",
+                "impractical",
+                "implement"
+              ],
+              "answers": [
+                "consider it impractical to implement"
+              ],
+              "explain": "consider + 가목적어 it + 형용사 impractical + 진목적어 to implement"
+            },
+            {
+              "id": "hc-5-8",
+              "type": "write",
+              "tag": "find + oneself + p.p.",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "그는 곧 자신이 새로운 환경에 둘러싸여 있음을 깨달았다.",
+              "prefix": "He soon ",
+              "suffix": " by a new environment.",
+              "wordBank": [
+                "find",
+                "himself",
+                "surround"
+              ],
+              "answers": [
+                "found himself surrounded"
+              ],
+              "explain": "find(과거 found) + O(himself) + 수동 p.p.(surrounded)"
+            },
+            {
+              "id": "hc-5-9",
+              "type": "write",
+              "tag": "render + 형용사",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "갑작스러운 홍수는 그 다리를 통행 불가능하게 만들었다.",
+              "prefix": "The sudden flood ",
+              "suffix": ".",
+              "wordBank": [
+                "render",
+                "the bridge",
+                "impassable"
+              ],
+              "answers": [
+                "rendered the bridge impassable"
+              ],
+              "explain": "render(과거 rendered) + O(the bridge) + 형용사(impassable)"
+            },
+            {
+              "id": "hc-5-10",
+              "type": "write",
+              "tag": "with + O + -ing",
+              "prompt": "주어진 단어를 활용해 빈칸에 알맞은 5형식 표현을 완성하세요. (필요시 어형 변화)",
+              "ko": "기온이 꾸준히 상승함에 따라 해빙이 더 빠르게 녹고 있다.",
+              "prefix": "",
+              "suffix": ", sea ice is melting faster.",
+              "wordBank": [
+                "with",
+                "temperatures",
+                "rise",
+                "steadily"
+              ],
+              "answers": [
+                "With temperatures rising steadily",
+                "with temperatures rising steadily"
+              ],
+              "explain": "with + O(temperatures) + 능동 현재분사(rising) + steadily"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
