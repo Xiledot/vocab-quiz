@@ -36,15 +36,6 @@ const colors={slate:warm,indigo:navy,violet:navy};
 
 function layout(html){
   const asset=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
-  const cards=[
-    ["📘","원문","M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"],
-    ["✨","변형","M5 3h11v6M5 3v18h14v-7M9 15l1-4 8-8 3 3-8 8-4 1z"]
-  ];
-  for(const [emoji,label,d] of cards){
-    const icon=`<i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></i>`;
-    html=html.replace(new RegExp(`<span>${emoji}</span>\\s*<span>${label} 학습 시작하기</span>`),
-      `${icon}<b>${label} 학습</b><span aria-hidden="true">›</span>`);
-  }
   return html
     .replace("</head>",()=>`<style data-fit-theme>${asset("school-theme.css")}</style></head>`)
     .replace("</body>",()=>`<script>${asset("school-layout.js")}</script></body>`);

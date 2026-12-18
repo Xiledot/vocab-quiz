@@ -12,16 +12,39 @@ module.exports=function build(html){
   if(!html.includes("const READING ="))throw Error("문장별 해석 데이터가 필요합니다.");
   const head=html.slice(0,html.indexOf('<div id="next-modal"'))
     .replace(/<button id="btn-demo-complete"[\s\S]*?(?=<button onclick="toggleStudioHeader)/,
-      '<button id="saved-list" onclick="openVocabSheet()">단어장</button>')
+      `<time id="study-time" class="hidden"></time>
+       <details id="test-tools" hidden><summary>테스트 도구</summary><div></div></details>
+       <button id="saved-list" onclick="openVocabSheet()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">단어장</button>`)
     .replace('<header id="studio-header"', '<header hidden id="studio-header"')
     .replace('<main id="studio-workspace"', '<main hidden id="studio-workspace"')
     .replace(/<p [^>]*>1차 풀이 후[^<]*<\/p>/,"");
   const header=excerpt("function updateStepHeaderUI","function renderHomeForDevice")
-    .replace("curTrack().step5.activeSet","1")
+    .replace("curTrack().step5.activeSet","(running()?.group||review?.group||5)-4")
     .replace(/.*getElementById\('btn-demo-complete'\).*/,"");
   const pre=excerpt("function renderHomeForDevice","function toggleDemoPass1Complete")
     .replace("STEP 1 해석 잡기 시작하기 →","다음 단계")
     .replace(/<p [^>]*>💡 모르는 영어[^<]*<\/p>/,"");
+  // Only import presentation functions. The original callbacks are implemented
+  // by school-layout.js against the current draft, entry locks and submission rules.
+  const exercises=[
+    excerpt("function buildS1CompletedBox","function toggleS2Passage"),
+    excerpt("function buildS2FullPassageBox","function getS3TouchedCount"),
+    excerpt("function renderStep3ForDevice","function toggleS4Mission"),
+    excerpt("function renderStep4ForDevice","function switchS5Set"),
+    excerpt("function renderS5Parts","function openNextModal")
+  ].join("\n")
+    .replaceAll("curTrack()","workbook")
+    .replaceAll("getPassageData()","workbook.sentences")
+    .replaceAll("getStep2Data()","workbook.content")
+    .replaceAll("getStep3Data()","workbook.grammar")
+    .replaceAll("getStep4Data()","workbook.writing")
+    .replaceAll("getStep5Data()","workbook.exam")
+    .replace("[1, 2].map(no", "workbook.sets.map(no")
+    .replace("if (p.text !== undefined)", "if (p.text !== undefined && !p.sentNum)")
+    .replace("tokenizeText(p.text || '')","tokenizeText((p.text || '')+(p.errWord || '')+(p.afterErr || ''))")
+    .replace('<b class="text-indigo-700 mr-1">${p.sentNum}</b>', '<b class="text-indigo-700 mr-1">${p.sentNum}</b>${reveal && p.errWord ? tokenizeText(p.text) : ""}')
+    .replace("q.choicePairs ? '' : q.choices[q.answer]", "q.choicePairs ? q.choices[q.answer][p.blank==='(A)'?'a':'b'] : q.choices[q.answer]")
+    .replace('>${ch}</span></button>', '>${ch.replace(/^[①②③④⑤]\\s*/, "")}</span></button>');
   return [
     head,
     `<dialog id="begin-study"><h2>해석을 시작하면 지문 학습으로 돌아갈 수 없어요.</h2>
@@ -32,7 +55,7 @@ module.exports=function build(html){
     excerpt("function buildShuffledTokenPool","function createInitialS1Sentence"),
     excerpt("let toastTimer","function goHome"),
     excerpt("function togglePreViewMode","function updateStepHeaderUI"),
-    header,pre,
+    header,pre,exercises,
     excerpt("function tokenizeText","function updateSharedProgressUI"),
     excerpt("let isDrawing","function renderAll()"),
     asset("school-bank.js"),asset("school-flow.js"),asset("school-trial.js"),asset("school-run.js"),

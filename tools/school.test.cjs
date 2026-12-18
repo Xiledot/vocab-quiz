@@ -118,8 +118,8 @@ test("PRE-STEP uses each track's reading example in both layouts and skips absen
   const runtime=fs.readFileSync(require.resolve("./school-run.js"),"utf8");
   const cards=[];
   const context={
-    schoolBank:()=>({}),resizeDrawCanvas(){},document:{addEventListener(){},createElement:()=>({}),
-      getElementById:id=>({prepend:card=>cards.push([id,card.textContent])})},
+    schoolBank:()=>({}),resizeDrawCanvas(){},document:{addEventListener(){},createElement:()=>({append(h,p){this.title=h.textContent;this.body=p.textContent;}}),
+      getElementById:id=>({lastElementChild:{previousElementSibling:"summary"},insertBefore:(card,ref)=>cards.push([id,card.title,card.body,ref])})},
     window:{addEventListener(){}},appState:{},renderPreStepForDevice(){cards.length=0;},
     READING:{original:{easy:"구름 예시"},variant:{easy:"해류 예시"}}
   };
@@ -128,7 +128,7 @@ test("PRE-STEP uses each track's reading example in both layouts and skips absen
     for(const track of ["original","variant"]){
       context.appState.track=track;
       draw(id,id==="mobile-content");
-      assert.deepEqual(cards,[[id,context.READING[track].easy]]);
+      assert.deepEqual(cards,[[id,"쉽게 이해하기",context.READING[track].easy,"summary"]]);
     }
   }
   context.READING.variant={};
