@@ -75,7 +75,7 @@ function trialNavigate(track,step,id,retry){
     if(full)return trialReview(full,step);
     return;
   }
-  if(!other&&last&&retry===undefined)return trialReview(last,Math.min(step,5));
+  if(!other&&last&&db.rounds.indexOf(last)>=(db.trial.restartAt?.[track]||0)&&retry===undefined)return trialReview(last,Math.min(step,5));
   save(SchoolTrial.visit(next,track,step,bank,now,id,retry));
 }
 function trialReview(row,step){
@@ -95,7 +95,7 @@ function trialControls(q){
   const part=r.ids.filter(k=>bank()[k].step===q.step);
   const remaining=part.filter(k=>!r.results[k]);
   const sets=q.step>=5?[5,6].map(g=>button("jump:"+g,names[g],g===q.step?"on":"")).join(""):"";
-  const options=part.map((k,i)=>`<option value="${k}" ${id===k?"selected":""}>${i+1}번${r.results[k]?"　제출":""}</option>`).join("");
+  const options=part.map((k,i)=>`<option value="${k}" ${id===k?"selected":r.results[k]?"disabled":""}>${i+1}번${r.results[k]?"　제출":""}</option>`).join("");
   const menu=`<div class="trial-bar">${sets}<select aria-label="문항 이동" data-jump>${options}</select>
     ${done?"":button("pause","일시정지")}
     ${past(r.group).length?button("history","기록"):""}</div>`;
@@ -107,8 +107,23 @@ function trialControls(q){
   return menu+`<div class="trial-bar auto-fill">${button("fill","정답 채우기")}${remaining.length>1?button("fill-step","단계 전체 채우기"):""}
     ${ready?button("submit-step","단계 제출","primary"):""}</div>`;
 }
+function trialFooter(r){
+  const {next,first}=SchoolTrial.destinations(r);
+  const link=(key,label,target)=>target?button(key,label):'<button class="sq-btn" disabled>'+label+'</button>';
+  return '<nav class="trial-nav">'+link("next-question","다음 문제",next)+link("next-open","미제출 문제",first)+'</nav>';
+}
 function trialAction(act,i){
   const r=running(),track=appState.track;
+  if(act==="reset"){
+    const modal=byId("trial-reset");
+    modal.querySelector("h2").textContent=tracks[track]+" 학습을 처음부터 시작할까요?";
+    return modal.showModal();
+  }
+  if(act==="confirm-reset"){
+    if(!byId("trial-reset").open)return;
+    byId("trial-reset").close();
+    return save(SchoolTrial.restart(db,track),()=>trialNavigate(track,"pre"));
+  }
   if(act==="jump")return trialNavigate(track,i);
   if(act==="history")return trialReview(past(i||r.group).at(-1),r?Math.min(5,r.step):i===1?1:5);
   if(act==="continue"){
@@ -119,8 +134,9 @@ function trialAction(act,i){
   if(act==="back-pre")return trialNavigate(track,"pre");
   if(act==="back-home")return trialNavigate(track,0);
   const now=Date.now(),q=current();
-  if(act==="next-open"){
-    const id=r.ids.find(k=>!r.results[k]);
+  if(act==="next-open"||act==="next-question"){
+    const {next,first}=SchoolTrial.destinations(r),id=act==="next-open"?first:next;
+    if(!id||r.paused)return;
     return trialNavigate(track,bank()[id].step,id);
   }
   if(act==="resume")return trialNavigate(track,r.step);
@@ -264,34 +280,37 @@ function renderAll(){
     byId("tab-step"+i).disabled=!testMode&&(active||!enabled);
   }
   byId("saved-list").hidden=!isVocabUnlocked();
-  const tools=testMode?(active?trialControls(current()):step==="pre"?trialLinks():""):"";
+  const tools=testMode&&step!==0?(active?trialControls(current()):step==="pre"?trialLinks():"")+
+    '<div class="trial-bar">'+button("reset","처음부터 시작")+'</div>':"";
   testTools.hidden=!tools;
   testTools.lastElementChild.innerHTML=tools;
   const paused=testMode&&run?.paused;
-  const done=testMode&&active&&run.results[current().id];
-  if((active||review)&&!paused&&!done)workbook=pageState();
+  if((active||review)&&!paused)workbook=pageState();
   for(const mode of ["tablet","mobile"]){
     const mobile=mode==="mobile",id=mode+"-content",get=s=>byId(mode+"-"+s);
     if(step===0)renderHomeForDevice(id,mobile);
     else if(step==="pre")renderReading(id,mobile);
     else{
-      if(paused||done){
+      if(paused){
         const q=current();
-        byId(id).innerHTML=paused?
+        byId(id).innerHTML=
           `<article class="sq-card trial-pause"><h2>일시정지</h2>
            <p>${tracks[run.track]}　${names[run.step]}　${ordinal(q.id)}번</p>
-           <div class="sq-row">${button("resume","이어하기","primary")}${button("back-pre","지문으로")}${button("back-home","학습 선택")}</div></article>`:
-          `<article class="sq-card"><h2>${q.title}</h2>${q.stem}<p>제출한 답　${answers(done.answers)}</p>
-           ${button("next-open","미제출 문제로","primary")}</article>`;
-      }else renderWorkbook(id,mobile);
+           <div class="sq-row">${button("resume","이어하기","primary")}${button("back-pre","지문으로")}${button("back-home","학습 선택")}</div></article>`;
+      }else{
+        renderWorkbook(id,mobile);
+        if(testMode&&active)byId(id).insertAdjacentHTML("beforeend",trialFooter(run));
+      }
       get("phase-badge").className="hidden";
       get("progress-row").classList.toggle("hidden",!active);
       if(active){
-        const ids=run.ids.filter(id=>bank()[id].step===current().step), n=ids.indexOf(current().id)+1;
+        const ids=run.ids.filter(id=>bank()[id].step===current().step);
+        const n=testMode&&ids.every(id=>run.results[id])?ids.length:ids.indexOf(current().id)+1;
         get("progress-bar").style.width=(100*n/ids.length)+"%";
         get("progress-text").textContent=n+" / "+ids.length;
       }
     }
+    if(isVocabUnlocked())linkWords(byId(id));
   }
   tick(); requestAnimationFrame(resizeDrawCanvas);
 }
@@ -308,7 +327,7 @@ document.addEventListener("click",event=>{
   const b=event.target.closest("[data-school]");
   if(!b||pending||!db)return;
   const [act,x]=b.dataset.school.split(":"),i=Number(x);
-  if(testMode&&["jump","history","continue","back-pre","back-home","next-open","resume","pause","fill","fill-step","submit-step"].includes(act))return trialAction(act,i);
+  if(testMode&&["reset","confirm-reset","next-question","jump","history","continue","back-pre","back-home","next-open","resume","pause","fill","fill-step","submit-step"].includes(act))return trialAction(act,i);
   if(act==="begin")return startRound(1);
   if(review){
     if(act==="part"&&i<5)return selectReview(review,i);

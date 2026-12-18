@@ -97,3 +97,9 @@ body:has(#trial-notice) #studio-header-collapsed{top:36px}
   .trial-bar{gap:5px}
   .trial-bar .sq-btn,.trial-bar select{font-size:13px;padding:7px 9px}
 }
+.trial-nav{display:flex;gap:8px;margin-top:12px}
+.trial-nav button{flex:1;text-align:center}
+.trial-nav button:disabled{opacity:.48;cursor:default}
+.submitted-text{margin-top:6px;text-align:right;font-size:11px;font-weight:700;color:#6f6658}
+.locked-card .word-token{pointer-events:none}
+.word-token.unlocked{padding:0}

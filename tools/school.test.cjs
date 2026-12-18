@@ -191,3 +191,44 @@ test("test account can submit one step out of order without overwriting an earli
   assert.equal(trial.submit(trial.checkpoint(db,{fields:["",""]},1500),bank,false,1500),undefined);
   assert.equal(trial.current(db).results.q1.ok,true);
 });
+
+test("test navigation skips locked answers and distinguishes next from first unanswered",()=>{
+  let db=trial.setup({rounds:[]},banks,0);
+  trial.visit(db,"original",2,bank,0,"q2");
+  let r=trial.current(db);
+  assert.equal(trial.destinations(r).next,"q3");
+  assert.equal(trial.destinations(r).first,"q0");
+  db=trial.submit(trial.checkpoint(db,{fields:right},1),bank,false,1);
+  trial.visit(db,"original",2,bank,2,"q2");
+  r=trial.current(db);
+  assert.equal(trial.idOf(r),"q1");
+  assert.equal(trial.destinations(r).next,"q3");
+  assert.equal(r.results.q2.ok,true);
+});
+
+test("test restart clears only this track's work and retains completed attempts and words",()=>{
+  const db=trial.setup({rounds:[],words:["diagram"]},banks,0);
+  trial.visit(db,"variant",1,bank,0);
+  trial.visit(db,"original",1,bank,1);
+  trial.visit(db,"original",5,bank,2);
+  db.rounds.push({track:"original",group:1});
+  const clean=trial.restart(db,"original");
+  assert.equal(trial.current(clean),undefined);
+  assert.deepEqual(Object.keys(clean.trial.work),["variant-1"]);
+  assert.equal(clean.trial.restartAt.original,1);
+  assert.equal(clean.rounds,db.rounds);
+  assert.deepEqual(clean.words,["diagram"]);
+  assert.equal(Object.keys(db.trial.work).length,3);
+});
+
+test("a test session saved on a submitted problem resumes at the open question in that step",()=>{
+  const db=trial.setup({rounds:[]},banks,0);
+  trial.visit(db,"original",2,bank,0);
+  const r=trial.current(db);
+  r.results.q1={answers:["x","b"],ok:false};
+  r.since=null;
+  const next=trial.setup(JSON.parse(JSON.stringify(db)),banks,500);
+  assert.equal(trial.idOf(trial.current(next)),"q2");
+  assert.equal(trial.current(next).since,500);
+  assert.equal(trial.current(next).results.q1.answers[0],"x");
+});

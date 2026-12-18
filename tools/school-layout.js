@@ -15,7 +15,7 @@ function pageState(){
   const rows=n=>ids.filter(id=>cardNumber(id)===n);
   const result=id=>testMode&&!review?round.results[id]:round.results[round.ids.indexOf(id)];
   const q=current(),n=q?ordinal(q.id):0;
-  const open=review?(reviewOpen??cardNumber(ids[0])):folded?0:cardNumber(q.id);
+  const open=review?(reviewOpen??cardNumber(ids[0])):(folded||result(q.id)?0:cardNumber(q.id));
   const phase=review?"mastered":round.errorsOnly?"retry":"pass1";
   const state=i=>({needsRetry:!!review&&rows(i).some(id=>!result(id).ok)});
   const picked=review?[]:draft.selected.map(t=>({...t,origIdx:t.idx}));
@@ -95,12 +95,12 @@ function pageState(){
     const answers={},skippedIds=[];
     grammar.sentences.forEach(s=>{
       const id="3-"+s.id;
-      const values=review?result(id).answers:n===s.id?draft.fields:[];
+      const values=result(id)?.answers??(n===s.id?draft.fields:[]);
       grammar.points.filter(p=>p.sentenceId===s.id).forEach((pt,i)=>{
         pt.index=i;
         if(!review&&n===s.id)pt.options=draft.order[i];
         answers[pt.id]=values[i]||null;
-        if(review&&!values[i])skippedIds.push(pt.id);
+        if(result(id)&&!values[i])skippedIds.push(pt.id);
       });
     });
     page.grammar=grammar;page.step3={answers,skippedIds,phase,activePointId:pick};
@@ -177,7 +177,8 @@ function toggleCard(i){
   if(review){reviewOpen=workbook.open===i?0:i;renderAll();return;}
   if(cardNumber(current().id)===i){folded=!folded;renderAll();return;}
   if(testMode){
-    const ids=workbook.rows(i),id=ids.find(k=>!running().results[k])||ids[0];
+    const id=workbook.rows(i).find(k=>!running().results[k]);
+    if(!id)return;
     trialNavigate(appState.track,running().step,id);
   }
 }
@@ -236,11 +237,12 @@ function decorateCards(root,step){
       if(workbook.open===n)appendAnswers(card.lastElementChild,ids);
       return;
     }
-    if(n!==cardNumber(current().id)){
-      if(!testMode){
+    const submitted=ids.every(workbook.result);
+    if(submitted||n!==cardNumber(current().id)){
+      if(submitted||!testMode){
         card.removeAttribute("onclick");
         card.classList.add("locked-card");
-        card.firstElementChild.lastElementChild.textContent=ids.every(workbook.result)?"제출 완료":"잠김";
+        card.firstElementChild.lastElementChild.textContent=submitted?"답안 제출 완료":"잠김";
       }
       return;
     }
@@ -250,7 +252,7 @@ function decorateCards(root,step){
     // The two halves of missions 6 and 7 now have independent submissions.
     if(step===2){
       if(n===6||n===7)ws.children[ordinal(current().id)%2?1:2].remove();
-      if(appState.track==="original"&&[3,4,5].includes(n)){
+      if(appState.track==="original"&&[4,5].includes(n)){
         const example=document.createElement("p");
         example.className="reading-example";
         example.textContent=READING.original.lead.map(p=>p[0]).join(" ");
@@ -279,11 +281,17 @@ function decorateGrammar(root){
   }
   const grade=root.querySelector('[onclick="gradeS3Points()"]');
   grade.textContent="답 제출";grade.dataset.school="submit";
+  const controls=grade.parentNode;
+  controls.remove();
   g.sentences.forEach((s,i)=>{
-    const row=root.firstElementChild.children[i+1],active=ordinal(current().id)===s.id;
-    if(active){
+    const row=root.firstElementChild.children[i+1],submitted=workbook.result("3-"+s.id);
+    if(submitted){
+      row.classList.add("locked-card");
+      row.querySelectorAll("button").forEach(el=>el.disabled=true);
+      row.insertAdjacentHTML("beforeend",'<p class="submitted-text">답안 제출 완료</p>');
+    }else if(ordinal(current().id)===s.id){
       row.dataset.focus="true";
-      row.append(grade.parentNode);
+      row.append(controls);
     }else if(!testMode){
       row.classList.add("locked-card");
       row.querySelectorAll("button").forEach(el=>el.disabled=true);

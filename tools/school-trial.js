@@ -7,7 +7,16 @@ const SchoolTrial=(()=>{
   const idOf=r=>r.position[r.step];
   const duration=(r,now)=>({...r.elapsed,[r.step]:(r.elapsed[r.step]||0)+(r.since==null?0:Math.max(0,now-r.since))});
   function setup(db,banks,now){
-    if(db.trial)return db;
+    if(db.trial){
+      // Older previews could save a submitted problem as the current screen.
+      const r=current(db);
+      if(r&&!r.paused&&r.results[idOf(r)]){
+        const bank=banks[r.track];
+        const next=r.ids.find(id=>bank[id].step===r.step&&!r.results[id]);
+        if(next)return visit(db,r.track,r.step,bank,now,next);
+      }
+      return db;
+    }
     const trial={work:{},open:null};
     const old=SchoolFlow.active(db);
     if(!old)return {...db,trial};
@@ -37,6 +46,20 @@ const SchoolTrial=(()=>{
     }
     return next;
   }
+  // Keep completed attempts accessible from history after a fresh start.
+  function restart(db,track){
+    const trial=structuredClone(db.trial);
+    for(const [k,r] of Object.entries(trial.work))if(r.track===track)delete trial.work[k];
+    trial.open=null;
+    trial.restartAt={...trial.restartAt,[track]:db.rounds.length};
+    return {...db,trial};
+  }
+  function destinations(r){
+    const pos=r.ids.indexOf(idOf(r));
+    const next=r.ids.slice(pos+1).find(id=>!r.results[id]);
+    const first=r.ids.find(id=>!r.results[id]&&id!==idOf(r));
+    return {next,first};
+  }
   function visit(db,track,step,bank,now,id,retry){
     const t=db.trial;
     t.open=null;
@@ -52,7 +75,8 @@ const SchoolTrial=(()=>{
     }
     const part=r.ids.filter(q=>bank[q].step===step);
     if(!part.length)return;
-    const target=part.includes(id)?id:r.position[step]||part.find(q=>!r.results[q])||part[0];
+    const requested=id||r.position[step];
+    const target=part.includes(requested)&&!r.results[requested]?requested:part.find(q=>!r.results[q])||part[0];
     r.step=step;
     r.position[step]=target;
     r.since=r.results[target]?null:now;
@@ -78,6 +102,6 @@ const SchoolTrial=(()=>{
     db.trial.open=null;
     return db;
   }
-  return {setup,current,idOf,key,groupOf,duration,checkpoint,visit,submit,fill,values};
+  return {setup,restart,destinations,current,idOf,key,groupOf,duration,checkpoint,visit,submit,fill,values};
 })();
 if(typeof module!=="undefined")module.exports=SchoolTrial;

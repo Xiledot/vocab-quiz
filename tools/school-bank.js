@@ -53,8 +53,8 @@ function schoolBank(track){
   const orderText=order.given+" "+order.answerOrder.map(a=>order.blocks.find(b=>b.label===a).text).join(" ");
   const lead=k=>context(k).lead.map(p=>p[0]).join(" ");
   const blockText=blocks=>blocks.map(b=>line("<b>("+b.label+")</b> "+b.text)).join("");
-  add(2,{title:"3. 순서 배열",stem:line((variant?lead("c3")+" ":"")+order.given)+blockText(order.blocks)+(!variant?line(lead("c3")):""),
-    tokens:order.answerOrder.map(fixed=>({fixed})),pairs:parallel("c3",orderText),guide:order.explanation});
+  add(2,{title:"3. 순서 배열",stem:line((variant?lead("c3")+" ":"")+order.given)+blockText(order.blocks),
+    tokens:order.answerOrder.map(fixed=>({fixed})),pairs:variant?parallel("c3",orderText):originals.slice(0,base.length),guide:order.explanation});
   const ins=m[3], full=ins.segments.slice();
   full.splice(ins.answer,0,ins.given);
   mission(4,line(ins.given)+line(extend("c4",ins.segments.map((s,i)=>s+" <b>"+digits[i]+"</b>").join(" "))),

@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v15";
+const CACHE_NAME = "word-fit-shell-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
