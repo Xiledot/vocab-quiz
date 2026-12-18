@@ -12,34 +12,31 @@ function schoolBank(track){
   const variant=track==="variant", extra=READING[track];
   const passage=getPreStepData(track).sentences;
   const bank={};
-  const add=(step,q)=>{
-    const id=step+"-"+(Object.values(bank).filter(x=>x.step===step).length+1);
+  const add=(step,q,fixedId)=>{
+    const id=fixedId||step+"-"+(Object.values(bank).filter(x=>x.step===step).length+1);
     const key=q.tokens?q.tokens.map(tokenText):q.fields.map(f=>f.answer);
     bank[id]={...q,id,step,key};
   };
-  const arrange=(step,title,stem,tokens,guide,ko)=>add(step,{title,stem:line(stem),tokens,guide,pairs:[[step===1?stem:tokens.map(tokenText).join(" "),ko]]});
+  const arrange=(step,title,stem,tokens,guide,ko,fixedId)=>add(step,{title,stem:line(stem),tokens,guide,pairs:[[step===1?stem:tokens.map(tokenText).join(" "),ko]]},fixedId);
   getPassageData(track).forEach((s,i)=>{
     for(const stage of ["literal","natural"])arrange(1,"문장 "+(i+1)+(stage==="literal"?" 직역":" 의역"),s.text,s[stage],s.guide,passage[i].ko);
   });
-  extra.lead.forEach(([en,ko],i)=>{
+  if(variant)extra.lead.forEach(([en,ko],i)=>{
     const title="문장 "+(6+i);
     arrange(1,title+" 직역",en,extra.literal[i].split("|").map(fixed=>({fixed})),extra.guide[i],ko);
     arrange(1,title+" 의역",en,chunks(ko,2),extra.guide[i],ko);
   });
-  const base=passage.slice(0,5).map(s=>s.en), originals=[...passage.map(s=>[s.en,s.ko]),...extra.lead];
-  const context=k=>variant?READING[k]:extra;
+  const base=passage.slice(0,5).map(s=>s.en), originals=passage.map(s=>[s.en,s.ko]);
   const sentences=s=>s.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g).map(part=>part.trim());
   function parallel(k,text){
-    const c=context(k);
+    const c=READING[k];
     const body=sentences(text);
-    if(!variant)return [...body.map((s,i)=>[s,passage[i]?.ko]),...extra.lead];
+    if(!variant)return body.map((s,i)=>[s,passage[i]?.ko]);
     if(body.length!==c.ko.length)throw Error("문장 대조 오류 "+k+" "+body.length);
     return [...c.lead,...body.map((en,i)=>[en,c.ko[i]])];
   }
-  function extend(k,text){
-    const example=context(k).lead.map(p=>p[0]).join(" ");
-    return variant?example+" "+text:text+" "+example;
-  }
+  const lead=k=>READING[k].lead.map(p=>p[0]).join(" ");
+  const extend=(k,text)=>variant?lead(k)+" "+text:text;
   const m=getStep2Data(track).missions;
   const mission=(i,stem,fields,pairs,guide=m[i-1].explanation)=>add(2,{title:i+". "+m[i-1].title,stem,fields,pairs,guide});
   for(let i=0;i<2;i++){
@@ -51,10 +48,9 @@ function schoolBank(track){
   }
   const order=m[2];
   const orderText=order.given+" "+order.answerOrder.map(a=>order.blocks.find(b=>b.label===a).text).join(" ");
-  const lead=k=>context(k).lead.map(p=>p[0]).join(" ");
   const blockText=blocks=>blocks.map(b=>line("<b>("+b.label+")</b> "+b.text)).join("");
   add(2,{title:"3. 순서 배열",stem:line((variant?lead("c3")+" ":"")+order.given)+blockText(order.blocks),
-    tokens:order.answerOrder.map(fixed=>({fixed})),pairs:variant?parallel("c3",orderText):originals.slice(0,base.length),guide:order.explanation});
+    tokens:order.answerOrder.map(fixed=>({fixed})),pairs:variant?parallel("c3",orderText):originals,guide:order.explanation});
   const ins=m[3], full=ins.segments.slice();
   full.splice(ins.answer,0,ins.given);
   mission(4,line(ins.given)+line(extend("c4",ins.segments.map((s,i)=>s+" <b>"+digits[i]+"</b>").join(" "))),
@@ -94,7 +90,7 @@ function schoolBank(track){
     }).join("");
     add(3,{title:"문장 "+(i+1),stem:line(render(false)),fields,guide:guides.join("<br>"),pairs:[[render(true),grammarKo[i]]]});
   });
-  extra.lead.forEach(([en,ko],i)=>{
+  if(variant)extra.lead.forEach(([en,ko],i)=>{
     const opts=extra.grammar[i];
     if(!en.includes(opts[0]))throw Error("추가 어법 문항 "+i);
     add(3,{title:"문장 "+(i+6),stem:line(en.replace(opts[0]," ____ ")),
@@ -102,9 +98,10 @@ function schoolBank(track){
   });
   const writing=getStep4Data(track).missions;
   for(const m of writing.slice(0,-1))arrange(4,m.title,m.korean,m.tokens,m.explanation,m.korean);
-  extra.lead.forEach(([en,ko],i)=>arrange(4,"문장 "+(6+i)+" 어순 배열",ko,chunks(en,3),extra.guide[i],ko));
+  if(variant)extra.lead.forEach(([en,ko],i)=>arrange(4,"문장 "+(6+i)+" 어순 배열",ko,chunks(en,3),extra.guide[i],ko));
   const final=writing.at(-1);
-  arrange(4,final.title,final.korean,final.tokens,final.explanation,final.korean);
+  // Preserve the original topic-writing ID across workbook revisions.
+  arrange(4,final.title,final.korean,final.tokens,final.explanation,final.korean,"4-10");
 
   for(const [set,group] of Object.entries(getStep5Data(track).sets)){
     for(const q of group.questions){
@@ -121,7 +118,7 @@ function schoolBank(track){
       if(q.orderBlocks){
         const labels=solution.match(/[ABC]/g);
         body=q.givenBox.text+" "+labels.map(l=>q.orderBlocks.find(b=>b.label===l).text).join(" ");
-        stem=(variant?line(lead(k)):"")+stem+blockText(q.orderBlocks)+(variant?"":line(lead(k)));
+        stem=(variant?line(lead(k)):"")+stem+blockText(q.orderBlocks);
       }else stem+=line(extend(k,render(false)));
       const box=q.summaryBox;
       if(box)stem+=line(box.beforeA+"(A) ____"+box.between+"(B) ____"+box.afterB);

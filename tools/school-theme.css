@@ -38,7 +38,7 @@ button,summary{touch-action:manipulation}
 .locked-card{cursor:default!important}
 .locked-card button{cursor:default}
 .locked-card>div:first-child>span:last-child{color:#867f74}
-.reading-example,.response{font-size:13px;line-height:1.65;background:#faf8f4;border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:10px}
+.response{font-size:13px;line-height:1.65;background:#faf8f4;border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:10px}
 .response summary{cursor:pointer;font-weight:700;margin-top:6px}
 .response p.font-en{margin-top:10px;font-weight:600}
 #studio-workspace:has(#pane-tablet.hidden) #pane-mobile{position:static;max-width:560px;width:100%;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--lift)}

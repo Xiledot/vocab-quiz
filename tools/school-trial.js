@@ -6,8 +6,31 @@ const SchoolTrial=(()=>{
   const current=db=>db.trial?.work[db.trial.open];
   const idOf=r=>r.position[r.step];
   const duration=(r,now)=>({...r.elapsed,[r.step]:(r.elapsed[r.step]||0)+(r.since==null?0:Math.max(0,now-r.since))});
+  // Retire only the removed original exercises. Preserve earlier submissions
+  // for the round score, but never reopen their prompts or offer a retry.
+  function syncWork(db,bank,now){
+    const k=key("original",1),r=db.trial.work[k];
+    if(!r||r.ids.every(id=>bank[id]))return;
+    r.scoreIds=r.ids.filter(id=>bank[id]||r.results[id]);
+    r.ids=r.ids.filter(id=>bank[id]);
+    const next=r.ids.find(id=>!r.results[id]);
+    if(!next){
+      if(r.scoreIds.length)finish(db,r);
+      else{
+        delete db.trial.work[k];
+        if(db.trial.open===k)db.trial.open=null;
+      }
+      return;
+    }
+    if(!bank[idOf(r)]){
+      r.step=bank[next].step;
+      r.position[r.step]=next;
+      r.since=r.paused||db.trial.open!==k?null:now;
+    }
+  }
   function setup(db,banks,now){
     if(db.trial){
+      syncWork(db,banks.original,now);
       // Older previews could save a submitted problem as the current screen.
       const r=current(db);
       if(r&&!r.paused&&r.results[idOf(r)]){
@@ -26,7 +49,9 @@ const SchoolTrial=(()=>{
       elapsed:SchoolFlow.times(old,bank,now),results:Object.fromEntries(old.results.map((v,i)=>[old.ids[i],v]))};
     trial.open=key(old.track,step);
     trial.work[trial.open]=r;
-    return {...db,trial,rounds:db.rounds.filter(row=>row!==old)};
+    const upgraded={...db,trial,rounds:db.rounds.filter(row=>row!==old)};
+    syncWork(upgraded,banks.original,now);
+    return upgraded;
   }
   function fill(q){
     if(q.tokens)return {selected:q.key.map((text,idx)=>({text,idx}))};
@@ -67,7 +92,7 @@ const SchoolTrial=(()=>{
     const group=groupOf(step),k=key(track,step);
     let r=t.work[k];
     if(!r){
-      const ids=retry?retry.ids.filter((_,i)=>!retry.results[i].ok):Object.keys(bank).filter(q=>groupOf(bank[q].step)===group);
+      const ids=retry?retry.ids.filter((id,i)=>bank[id]&&!retry.results[i].ok):Object.keys(bank).filter(q=>groupOf(bank[q].step)===group);
       if(!ids.length)return;
       r={track,group,ids,number:SchoolFlow.history(db,track,group).length+1,start:now,
         drafts:{},position:{},results:{},elapsed:{},errorsOnly:!!retry};
@@ -96,10 +121,14 @@ const SchoolTrial=(()=>{
     const end=r.ids.indexOf(ids.at(-1))+1;
     const next=r.ids.slice(end).concat(r.ids.slice(0,end)).find(id=>!r.results[id]);
     if(next)return visit(db,r.track,bank[next].step,bank,now,next);
+    return finish(db,r);
+  }
+  function finish(db,r){
     const {track,group,start,number,errorsOnly,elapsed}=r;
-    db.rounds=[...db.rounds,{track,group,start,number,errorsOnly,elapsed,ids:r.ids,results:r.ids.map(id=>r.results[id]),test:true}];
-    delete db.trial.work[db.trial.open];
-    db.trial.open=null;
+    const ids=r.scoreIds||r.ids,k=key(track,group);
+    db.rounds=[...db.rounds,{track,group,start,number,errorsOnly,elapsed,ids,results:ids.map(id=>r.results[id]),test:true}];
+    delete db.trial.work[k];
+    if(db.trial.open===k)db.trial.open=null;
     return db;
   }
   return {setup,restart,destinations,current,idOf,key,groupOf,duration,checkpoint,visit,submit,fill,values};

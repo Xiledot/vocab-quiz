@@ -232,3 +232,29 @@ test("a test session saved on a submitted problem resumes at the open question i
   assert.equal(trial.current(next).since,500);
   assert.equal(trial.current(next).results.q1.answers[0],"x");
 });
+
+test("retired original prompts stay out of retries without changing historical scores",()=>{
+  const bank={"4-10":{step:4,key:["topic"]}};
+  const old={track:"original",group:1,ids:["4-6","4-10"],start:0,results:[
+    {answers:["old"],ok:false,at:10},{answers:[],ok:false,at:25}
+  ]};
+  const db={rounds:[old]};
+  flow.syncOriginal(db,bank);
+  assert.deepEqual(old.ids,["4-6","4-10"]);
+  assert.deepEqual(flow.times(old,bank),{4:25});
+  assert.deepEqual(flow.active(flow.begin(db,"original",1,bank,30,old)).ids,["4-10"]);
+});
+
+test("test sessions on a retired prompt resume the remaining work with earlier answers intact",()=>{
+  const oldBank={"1-11":{step:1},"1-12":{step:1},"2-4":{step:2,key:["slot"]}};
+  const bank={"2-4":oldBank["2-4"]};
+  const db=trial.setup({rounds:[]},{original:oldBank},0);
+  trial.visit(db,"original",1,oldBank,0,"1-12");
+  trial.current(db).results["1-11"]={answers:["saved"],ok:true};
+  const next=trial.setup(db,{original:bank},100);
+  assert.equal(trial.idOf(trial.current(next)),"2-4");
+  const done=trial.submit(trial.checkpoint(next,{fields:["slot"]},120),bank,false,120);
+  assert.deepEqual(Array.from(done.rounds[0].ids),["1-11","2-4"]);
+  assert.equal(done.rounds[0].results[0].answers[0],"saved");
+  assert.equal(done.rounds[0].results[1].ok,true);
+});

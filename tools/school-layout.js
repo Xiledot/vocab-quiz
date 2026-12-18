@@ -7,11 +7,13 @@ function cardNumber(id){
   const n=ordinal(id);
   if(id.startsWith("1-"))return Math.ceil(n/2);
   if(id.startsWith("2-"))return missionNumbers[n];
+  if(id==="4-10"&&appState.track==="original")return 6;
   return n;
 }
 function pageState(){
   const round=review||running(),step=appState.activeStep;
-  const ids=round.ids.filter(id=>Math.min(5,bank()[id].step)===step);
+  const ids=round.ids.filter(id=>Math.min(5,bank()[id]?.step)===step);
+  if(!ids.length)return {ids};
   const rows=n=>ids.filter(id=>cardNumber(id)===n);
   const result=id=>testMode&&!review?round.results[id]:round.results[round.ids.indexOf(id)];
   const q=current(),n=q?ordinal(q.id):0;
@@ -22,7 +24,7 @@ function pageState(){
   const pool=review?[]:draft.pool;
   const pick=draft.picker;
   const variant=appState.track==="variant";
-  const lead=k=>(variant?READING[k]:READING.original).lead.map(p=>p[0]).join(" ");
+  const lead=k=>READING[k].lead.map(p=>p[0]).join(" ");
   const page={ids,rows,result,open};
   if(step===1){
     const sentences={};
@@ -47,11 +49,6 @@ function pageState(){
       m[5].phrasePromptBefore=lead("c7")+" "+m[5].phrasePromptBefore;
       m[6].pairPassage.s1Before=lead("c8")+" "+m[6].pairPassage.s1Before;
       m[6].oddPassageParts.unshift({text:lead("c9")+" "});
-    }else{
-      m[5].wordPromptAfter+=" "+lead();
-      m[5].phrasePromptAfter+=" "+lead();
-      m[6].pairPassage.s3After+=" "+lead();
-      m[6].oddPassageParts.push({text:" "+lead()});
     }
     page.sentences=getPreStepData().sentences.map((s,i)=>({id:i+1,text:s.en}));
     const missions={};
@@ -84,7 +81,7 @@ function pageState(){
   }
   if(step===3){
     const grammar=structuredClone(getStep3Data());
-    READING[appState.track].lead.forEach(([text],i)=>{
+    if(variant)READING.variant.lead.forEach(([text],i)=>{
       const id=i+6,pointId="extra"+id,item=bank()["3-"+id];
       const [before,after]=text.split(item.key[0]);
       grammar.sentences.push({id,parts:[{text:before},{pointId},{text:after}]});
@@ -108,9 +105,9 @@ function pageState(){
   if(step===4){
     const missions={};
     page.writing={missions:ids.map(id=>{
-      const i=ordinal(id),item=bank()[id],source=getStep4Data().missions;
+      const i=cardNumber(id),item=bank()[id],source=getStep4Data().missions;
       missions[i]={...state(i),passed:!!review,pool,selected:picked,activePickerOrigIdx:pick};
-      return {id:i,title:item.title,subtitle:(i===10?source.at(-1):source[i-1]&&i<=5?source[i-1]:source[0]).subtitle,
+      return {id:i,title:item.title,subtitle:(id==="4-10"?source.at(-1):source[i-1]||source[0]).subtitle,
         korean:item.pairs[0][1],tokens:item.tokens,explanation:item.guide};
     })};
     page.step4={phase,openMissionId:open,missions};
@@ -124,12 +121,11 @@ function pageState(){
       const id=rows(item.num)[0],answer=review?result(id).answers[0]:q.id===id?draft.fields[0]:"";
       const choice=bank()[id].fields[0].options.indexOf(answer);
       questions[item.id]={choice,skipped:choice<0&&(!!review||!!draft.skip),...state(item.num)};
-      const extra=lead(""+no+item.num);
-      if(item.orderBlocks){
-        if(variant)item.givenBox.text=extra+" "+item.givenBox.text;
-        else item.orderBlocks.find(b=>b.label==="B").text+=" "+extra;
-      }else if(variant)item.passageParts.unshift({text:extra+" "});
-      else item.passageParts.push({text:" "+extra});
+      if(variant){
+        const extra=lead(""+no+item.num);
+        if(item.orderBlocks)item.givenBox.text=extra+" "+item.givenBox.text;
+        else item.passageParts.unshift({text:extra+" "});
+      }
     });
     page.exam={sets:{[no]:data}};
     page.sets=testMode||past(5).length?[1,2]:[1];
@@ -250,16 +246,7 @@ function decorateCards(root,step){
     if(folded)return;
     const ws=card.lastElementChild;
     // The two halves of missions 6 and 7 now have independent submissions.
-    if(step===2){
-      if(n===6||n===7)ws.children[ordinal(current().id)%2?1:2].remove();
-      if(appState.track==="original"&&[4,5].includes(n)){
-        const example=document.createElement("p");
-        example.className="reading-example";
-        example.textContent=READING.original.lead.map(p=>p[0]).join(" ");
-        const check=ws.querySelector('button[onclick^="checkS2"]');
-        ws.insertBefore(example,check);
-      }
-    }
+    if(step===2&&(n===6||n===7))ws.children[ordinal(current().id)%2?1:2].remove();
     const submit=ws.querySelector('button[onclick^="checkS2"]')||document.createElement("button");
     if(!submit.parentNode)ws.append(submit);
     submit.removeAttribute("onclick");
@@ -308,6 +295,7 @@ function appendAnswers(card,ids){
 }
 function renderWorkbook(id,mobile){
   const step=appState.activeStep,root=byId(id);
+  if(review&&!workbook.ids.length){root.innerHTML=reviewPanel();return;}
   const draw=[null,renderStep1ForDevice,renderStep2ForDevice,renderStep3ForDevice,renderStep4ForDevice,renderStep5ForDevice];
   draw[step](id,mobile);
   if(step===5){

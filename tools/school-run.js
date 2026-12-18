@@ -31,6 +31,7 @@ window.addEventListener("message",event=>{
       byId("studio-header").removeAttribute("hidden");
       const {testAccount,...journal}=data;
       testMode=testAccount===true;
+      SchoolFlow.syncOriginal(journal,bankByTrack.original);
       db=testMode?SchoolTrial.setup(journal,bankByTrack,Date.now()):journal;
       if(testMode){
         const notice=document.createElement("div");
@@ -205,7 +206,7 @@ function enterTrack(key){
 }
 function selectReview(r,step){
   if(pending||running()||!r||!db.rounds.includes(r))return;
-  if(r.group===1&&!r.ids.some(id=>bank()[id].step===step))step=bank()[r.ids[0]].step;
+  if(r.group===1&&!r.ids.some(id=>SchoolFlow.stepOf(bank(),id)===step))step=SchoolFlow.stepOf(bank(),r.ids[0]);
   fresh();draft={picker:null};review=r;reviewStep=step;appState.activeStep=step;
   renderAll();
 }
@@ -223,7 +224,7 @@ function switchStep(step){
 }
 function startRound(group,wrong=false){
   if(testMode){
-    const id=wrong?review.ids.find((k,i)=>!review.results[i].ok):null;
+    const id=wrong?review.ids.find((k,i)=>bank()[k]&&!review.results[i].ok):null;
     return trialNavigate(appState.track,id?bank()[id].step:group,null,wrong?review:null);
   }
   if(pending||running())return;
@@ -243,13 +244,13 @@ function reviewPanel(){
   const step=r.group===1?reviewStep:r.group;
   const selector=rows.map((row,i)=>`<option value="${i}" ${row===r?"selected":""}>${row.number}회차 ${row.errorsOnly?"오답":"전체"}　${new Date(row.start).toLocaleDateString("ko-KR")}</option>`).join("");
   const scores=Object.entries(times).map(([n,ms])=>{
-    const results=r.results.filter((res,i)=>bank()[r.ids[i]].step===+n);
+    const results=r.results.filter((res,i)=>SchoolFlow.stepOf(bank(),r.ids[i])===+n);
     if(+n>=5)return `<b>${fmt(ms)}</b>`;
     return button("part:"+n,`${names[n]} ${results.filter(x=>x.ok).length}/${results.length}<br>${fmt(ms)}`,+n===step?"on":"");
   }).join("");
   const next=r.group===1?button("exam","문제풀이","primary"):r.group===5&&!past(6).length?button("start:6","2세트 시작","primary"):"";
   const inProgress=testMode&&db.trial.work[SchoolTrial.key(r.track,r.group)];
-  const repeat=inProgress?button("continue:"+r.group,"이어하기"):button("start:"+r.group,"다시 풀기")+(score<r.ids.length?button("retry","오답만 풀기"):"");
+  const repeat=inProgress?button("continue:"+r.group,"이어하기"):button("start:"+r.group,"다시 풀기")+(r.ids.some((id,i)=>bank()[id]&&!r.results[i].ok)?button("retry","오답만 풀기"):"");
   return `<section class="sq-card"><div class="sq-row"><h2>정답 확인　${score}/${r.ids.length}</h2><select aria-label="회차">${selector}</select></div>
     <div class="sq-row results">${scores}</div><div class="sq-row">${repeat}${next}</div></section>`;
 }
@@ -276,7 +277,7 @@ function renderAll(){
   ["tab-home","track-original","track-variant"].forEach(id=>byId(id).disabled=active&&!testMode);
   byId("tab-step-pre").disabled=!testMode&&step!=="pre";
   for(let i=1;i<=5;i++){
-    const enabled=step==="pre"?i===1:review&&(i===5||review.group!==1||review.ids.some(id=>bank()[id].step===i));
+    const enabled=step==="pre"?i===1:review&&(i===5||review.group!==1||review.ids.some(id=>SchoolFlow.stepOf(bank(),id)===i));
     byId("tab-step"+i).disabled=!testMode&&(active||!enabled);
   }
   byId("saved-list").hidden=!isVocabUnlocked();
@@ -295,7 +296,7 @@ function renderAll(){
         const q=current();
         byId(id).innerHTML=
           `<article class="sq-card trial-pause"><h2>일시정지</h2>
-           <p>${tracks[run.track]}　${names[run.step]}　${ordinal(q.id)}번</p>
+           <p>${tracks[run.track]}　${names[run.step]}　${q.step===4?cardNumber(q.id):ordinal(q.id)}번</p>
            <div class="sq-row">${button("resume","이어하기","primary")}${button("back-pre","지문으로")}${button("back-home","학습 선택")}</div></article>`;
       }else{
         renderWorkbook(id,mobile);
@@ -320,7 +321,7 @@ document.addEventListener("change",event=>{
   }
   if(review&&event.target.matches(".sq-card select")){
     const row=past(review.group)[+event.target.value];
-    selectReview(row,Math.min(5,bank()[row.ids[0]].step));
+    selectReview(row,Math.min(5,SchoolFlow.stepOf(bank(),row.ids[0])));
   }
 });
 document.addEventListener("click",event=>{
@@ -404,9 +405,7 @@ window.addEventListener("click",e=>{
 });
 window.addEventListener("resize",resizeDrawCanvas);
 window.addEventListener("DOMContentLoaded",()=>{
-  for(const track of Object.keys(bankByTrack)){
-    PRE_STEP_DATA[track].sentences.push(...READING[track].lead.map(([en,ko])=>({en,ko})));
-  }
+  PRE_STEP_DATA.variant.sentences.push(...READING.variant.lead.map(([en,ko])=>({en,ko})));
   setupDrawEvents();
   setViewMode(matchMedia("(min-width:1280px)").matches?"both":matchMedia("(max-width:640px)").matches?"mobile":"tablet");
   setInterval(tick,500);
