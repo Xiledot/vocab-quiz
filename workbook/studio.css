@@ -1,0 +1,13 @@
+.closed-task,.solution{padding:15px;background:white;border:1px solid var(--line);border-radius:14px;width:100%;text-align:left;font-size:14px}
+.closed-task{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.closed-task small{color:#776d60;white-space:nowrap}
+.solution summary{cursor:pointer;font-weight:800}
+.solution p,.solution details,.task legend{padding:7px 0}
+.solution.right{border-left:4px solid #168154}
+.solution.wrong{border-left:4px solid #c0392b}
+.task .reading,.solution .reading,.response{white-space:pre-line;text-align:justify;line-height:1.85}
+.task .reading,.solution .reading{text-indent:1em}
+.placed-row{background:var(--paper);padding:9px;min-height:58px;border-radius:12px}
+.task .sq-btn:disabled{opacity:.35}
+.task .primary{flex:1;text-align:center}
+.task :is(.reading,legend):empty{display:none}

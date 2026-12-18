@@ -232,5 +232,5 @@ const FitAdmin=(()=>{
     }finally{busy=false;dlg.inert=false;}
   }
   for(const el of [root,dlg,dash])el.addEventListener("click",handle);
-  return {dashboard,students,classes,reset,fromBook};
+  return {dashboard,students,classes,reset,fromBook,group:code=>groups.get(code)||""};
 })();

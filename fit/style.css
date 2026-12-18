@@ -188,10 +188,10 @@
 @media(max-height:735px) and (min-width:761px){.admin-sidebar{padding-top:12px}.admin-tabs .admin-tab{padding:6px 10px}.admin-tabs summary{padding:6px}.admin-tabs details{margin:4px 0}.admin-brand{padding-bottom:8px}}
 
 /* Both learning previews own their viewport and styles inside a sandbox. */
-body:has(:is(#fit-school-panel,#fit-listening-panel)[open]){overflow:hidden}
-:is(#fit-school-panel,#fit-listening-panel){position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);overflow:hidden}
-:is(#fit-school-panel,#fit-listening-panel)[open]{display:flex;flex-direction:column}
-#fit-school-panel header{display:flex;align-items:center;flex:none;gap:14px;width:min(100%,570px);margin:0 auto;padding:calc(clamp(18px,4vh,38px) + env(safe-area-inset-top)) 20px 16px;color:var(--navy);font-size:23px;letter-spacing:-.04em}
-#fit-school-panel button{background:none;color:inherit;min-height:40px;font:inherit;font-weight:700;font-size:14px;border:1px solid #dcd5ca;border-radius:10px;padding:6px 12px;cursor:pointer}
-#fit-school-panel button:hover{background:#fff}
-:is(#fit-school-panel,#fit-listening-panel) iframe{width:100%;flex:1;min-height:0;border:0}
+body:has(:is(#fit-school-panel,#fit-listening-panel,#fit-passage-panel)[open]){overflow:hidden}
+:is(#fit-school-panel,#fit-listening-panel,#fit-passage-panel){position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);overflow:hidden}
+:is(#fit-school-panel,#fit-listening-panel,#fit-passage-panel)[open]{display:flex;flex-direction:column}
+:is(#fit-school-panel,#fit-passage-panel) header{display:flex;align-items:center;flex:none;gap:14px;width:min(100%,570px);margin:0 auto;padding:calc(clamp(18px,4vh,38px) + env(safe-area-inset-top)) 20px 16px;color:var(--navy);font-size:23px;letter-spacing:-.04em}
+:is(#fit-school-panel,#fit-passage-panel) button{background:none;color:inherit;min-height:40px;font:inherit;font-weight:700;font-size:14px;border:1px solid #dcd5ca;border-radius:10px;padding:6px 12px;cursor:pointer}
+:is(#fit-school-panel,#fit-passage-panel) button:hover{background:#fff}
+:is(#fit-school-panel,#fit-listening-panel,#fit-passage-panel) iframe{width:100%;flex:1;min-height:0;border:0}

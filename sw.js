@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v20";
+const CACHE_NAME = "word-fit-shell-v21";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -23,6 +23,10 @@ const APP_SHELL = [
   "./fit/core.js",
   "./fit/materials.js",
   "./fit/school.js",
+  "./fit/library.js",
+  "./fit/library.css",
+  "./fit/passages.js",
+  "./fit/passage-store.js",
   "./fit/listening.js",
   "./fit/nav.js",
   "./fit/admin.js",

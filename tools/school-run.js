@@ -1,4 +1,4 @@
-const bankByTrack={original:schoolBank("original"),variant:schoolBank("variant")};
+const bankByTrack=typeof initLesson==="function"?{}:{original:schoolBank("original"),variant:schoolBank("variant")};
 const byId=id=>document.getElementById(id);
 const names=["","해석","내용","어법","서술형","1세트","2세트"];
 const tracks={original:"원문",variant:"변형"};
@@ -29,7 +29,8 @@ window.addEventListener("message",event=>{
     if(data==="error")return failed();
     if(!db&&data.rounds){
       byId("studio-header").removeAttribute("hidden");
-      const {testAccount,...journal}=data;
+      const {testAccount,material,...journal}=data;
+      if(typeof initLesson==="function")initLesson(material);
       testMode=testAccount===true;
       SchoolFlow.syncOriginal(journal,bankByTrack.original);
       db=testMode?SchoolTrial.setup(journal,bankByTrack,Date.now()):journal;
@@ -196,6 +197,7 @@ function goHome(){
   renderAll();
 }
 function enterTrack(key){
+  if(!bankByTrack[key])return;
   if(testMode)return trialNavigate(key,"pre");
   if(!db||pending||running())return;
   fresh();appState.track=key;

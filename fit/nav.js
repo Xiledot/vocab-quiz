@@ -11,7 +11,7 @@ const FitNav=(()=>{
   const icon=k=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
   function menu(sub=false){
     const items=sub?[["words","단어장 학습"],["workbook","단어 워크북"],["wrong","나의 오답 단어장"]]:
-      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",!FitListening.allowed()],["school","내신 학습",!FitSchool.allowed()]];
+      [["plan","학습 계획표",true],["vocab","단어 학습"],["listen","듣기 학습",!FitListening.allowed()],["school","내신 학습",!(FitSchool.allowed()||PassageStore.assigned())]];
     return `<main class="fit-hub"><header>${sub?'<button class="fit-back" data-act="menu" aria-label="처음으로">‹</button>':'<b class="fit-logo">FIT</b>'}
       ${sub?'<h1>단어 학습</h1>':`<strong>${escapeHtml(STATE.user.name)}</strong>`}
       <button class="fit-exit" data-act="exit">나가기</button></header>
@@ -26,7 +26,7 @@ const FitNav=(()=>{
   const groups={"학습 운영":["dashboard","students","plan","records","review"],"단어 학습":["wordsets","stepfit","worksheets","examples","audio"],"다른 학습":["listen","school"]};
   const sidebar=document.querySelector(".admin-sidebar");
   const nav=sidebar.querySelector(".admin-tabs");
-  const entry=k=>`<button class="admin-tab" data-tab="${k}" data-title="${labels[k]}">${labels[k]}${["plan","listen","school"].includes(k)?"　🔒":k==="review"?'<span id="fit-pending"></span>':""}</button>`;
+  const entry=k=>`<button class="admin-tab" data-tab="${k}" data-title="${labels[k]}">${labels[k]}${["plan","listen"].includes(k)?"　🔒":k==="review"?'<span id="fit-pending"></span>':""}</button>`;
   nav.innerHTML=Object.entries(groups).map(([label,keys])=>`<details open><summary>${label}</summary>${keys.map(entry).join("")}</details>`).join("")+entry("settings");
   function toggle(on){
     sidebar.classList.toggle("fit-open",on);
@@ -40,7 +40,7 @@ const FitNav=(()=>{
   function open(name,arg){
     stamp=null;
     toggle(false);
-    if(["plan","listen","school"].includes(name))return locked();
+    if(["plan","listen"].includes(name))return locked();
     const b=nav.querySelector('[data-tab="'+name+'"]');
     if(!b||!STATE.user?.isAdmin)return;
     const group=b.closest("details");
@@ -57,6 +57,7 @@ const FitNav=(()=>{
       case "records":return LearningHistory.open(false,arg);
       case "review":return LearningHistory.open(false,{review:true});
       case "wordsets":return renderAdminWordsets();
+      case "school":return PassageLibrary.admin();
       case "stepfit":return StepFit.admin();
       case "worksheets":return Materials.worksheets(arg);
       case "examples":return Materials.examples(arg);

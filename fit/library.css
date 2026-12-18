@@ -1,0 +1,54 @@
+.library{color:var(--navy);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.library .lib-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.library nav.lib-row{margin:0 0 20px;border-bottom:1px solid #ded8cc;gap:20px}
+.library .lib-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dcd5ca;border-radius:11px;background:white;padding:9px 14px;min-height:42px;color:#192848;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.library .lib-btn:hover{border-color:#192848}
+.library .lib-btn.primary{background:#192848;color:white;border-color:#192848}
+.library nav .lib-btn{background:none;border:0;padding:10px 0;border-radius:0;color:#756c5e;font-size:16px;border-bottom:3px solid transparent}
+.library nav .lib-btn.primary{background:none;color:#192848;border-color:#192848}
+.library .lib-empty{padding:40px 12px;text-align:center;color:#786d5d;font-size:15px}
+.library .lib-card,.library .lib-volume{background:white;border:1px solid #ded8cf;border-radius:18px;padding:17px 20px;margin:12px 0;box-shadow:0 4px 16px #49361d08}
+.library .lib-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.library .lib-card h3,.library .lib-volume h3{margin:2px 0;font-size:18px}
+.library small{color:#726856;font-size:13px}
+.library .lib-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.library .lib-tree{padding:10px;border-top:1px solid #eee7de}
+.library .lib-tree .lib-tree{margin-left:14px;border:0;padding:4px 0}
+.library .lib-tree label,.library .lib-people label{display:block;padding:9px;border-radius:9px;cursor:pointer}
+.library .lib-tree label:has([data-tree]){font-weight:800}
+.library .lib-tree label:has([name=doc]){margin-left:12px}
+.library .lib-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:5px;max-height:57vh;overflow:auto}
+.library .lib-people .is-assigned:after{content:attr(data-status);color:#75531f;font-size:12px;padding-left:5px}
+.library :is(.lib-tree,.lib-people) label:has(input:checked){background:#edf2fa}
+.library input[type=checkbox]{accent-color:#192848;width:17px;height:17px;vertical-align:middle;margin-right:5px}
+.library .lib-check{border-top:1px solid #ded8cf;padding:12px 0;margin-top:12px;font-size:14px}
+.library .lib-check .lib-btn{margin-left:12px}
+.library pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:#865000;font:inherit}
+.library .err{color:#a82e23}
+#lib-source{width:100%;min-height:240px;resize:vertical;padding:14px;font:14px/1.6 monospace}
+#admin-school :is(input,select){max-width:100%}
+#fit-passage-panel header{padding:12px 15px;max-width:1050px;margin:0;width:100%;font-size:16px}
+#fit-passage-panel header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fit-passage-panel header button{flex:none}
+.library .lib-unit{margin-top:14px}
+.library .lib-unit h4{padding:8px 0}
+.library .lib-unit button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;margin:6px 0;background:#faf8f4;border:1px solid #e4ded5;border-radius:12px;cursor:pointer;font:inherit;font-size:15px;color:inherit;font-weight:700;text-align:left}
+.library .lib-unit small{flex:none}
+@media(max-width:780px){
+  .library .lib-cols{grid-template-columns:1fr}
+  .library .lib-btn{padding:9px 11px;min-height:44px;font-size:13px}
+  .library nav.lib-row{gap:12px}
+  .library nav .lib-btn{font-size:14px}
+  .library .lib-card{padding:14px;gap:6px}
+  .library .lib-people{max-height:36vh}
+  #lib-source{font-size:16px}
+}
+#lib-info[hidden]{display:none}
+#lib-info label{flex:1 1 128px;font-size:13px;font-weight:700;min-width:0}
+#lib-info :is(input,select){display:block;width:100%;margin-top:5px;font-size:16px}
+#fit-passage-panel header button{flex:none}
+#fit-passage-panel header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){
+  .library .lib-row:has(>[data-lib="filter"],>[data-lib="cat"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .library :is([data-lib="filter"],[data-lib="cat"]){padding-inline:3px}
+}

@@ -2299,6 +2299,7 @@ body {
 <link rel="stylesheet" href="./wordfit/style.css">
 <link rel="stylesheet" href="./wordfit/history.css">
 <link rel="stylesheet" href="./fit/style.css">
+<link rel="stylesheet" href="./fit/library.css">
 </head>
 <body>
 <div id="app">
@@ -2323,6 +2324,9 @@ body {
   <div id="sf-screen" class="screen sf"></div>
   <dialog id="sf-sheet" class="sf"></dialog>
   <dialog id="fit-listening-panel" aria-label="듣기 학습"></dialog>
+  <dialog id="fit-passage-panel" aria-label="내신 지문">
+    <header><button type="button">‹ 목록</button><b></b></header>
+  </dialog>
   <dialog id="fit-school-panel" aria-label="내신 학습">
     <header><button type="button">‹ FIT 홈</button><b>내신 학습</b></header>
   </dialog>
@@ -2545,6 +2549,7 @@ body {
           <div id="admin-records" style="display:none"></div>
           <div id="admin-audio" style="display:none"></div>
           <div id="admin-wfreview" class="sf" style="display:none"></div>
+          <div id="admin-school" class="library" style="display:none"></div>
           <div id="admin-stepfit" class="sf" style="display:none"></div>
           <div id="admin-settings" style="display:none"></div>
         </div>
@@ -3315,6 +3320,7 @@ async function doLogin(code) {
       : await WordUI.adminFor(code);
     if (admin) {
       STATE.user = { code:admin.code, name:admin.name, isAdmin:true };
+      PassageStore.prepare(STATE.user,code,true);
       showScreen("admin-screen");
       await renderAdmin();
       return;
@@ -3337,7 +3343,8 @@ async function doLogin(code) {
     document.getElementById("home-user-badge").textContent = found.name;
     const [openSchool,openListening] = await Promise.all([
       FitSchool.prepare(STATE.user,code,verified),
-      FitListening.prepare(STATE.user,code,verified).catch(()=>false)
+      FitListening.prepare(STATE.user,code,verified).catch(()=>false),
+      PassageStore.prepare(STATE.user,code,verified).catch(()=>false)
     ]);
     if (window.StepFit) StepFit.menu();
     else showScreen("home-screen");
@@ -3355,6 +3362,7 @@ async function doLogin(code) {
 }
 
 function doLogout() {
+  PassageLibrary.reset();
   FitListening.reset();
   FitSchool.reset();
   LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.reset();
@@ -7972,6 +7980,9 @@ function initPwaSupport() {
 <script src="./fit/materials.js"></script>
 <script src="./fit/school.js"></script>
 <script src="./fit/listening.js"></script>
+<script src="./fit/passages.js"></script>
+<script src="./fit/passage-store.js"></script>
+<script src="./fit/library.js"></script>
 <script src="./fit/nav.js"></script>
 <script src="./fit/admin.js"></script>
 <script src="./fit/books.js"></script>
