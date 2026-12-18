@@ -258,3 +258,31 @@ test("test sessions on a retired prompt resume the remaining work with earlier a
   assert.equal(done.rounds[0].results[0].answers[0],"saved");
   assert.equal(done.rounds[0].results[1].ok,true);
 });
+
+test("review keeps submitted answers but avoids a second translation in steps 1 and 4",()=>{
+  const layout=fs.readFileSync(require.resolve("./school-layout.js"),"utf8");
+  const questions={};
+  const draw=vm.runInNewContext(layout+"\nworkbook={result:()=>({answers:['submitted']})};appendAnswers",{
+    document:{addEventListener(){}},byId:()=>({}),bank:()=>questions,
+    answers:a=>a.join(" "),esc:String,tokenizeText:String
+  });
+  for(const step of [1,2,3,4,5,6]){
+    questions.item={step,title:"prompt",pairs:[["sentence","해석"]]};
+    let markup="";
+    draw({insertAdjacentHTML:(position,html)=>{markup+=html;}},["item"]);
+    assert.match(markup,/submitted/);
+    assert.equal(markup.includes("문장별 해석"),step!==1&&step!==4);
+  }
+});
+
+test("workbook footer puts unanswered on the left and next on the right even when disabled",()=>{
+  const runtime=fs.readFileSync(require.resolve("./school-run.js"),"utf8");
+  const draw=vm.runInNewContext(runtime+"\ntrialFooter",{
+    schoolBank:()=>({}),document:{addEventListener(){}},window:{addEventListener(){}},
+    resizeDrawCanvas(){},SchoolTrial:trial
+  });
+  for(const id of ["q0","q1","q2"]){
+    const markup=draw({step:1,position:{1:id},ids:["q0","q1","q2"],results:{}});
+    assert.match(markup,/미제출 문제<\/button><button[^>]*>다음 문제/);
+  }
+});

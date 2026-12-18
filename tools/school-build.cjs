@@ -37,6 +37,7 @@ module.exports=function build(html){
     .replace("curTrack().step5.activeSet","(running()?.group||review?.group||5)-4")
     .replace(/.*getElementById\('btn-demo-complete'\).*/,"");
   const pre=excerpt("function renderHomeForDevice","function toggleDemoPass1Complete")
+    .replace('p-3.5 ${koText}', 'p-3.5 passage-ko ${koText}')
     .replace("STEP 1 해석 잡기 시작하기 →","다음 단계")
     .replace(/<p [^>]*>💡 모르는 영어[^<]*<\/p>/,"");
   // Only import presentation functions. The original callbacks are implemented
@@ -48,6 +49,9 @@ module.exports=function build(html){
     excerpt("function renderStep4ForDevice","function switchS5Set"),
     excerpt("function renderS5Parts","function openNextModal")
   ].join("\n")
+    .replace('>${modelSent}</p>', '>${modelSent}</p><p class="model-translation">${esc(mission.korean)}</p>')
+    .replace('mt-1.5 font-sans">${sent.id}', 'grammar-index font-sans">${sent.id}')
+    .replace('class="flex-1 min-w-0 font-en ${isMobile', 'class="grammar-text flex-1 min-w-0 font-en ${isMobile')
     .replaceAll("curTrack()","workbook")
     .replaceAll("getPassageData()","workbook.sentences")
     .replaceAll("getStep2Data()","workbook.content")

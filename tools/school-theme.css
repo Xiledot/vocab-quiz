@@ -100,6 +100,27 @@ body:has(#trial-notice) #studio-header-collapsed{top:36px}
 .trial-nav{display:flex;gap:8px;margin-top:12px}
 .trial-nav button{flex:1;text-align:center}
 .trial-nav button:disabled{opacity:.48;cursor:default}
-.submitted-text{margin-top:6px;text-align:right;font-size:11px;font-weight:700;color:#6f6658}
+.model-translation{margin-top:4px;font-size:13px;font-weight:500;line-height:1.65;color:#37445a;line-break:strict}
+.grammar-line{align-items:center}
+.grammar-index{position:relative}
+.grammar-index.is-submitted::after{
+  content:"✓";position:absolute;top:-5px;right:-6px;display:grid;place-items:center;
+  width:14px;height:14px;border:1px solid white;border-radius:50%;
+  font:700 10px/1 sans-serif;color:white;background:var(--ink)
+}
+.grammar-text button{vertical-align:middle;line-height:1.35;min-height:28px;margin-block:2px}
+.grammar-text{line-height:2.25}
+.grammar-text .word-token{vertical-align:baseline}
+
+/* Paragraphs in both panes, including the answers and the reading drawer.
+   Only the first line of a continuous passage is indented. */
+:is(#tablet-content,#mobile-content) :is(
+  p.font-en,div.rounded-xl.font-en,.passage-ko,.model-translation,
+  [onclick^="selectS2Irrelevant"]>span.font-en
+){
+  text-align:justify;text-align-last:start;text-justify:inter-word;text-indent:1em
+}
+div.rounded-xl.font-en>p:not(:first-child){text-indent:0}
+.font-en :is(button,.inline-flex,.inline-block){text-indent:0;text-align:center;text-align-last:auto}
 .locked-card .word-token{pointer-events:none}
 .word-token.unlocked{padding:0}

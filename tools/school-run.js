@@ -111,7 +111,7 @@ function trialControls(q){
 function trialFooter(r){
   const {next,first}=SchoolTrial.destinations(r);
   const link=(key,label,target)=>target?button(key,label):'<button class="sq-btn" disabled>'+label+'</button>';
-  return '<nav class="trial-nav">'+link("next-question","다음 문제",next)+link("next-open","미제출 문제",first)+'</nav>';
+  return '<nav class="trial-nav">'+link("next-open","미제출 문제",first)+link("next-question","다음 문제",next)+'</nav>';
 }
 function trialAction(act,i){
   const r=running(),track=appState.track;

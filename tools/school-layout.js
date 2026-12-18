@@ -262,6 +262,8 @@ function decorateCards(root,step){
 }
 function decorateGrammar(root){
   const g=workbook.grammar;
+  const lines=Array.from(root.getElementsByClassName("grammar-index"));
+  for(const badge of lines)badge.parentElement.classList.add("grammar-line");
   if(review){
     appendAnswers(root,workbook.ids);
     return;
@@ -275,7 +277,11 @@ function decorateGrammar(root){
     if(submitted){
       row.classList.add("locked-card");
       row.querySelectorAll("button").forEach(el=>el.disabled=true);
-      row.insertAdjacentHTML("beforeend",'<p class="submitted-text">답안 제출 완료</p>');
+      const badge=lines[i];
+      badge.classList.add("is-submitted");
+      badge.title="답안 제출 완료";
+      badge.setAttribute("role","img");
+      badge.setAttribute("aria-label",s.id+"번 답안 제출 완료");
     }else if(ordinal(current().id)===s.id){
       row.dataset.focus="true";
       row.append(controls);
@@ -288,9 +294,11 @@ function decorateGrammar(root){
 function appendAnswers(card,ids){
   for(const id of ids){
     const q=bank()[id],saved=workbook.result(id);
-    const pairs=q.pairs.map(([en,ko])=>`<p class="font-en">${tokenizeText(en)}</p><p>${esc(ko)}</p>`).join("");
-    card.insertAdjacentHTML("beforeend",`<div class="response"><p>${esc(q.title)}　내 답　${answers(saved.answers)}</p>
-      <details><summary>문장별 해석</summary>${pairs}</details></div>`);
+    // Translation and writing already show the Korean answer in the model.
+    const parallel=q.step===1||q.step===4?"":`<details><summary>문장별 해석</summary>${
+      q.pairs.map(([en,ko])=>`<p class="font-en">${tokenizeText(en)}</p><p>${esc(ko)}</p>`).join("")
+    }</details>`;
+    card.insertAdjacentHTML("beforeend",`<div class="response"><p>${esc(q.title)}　내 답　${answers(saved.answers)}</p>${parallel}</div>`);
   }
 }
 function renderWorkbook(id,mobile){
