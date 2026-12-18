@@ -469,10 +469,51 @@ button:not(:disabled):active { transform: translateY(1px); }
 }
 .tok-btn:hover { border-color: var(--ink); }
 
-.tok-btn.is-anchor {
+.tok-btn.is-selected {
   border-color: var(--indigo);
   background: var(--indigo-bg);
-  box-shadow: 0 0 0 3px rgba(59, 73, 136, 0.18);
+  color: var(--ink);
+  box-shadow: 0 0 0 2.5px rgba(59, 73, 136, 0.22);
+}
+
+/* Selection-first role popover */
+.role-popup {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--indigo);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(25, 40, 72, 0.12);
+}
+
+.role-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-popup-sel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-popup-sel small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sel-pill {
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--indigo-bg);
+  color: var(--indigo);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 /* Role coloring on tokens */
