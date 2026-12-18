@@ -1,0 +1,83 @@
+// The test account can work out of order. Keep incomplete work out of the
+// student's sequential flow and publish only completed rounds to history.
+const SchoolTrial=(()=>{
+  const groupOf=step=>step<=4?1:step;
+  const key=(track,step)=>track+"-"+groupOf(step);
+  const current=db=>db.trial?.work[db.trial.open];
+  const idOf=r=>r.position[r.step];
+  const duration=(r,now)=>({...r.elapsed,[r.step]:(r.elapsed[r.step]||0)+(r.since==null?0:Math.max(0,now-r.since))});
+  function setup(db,banks,now){
+    if(db.trial)return db;
+    const trial={work:{},open:null};
+    const old=SchoolFlow.active(db);
+    if(!old)return {...db,trial};
+    // Upgrade a test already in progress without discarding any submitted answer.
+    const id=old.ids[old.results.length],bank=banks[old.track],step=bank[id].step;
+    const r={...old,step,position:{[step]:id},drafts:{},since:now,
+      elapsed:SchoolFlow.times(old,bank,now),results:Object.fromEntries(old.results.map((v,i)=>[old.ids[i],v]))};
+    trial.open=key(old.track,step);
+    trial.work[trial.open]=r;
+    return {...db,trial,rounds:db.rounds.filter(row=>row!==old)};
+  }
+  function fill(q){
+    if(q.tokens)return {selected:q.key.map((text,idx)=>({text,idx}))};
+    return {fields:[...q.key]};
+  }
+  function capture(draft){
+    return draft.fields?{fields:[...draft.fields]}:{selected:draft.selected.map(({text,idx})=>({text,idx}))};
+  }
+  function values(draft){return draft.fields||draft.selected.map(t=>t.text);}
+  function checkpoint(db,draft,now){
+    const trial=structuredClone(db.trial);
+    const next={...db,trial},r=current(next);
+    if(r){
+      r.elapsed=duration(r,now);
+      r.since=null;
+      if(draft&&!r.results[idOf(r)])r.drafts[idOf(r)]=capture(draft);
+    }
+    return next;
+  }
+  function visit(db,track,step,bank,now,id,retry){
+    const t=db.trial;
+    t.open=null;
+    if(!Number.isInteger(step)||step<1||step>6)return db;
+    const group=groupOf(step),k=key(track,step);
+    let r=t.work[k];
+    if(!r){
+      const ids=retry?retry.ids.filter((_,i)=>!retry.results[i].ok):Object.keys(bank).filter(q=>groupOf(bank[q].step)===group);
+      if(!ids.length)return;
+      r={track,group,ids,number:SchoolFlow.history(db,track,group).length+1,start:now,
+        drafts:{},position:{},results:{},elapsed:{},errorsOnly:!!retry};
+      t.work[k]=r;
+    }
+    const part=r.ids.filter(q=>bank[q].step===step);
+    if(!part.length)return;
+    const target=part.includes(id)?id:r.position[step]||part.find(q=>!r.results[q])||part[0];
+    r.step=step;
+    r.position[step]=target;
+    r.since=r.results[target]?null:now;
+    r.paused=false;t.open=k;
+    return db;
+  }
+  function submit(db,bank,all,now){
+    const r=current(db);
+    if(!r||r.paused)return;
+    const ids=all?r.ids.filter(id=>bank[id].step===r.step&&!r.results[id]):[idOf(r)];
+    if(!ids.length||ids.some(id=>r.results[id]||!r.drafts[id]))return;
+    for(const id of ids){
+      const answers=values(r.drafts[id]),key=bank[id].key;
+      r.results[id]={answers,at:now,ok:key.length===answers.length&&key.every((v,i)=>answers[i]===v)};
+      delete r.drafts[id];
+    }
+    const end=r.ids.indexOf(ids.at(-1))+1;
+    const next=r.ids.slice(end).concat(r.ids.slice(0,end)).find(id=>!r.results[id]);
+    if(next)return visit(db,r.track,bank[next].step,bank,now,next);
+    const {track,group,start,number,errorsOnly,elapsed}=r;
+    db.rounds=[...db.rounds,{track,group,start,number,errorsOnly,elapsed,ids:r.ids,results:r.ids.map(id=>r.results[id]),test:true}];
+    delete db.trial.work[db.trial.open];
+    db.trial.open=null;
+    return db;
+  }
+  return {setup,current,idOf,key,groupOf,duration,checkpoint,visit,submit,fill,values};
+})();
+if(typeof module!=="undefined")module.exports=SchoolTrial;

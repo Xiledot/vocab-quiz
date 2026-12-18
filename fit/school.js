@@ -84,7 +84,9 @@ const FitSchool=(()=>{
         }catch{if(valid())port.postMessage("error");}
         finally{busy=false;}
       };
-      port.postMessage(journal);
+      // Only a verified full student identity may enable the test controls.
+      // Never take this flag from saved progress or from the iframe.
+      port.postMessage({...journal,testAccount:student==="06118ade51d65d3588e4"});
     }catch{if(valid())port.postMessage("error");}
   }
   // Invalidate stale PRE-STEP and review screens in other tabs of this browser.

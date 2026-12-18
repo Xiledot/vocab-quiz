@@ -35,7 +35,7 @@ module.exports=function build(html){
     header,pre,
     excerpt("function tokenizeText","function updateSharedProgressUI"),
     excerpt("let isDrawing","function renderAll()"),
-    asset("school-bank.js"),asset("school-flow.js"),asset("school-run.js"),
+    asset("school-bank.js"),asset("school-flow.js"),asset("school-trial.js"),asset("school-run.js"),
     "</script></body></html>"
   ].join("\n");
 };

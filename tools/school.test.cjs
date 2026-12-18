@@ -135,3 +135,59 @@ test("PRE-STEP uses each track's reading example in both layouts and skips absen
   draw("tablet-content",false);
   assert.equal(cards.length,0);
 });
+
+const trial=vm.runInNewContext(fs.readFileSync(require.resolve("./school-trial.js"),"utf8")+"\nSchoolTrial",
+  {SchoolFlow:flow,structuredClone});
+const banks={original:bank,variant:bank};
+test("test account preserves legacy progress and pauses both its draft and clock across reloads",()=>{
+  const previous=flow.submit(begin(),bank,"q0",right,1000);
+  const db=trial.setup(previous,banks,2500);
+  const r=trial.current(db);
+  assert.equal(trial.idOf(r),"q1");
+  assert.equal(r.results.q0.ok,true);
+  assert.equal(trial.duration(r,3500)[2],2500);
+  const saved=trial.checkpoint(db,{fields:["b",""]},4000);
+  trial.current(saved).paused=true;
+  const loaded=trial.setup(JSON.parse(JSON.stringify(saved)),banks,50000);
+  assert.equal(trial.duration(trial.current(loaded),50000)[2],3000);
+  trial.visit(loaded,"original",2,bank,50000);
+  assert.equal(trial.duration(trial.current(loaded),51000)[2],4000);
+  assert.deepEqual(trial.current(loaded).drafts.q1.fields,["b",""]);
+  assert.equal(previous.rounds[0].results.length,1);
+});
+
+test("test account navigation keeps tracks and sets independent, filling does not submit",()=>{
+  let db=trial.setup({rounds:[]},banks,0);
+  trial.visit(db,"original",6,bank,0);
+  const draft=trial.fill({...bank.q7,tokens:[{},{}]});
+  assert.equal(trial.values(draft).join(" "),"a b");
+  db=trial.checkpoint(db,draft,1000);
+  trial.visit(db,"variant",6,bank,2000);
+  assert.equal(trial.current(db).drafts.q7,undefined);
+  trial.visit(db,"original",6,bank,3000);
+  assert.equal(db.rounds.length,0);
+  assert.equal(trial.current(db).results.q7,undefined);
+  db=trial.submit(trial.checkpoint(db,trial.current(db).drafts.q7,4000),bank,false,4000);
+  assert.equal(db.rounds[0].results[0].ok,true);
+  assert.equal(db.rounds[0].elapsed[6],2000);
+  assert.equal(trial.current(db),undefined);
+  assert.equal(flow.history(db,"original",6).length,1);
+  assert.equal(flow.history(db,"variant",6).length,0);
+});
+
+test("test account can submit one step out of order without overwriting an earlier answer",()=>{
+  let db=trial.setup({rounds:[]},banks,0);
+  trial.visit(db,"original",2,bank,0);
+  const r=trial.current(db);
+  r.drafts.q1=trial.fill(bank.q1);
+  r.drafts.q2=trial.fill(bank.q2);
+  db=trial.submit(trial.checkpoint(db,r.drafts.q1,1000),bank,true,1000);
+  const next=trial.current(db);
+  assert.equal(trial.idOf(next),"q3");
+  assert.equal(next.results.q1.ok,true);
+  assert.equal(next.results.q2.ok,true);
+  assert.equal(next.results.q0,undefined);
+  trial.visit(db,"original",2,bank,1200,"q1");
+  assert.equal(trial.submit(trial.checkpoint(db,{fields:["",""]},1500),bank,false,1500),undefined);
+  assert.equal(trial.current(db).results.q1.ok,true);
+});
