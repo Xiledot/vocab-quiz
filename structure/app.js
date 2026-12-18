@@ -125,17 +125,6 @@
   function renderList() {
     const tr = getTrack();
     return `
-      <section class="st-card st-hero">
-        <span class="st-pill">${esc(tr.badge)} · 터치 구문 분석</span>
-        <h2>지문 구조 분석 연습</h2>
-        <p>${esc(tr.desc)}</p>
-        <div class="st-guide-strip">
-          <span class="st-guide-chip">1단계: S · Vi · Vt · O · IO · DO · SC · OC</span>
-          <span class="st-guide-chip">괄호 묶기: ( ) 부사 · [ ] 형용사구·절</span>
-          <span class="st-guide-chip">2단계: 준동사 내부 1~5형식 해부</span>
-        </div>
-      </section>
-
       <section class="passage-grid">
         ${tr.passages.map(p => {
           const prog = StructureCore.passageProgress(p, store.progress);
@@ -144,13 +133,12 @@
               <div class="passage-card-top">
                 <span class="st-pill">지문 0${p.num}</span>
                 <span style="font-size:12px;font-weight:800;color:${prog.completed ? "var(--ok)" : "var(--muted)"}">
-                  ${prog.completed ? "✓ 1단계 완료" : `1단계 ${prog.s1Done}/${prog.totalSentences}`}
-                  ${prog.s2Total ? ` · 2단계 ${prog.s2Done}/${prog.s2Total}` : ""}
+                  ${prog.completed ? "✓ 완료" : `${prog.s1Done}/${prog.totalSentences}`}
+                  ${prog.s2Total ? ` · 준동사 ${prog.s2Done}/${prog.s2Total}` : ""}
                 </span>
               </div>
               <h3>${esc(p.title)}</h3>
               <div class="p-focus">${esc(p.focus)}</div>
-              <p>${esc(p.desc)}</p>
               <div class="passage-preview font-en">${esc(p.sentences[0].text)}</div>
             </button>
           `;
@@ -237,20 +225,15 @@
   }
 
   function renderTapGuide(tokens) {
-    const info = StructureCore.ROLE_MAP[state.activeRole] || { short: state.activeRole, label: "" };
     if (state.anchor !== null && tokens[state.anchor]) {
       return `
         <div class="tap-guide anchoring">
-          <span>시작 단어 <b class="font-en">"${esc(tokens[state.anchor])}"</b> 선택됨 → 끝 단어를 누르세요 (한 단어면 같은 단어 한 번 더 탭)</span>
-          <button type="button" class="btn sm" data-act="cancel-anchor">선택 취소</button>
+          <span><b class="font-en">"${esc(tokens[state.anchor])}"</b> → 끝 단어 탭</span>
+          <button type="button" class="btn sm" data-act="cancel-anchor">취소</button>
         </div>
       `;
     }
-    return `
-      <div class="tap-guide">
-        <span>현재 도구: <b>${esc(info.short)} ${esc(info.label)}</b> — 문장에서 <b>시작 단어 → 끝 단어</b>를 차례로 누르세요.</span>
-      </div>
-    `;
+    return "";
   }
 
   function renderStudy() {
@@ -305,7 +288,7 @@
             </button>
           </div>
           <button type="button" class="toggle-pill" data-act="toggle-adv" aria-pressed="${state.hideAdv}">
-            ${state.hideAdv ? "✓ 부사 ( ) 접는 중 · 뼈대 집중" : "부사 ( ) 접어 뼈대만 보기"}
+            ${state.hideAdv ? "✓ 부사 접힘" : "부사 ( ) 접기"}
           </button>
         </div>
 
@@ -450,21 +433,18 @@
     return `
       <section class="st-card">
         <div class="p-context-head">
-          <div>
-            <span class="st-pill" style="background:var(--indigo-bg);color:var(--indigo)">자유 구문 분석</span>
-            <h2 style="margin-top:6px;font-size:19px;font-weight:900">영어 지문을 붙여넣고 직접 구조 분석해 보세요</h2>
-          </div>
+          <h2 style="font-size:18px;font-weight:900">직접 지문 분석</h2>
           <div class="action-group">
             <button type="button" class="btn sm subtle" data-act="free-sample-m">중등 예시</button>
             <button type="button" class="btn sm subtle" data-act="free-sample-h">고등 예시</button>
           </div>
         </div>
-        <textarea id="free-input" class="free-textarea font-en" placeholder="분석할 영어 문장이나 지문을 여기에 붙여넣으세요...">${esc(state.freeTextDraft)}</textarea>
+        <textarea id="free-input" class="free-textarea font-en" placeholder="영어 지문 붙여넣기...">${esc(state.freeTextDraft)}</textarea>
         <div class="action-bar">
-          <button type="button" class="btn sm subtle" data-act="free-clear-input">입력 비우기</button>
+          <button type="button" class="btn sm subtle" data-act="free-clear-input">비우기</button>
           <div class="action-group">
-            ${hasSents ? `<button type="button" class="btn sm subtle" data-act="free-save-slot">현재 분석 저장</button>` : ""}
-            <button type="button" class="btn indigo" data-act="free-apply">지문 불러와서 분석 시작 →</button>
+            ${hasSents ? `<button type="button" class="btn sm subtle" data-act="free-save-slot">저장</button>` : ""}
+            <button type="button" class="btn indigo" data-act="free-apply">분석 시작 →</button>
           </div>
         </div>
       </section>
@@ -474,7 +454,7 @@
           <div class="p-context-head">
             <strong>문장 선택 (${sents.length}문장)</strong>
             <button type="button" class="btn sm ${state.freeOverview ? "primary" : "subtle"}" data-act="free-toggle-overview">
-              ${state.freeOverview ? "문장별 편집으로 돌아가기" : "전체 지문 분석 한눈에 보기"}
+              ${state.freeOverview ? "편집으로" : "전체 보기"}
             </button>
           </div>
 
@@ -508,7 +488,7 @@
                 <button type="button" class="stage-tab" data-act="free-stage" data-stage="2" aria-selected="${state.freeStage === 2}">2단계 · 준동사 내부 성분</button>
               </div>
               <button type="button" class="toggle-pill" data-act="toggle-adv" aria-pressed="${state.hideAdv}">
-                ${state.hideAdv ? "✓ 부사 ( ) 접는 중 · 뼈대 집중" : "부사 ( ) 접어 뼈대만 보기"}
+                ${state.hideAdv ? "✓ 부사 접힘" : "부사 ( ) 접기"}
               </button>
             </div>
 
