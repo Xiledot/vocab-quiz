@@ -9,17 +9,29 @@
   const actions={accept:"이번만 인정",add:"정답으로 추가",reject:"오답 처리"};
   const label=n=>n+db.course.unit;
   const terms=l=>l.terms||db.book[l.lesson];
-  let request=0;
-  async function init(){
+  let request=0,loading=false;
+  async function init(quiet=false){
+    if(quiet&&(loading||!FitNav.canRefresh(root)))return;
+    loading=true;
+    const user=STATE.user;
     const token=++request;
-    root.innerHTML='<div class="spinner"></div>';
+    if(!quiet)root.innerHTML='<div class="spinner"></div>';
     try{
       const next=await StepStore.load(view==="matrix"?null:lesson,course);
-      if(token!==request||!STATE.user?.isAdmin)return;
+      if(token!==request||user!==STATE.user||!user?.isAdmin||(quiet&&!FitNav.canRefresh(root)))return;
+      const selected=quiet&&root.querySelector("#fit-progress")?.value;
+      const search=quiet&&root.querySelector("#sf-admin-name")?.value;
       db=next;
       if(db.lessons.length&&!db.lessons.includes(lesson)){lesson=db.lessons[0];return init();}
       render();
-    }catch(e){root.textContent=e.message;}
+      if(selected){const el=root.querySelector("#fit-progress");el.value=selected;el.onchange();}
+      if(search){const el=root.querySelector("#sf-admin-name");el.value=search;el.dispatchEvent(new Event("input"));}
+      return !db.partial;
+    }catch(e){
+      if(token!==request||user!==STATE.user)return;
+      if(!quiet||!root.querySelector("#sf-admin-list"))root.innerHTML=`<p role="status">${esc(e.message)}</p><button data-retry data-ad="refresh" class="sf-secondary">다시 시도</button>`;
+      else if(!root.querySelector("[data-stale]"))root.insertAdjacentHTML("afterbegin",'<p data-stale role="status">갱신하지 못해 이전 기록을 표시합니다.</p>');
+    }finally{if(token===request)loading=false;}
   }
   function claims(){
     const map=new Map();
@@ -39,6 +51,7 @@
     const count=groups.filter(g=>!g.decision).reduce((n,g)=>n+g.entries.length,0);
     root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">단어 워크북</div>
       </div><button class="sf-secondary" data-ad="refresh">새로고침</button></div>
+      ${db.partial?'<p data-retry role="status">일부 기록을 제외하고 표시합니다.</p>':""}
       <div class="sf-courses">${StepBooks.list.map(b=>`<button data-ad="course" data-v="${b.id}" aria-pressed="${b.id===course}">${esc(b.title)}</button>`).join("")}</div>
       <div class="sf-pills">${Object.entries(modes).map(([k,v])=>`<button data-ad="tab" data-v="${k}" aria-pressed="${view===k}">${v}${k==="review"?" "+count:""}</button>`).join("")}</div>
       <div id="sf-admin-list"></div>`;
@@ -64,7 +77,7 @@
   }
   function progress(){
     const students=STATE.students;
-    const status=l=>l?.draft?"이어서":l?kindLabel[R.status(l,db.review).kind]:"미응시";
+    const status=l=>l?.draft?"이어서":l?kindLabel[R.status(l,db.review).kind]:db.partial?"미확인":"미응시";
     const items=students.map(p=>{
       const logs=[1,2,3].map(s=>db.logs[p.code+":"+lesson+":"+s]);
       const completed=logs.filter(l=>status(l)==="완료").length;
@@ -135,8 +148,9 @@
     document.getElementById("sf-admin-list").innerHTML=`
       <p class="sf-note">승인한 뜻은 같은 범위의 해당 단어에만 적용돼요. 원본 정답과 과거 채점 기록은 유지돼요.</p>
       ${list.map(({id,value},i)=>{
-        const [n,k]=db.course.source?JSON.parse(id):id.split(":");
-        return `<article class="sf-panel sf-line"><div><small>${esc(label(n))}</small><b>${esc(db.course.source?k:db.book[n][k].word)}</b>
+        let n,k;
+        try{[n,k]=db.course.source?JSON.parse(id):id.split(":");}catch{return "";}
+        return `<article class="sf-panel sf-line"><div><small>${esc(label(n))}</small><b>${esc(db.course.source?k:db.book[n]?.[k]?.word||"이전 단어")}</b>
           <p class="sf-extra">${esc(value)}</p></div><div class="sf-controls"><button class="sf-secondary" data-ad="edit" data-i="${i}">수정</button><button class="sf-secondary" data-ad="remove" data-i="${i}">삭제</button></div></article>`;
       }).join("")||'<p class="sf-note">등록한 추가 정답이 없어요.</p>'}`;
   }
@@ -168,9 +182,18 @@
       db.extras[id]=db.extras[id].filter(x=>x!==value);
       if(updated)db.extras[id].push(updated);
     }
+    const target=db,user=STATE.user,token=++request;
+    loading=false;
     root.inert=true;
-    try {await StepStore.teacher(db);render();showToast("검토 결과를 저장했어요.");}
-    catch {Object.assign(db,before);showToast("저장하지 못했어요. 새로고침 후 다시 시도하세요.");}
+    try {
+      const saved=await StepStore.teacher(target,before);
+      if(token!==request||user!==STATE.user)return;
+      render();
+      showToast(saved?"검토 결과를 저장했어요.":"다른 검토 결과가 먼저 저장돼 최신 내용을 표시했어요.");
+    }catch {
+      Object.assign(target,before);
+      if(token===request&&user===STATE.user)showToast("저장 여부를 확인하지 못했어요. 다시 시도해 주세요.");
+    }
     finally {root.inert=false;}
   });
   StepFit.admin=init;

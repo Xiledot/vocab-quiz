@@ -3351,7 +3351,7 @@ async function doLogin(code) {
 
 function doLogout() {
   FitSchool.reset();
-  LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.toggle(false);
+  LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.reset();
   window.StepFit?.reset();
   window.stopVoicePreview?.();
   clearTimeout(STATE.quiz.timer);
@@ -6630,7 +6630,7 @@ function exitCrazyMode() {
   goHome();
 }
 
-async function saveRecord(rec) {
+async function saveRecord(rec,expected) {
   for(const w of rec.wrongWords||[]){
     if(w.index!=null&&w.wasWrong===undefined)w.wasWrong=STATE.wrongWords.some(x=>x.word===w.word);
   }
@@ -6645,7 +6645,9 @@ async function saveRecord(rec) {
     wrong_words: WordReview.pack(rec),
     date: rec.date
   };
-  const ok = await sbPost("records", row, true);
+  const ok = expected
+    ? await WordReview.patch(expected,{correct:row.correct,wrong:row.wrong,wrong_words:row.wrong_words}).catch(()=>false)
+    : await sbPost("records", row, true);
   if (!ok) { console.error("saveRecord failed"); return false; }
 
   // 로컬 캐시 갱신

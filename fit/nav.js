@@ -36,7 +36,9 @@ const FitNav=(()=>{
   document.getElementById("fit-shade").onclick=()=>toggle(false);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false);});
   nav.onclick=e=>{const b=e.target.closest("[data-tab]");if(b)open(b.dataset.tab);};
+  let stamp,checking=false;
   function open(name,arg){
+    stamp=null;
     toggle(false);
     if(["plan","listen","school"].includes(name))return locked();
     const b=nav.querySelector('[data-tab="'+name+'"]');
@@ -62,5 +64,33 @@ const FitNav=(()=>{
       case "settings":return renderAdminSettings();
     }
   }
-  return {menu,locked,open,toggle};
+  function canRefresh(root){
+    return STATE.user?.isAdmin&&!document.hidden&&root.style.display==="block"&&!root.inert
+      &&!document.querySelector("dialog[open]")&&!root.querySelector("details[open],input:focus,textarea:focus,select:focus");
+  }
+  async function refresh(){
+    const user=STATE.user,tab=nav.querySelector(".admin-tab.active")?.dataset.tab;
+    if(checking||!user?.isAdmin||!["dashboard","students","review","records","stepfit"].includes(tab))return;
+    const root=document.getElementById("admin-"+(tab==="review"?"records":tab));
+    if(!canRefresh(root))return;
+    checking=true;
+    try{
+      // After a successful refresh, skip answer sheets until a record changes.
+      let version=null;
+      try{
+        const rows=await WordReview.pages("select=id,date,correct,wrong,step:wrong_words->0->>revision,quiz:wrong_words->0->>wfRevision&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*");
+        version=JSON.stringify([tab,Activity.day(new Date()),rows]);
+      }catch{} // A full read can still recover individual books.
+      if(user!==STATE.user||!canRefresh(root)||tab!==nav.querySelector(".admin-tab.active")?.dataset.tab)return;
+      if(version&&version===stamp&&!root.querySelector("[data-stale],[data-retry]"))return;
+      const ok=await (tab==="stepfit"?StepFit.admin(true):
+        tab==="review"||tab==="records"?LearningHistory.open(true,{},true):FitAdmin.dashboard(true,tab==="students"));
+      if(user===STATE.user&&canRefresh(root))stamp=ok?version:null;
+    }finally{checking=false;}
+  }
+  setInterval(refresh,30000);
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("online",refresh);
+  function reset(){stamp=null;toggle(false);}
+  return {menu,locked,open,toggle,canRefresh,reset};
 })();

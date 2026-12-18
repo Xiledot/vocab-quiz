@@ -91,6 +91,11 @@ const StepFit = (() => {
       }catch(e){showToast(e.message);}
     });
   }
+  StepStore.onConflict=id=>{
+    if(db?.course.id!==id||!root.classList.contains("active"))return;
+    shelf(); // Stop timers and retire the stale form before the next read.
+    openBook(id);
+  };
   function logs(){
     return Object.values(db.logs).filter(l=>l.student===STATE.user.code).sort((a,b)=>b.updated-a.updated);
   }

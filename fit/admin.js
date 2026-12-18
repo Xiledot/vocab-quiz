@@ -19,20 +19,25 @@ const FitAdmin=(()=>{
     }catch{loaded=false;showToast("반 정보를 불러오지 못했어요.");}
   }
   function reset(){
-    serial++;groups.clear();last.clear();chosen.clear();filter="";loaded=false;
+    serial++;loading=partial=false;groups.clear();last.clear();chosen.clear();filter="";loaded=false;
     dlg.close();dlg.replaceChildren();root.replaceChildren();dash.replaceChildren();draft=null;
   }
   function recent(s){
     const e=last.get(s.code);
-    return e?`<strong>${h(e.title)}</strong><small>${h(label(e))}　${score(e)}　${date(e)}</small>`:"기록 없음";
+    return e?`<strong>${h(e.title)}</strong><small>${h(label(e))}　${score(e)}　${date(e)}</small>`:partial?"미확인":"기록 없음";
   }
-  async function dashboard(){
+  let loading=false,partial=false;
+  async function dashboard(quiet=false,forRoster=false){
+    const target=forRoster?root:dash;
+    if(quiet&&(loading||!FitNav.canRefresh(target)))return;
+    loading=true;
     const active=++serial;
-    dash.innerHTML='<div class="lh-empty">오늘의 학습 현황을 불러오고 있어요.</div>';
+    if(!quiet)dash.innerHTML='<div class="lh-empty">오늘의 학습 현황을 불러오고 있어요.</div>';
     try{
-      const [data,db]=await Promise.all([WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),StepStore.loadAll()]);
-      if(active!==serial||!STATE.user?.isAdmin)return;
-      const events=[...data.filter(r=>!WordReview.hidden(r.id)||String(r.id).startsWith("-wf1-practice-")).map(A.word),...A.workbook(db)];
+      const next=await LearningHistory.snapshot();
+      if(active!==serial||!STATE.user?.isAdmin||(quiet&&!FitNav.canRefresh(target)))return;
+      const {events}=next;
+      partial=next.partial;
       const known=new Map(STATE.students.map(s=>[s.code,s]));
       const valid=events.filter(e=>known.has(e.code));
       const attempts=valid.filter(e=>!e.practice);
@@ -44,18 +49,31 @@ const FitAdmin=(()=>{
       for(const e of A.group(attempts))if(!last.has(e.code))last.set(e.code,e);
       const inactive=STATE.students.filter(s=>!done.has(s.code)).sort((a,b)=>(last.get(a.code)?.at||0)-(last.get(b.code)?.at||0));
       $("fit-pending").textContent=pending.length||"";
-      const stats=[["roster","전체 학생",STATE.students.length],["active","오늘 학습",done.size],["empty","오늘 기록 없음",inactive.length],["review","참작 대기",pending.length]];
+      const stats=[["roster","전체 학생",STATE.students.length],["active","오늘 학습",done.size],["empty",partial?"오늘 미확인":"오늘 기록 없음",inactive.length],["review","참작 대기",pending.length]];
       dash.innerHTML=`<div class="fit-head"><h2>${new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})}</h2><div>${btn("refresh","새로고침")}${btn("register","학생 등록")}${btn("new","단어장 등록")}${primary("worksheets","워크시트 제작")}</div></div>
+      ${partial?'<p data-retry role="status">일부 기록을 불러오지 못해 확인된 기록만 표시합니다.</p>':""}
       <div class="fit-stats">${stats.map(([k,t,n])=>`<button data-manage="${k}"><span>${t}</span><b>${n}</b></button>`).join("")}</div>
       <section class="fit-panel"><div class="fit-head"><h3>최근 학습</h3>${btn("records","전체 보기")}</div>
       ${daily.length?'<div class="fit-recent fit-cols"><span>학생</span><span>학습 범위</span><span>유형</span><span>최초 → 최종</span><span>소요 시간</span><span>제출</span></div>':""}
       ${daily.slice(0,8).map(e=>`<button class="fit-recent" data-manage="person" data-v="${h(e.code)}"><b>${h(known.get(e.code).name)}</b><span>${h(e.title)}</span><span>${h(label(e))}</span><strong>${score(e)}</strong><span>${Number.isFinite(e.elapsed)?formatMasteryDuration(e.elapsed):"—"}</span><time>${A.time(e.at)}</time></button>`).join("")||'<div class="lh-empty">오늘 제출된 기록이 없어요.</div>'}</section>
       <div class="fit-split"><section class="fit-panel"><div class="fit-head"><h3>참작 대기</h3>${btn("review","검토하기")}</div>
         ${pending.slice(0,6).map(({e,c})=>`<button class="fit-mini" data-manage="review"><b>${h(known.get(e.code)?.name||"이전 학생")}</b><span>${h(c.word)}</span><small>${date(e)}</small></button>`).join("")||'<div class="lh-empty">검토할 답안이 없어요.</div>'}</section>
-        <section class="fit-panel"><div class="fit-head"><h3>오늘 기록이 없는 학생</h3>${btn("empty","전체 보기")}</div>
-        ${inactive.slice(0,6).map(s=>`<button class="fit-mini" data-manage="person" data-v="${h(s.code)}"><b>${h(s.name)}</b><small>${last.has(s.code)?"최근 "+date(last.get(s.code)):"아직 기록 없음"}</small></button>`).join("")||'<div class="lh-empty">모두 학습했어요.</div>'}</section></div>`;
-      if($("fit-roster"))list();
-    }catch(e){console.error(e);dash.innerHTML='학습 기록을 모두 불러오지 못했어요. '+btn("refresh","다시 시도");}
+        <section class="fit-panel"><div class="fit-head"><h3>${partial?"오늘 기록 미확인":"오늘 기록이 없는 학생"}</h3>${btn("empty","전체 보기")}</div>
+        ${inactive.slice(0,6).map(s=>`<button class="fit-mini" data-manage="person" data-v="${h(s.code)}"><b>${h(s.name)}</b><small>${last.has(s.code)?"최근 "+date(last.get(s.code)):partial?"미확인":"아직 기록 없음"}</small></button>`).join("")||'<div class="lh-empty">모두 학습했어요.</div>'}</section></div>`;
+      if(forRoster&&$("fit-roster")){
+        root.querySelectorAll("[data-recent]").forEach(el=>{
+          const s=student(el.dataset.recent);
+          if(s)el.innerHTML=recent(s);
+        });
+      }else if(!quiet&&$("fit-roster"))list();
+      return !partial;
+    }catch(e){
+      if(active!==serial)return;
+      console.error(e);
+      if(quiet&&dash.querySelector(".fit-stats")){
+        if(!dash.querySelector("[data-stale]"))dash.insertAdjacentHTML("afterbegin",'<p data-stale role="status">갱신하지 못해 이전 기록을 표시합니다.</p>');
+      }else dash.innerHTML='<div data-retry>학습 기록을 불러오지 못했어요. '+btn("refresh","다시 시도")+'</div>';
+    }finally{if(active===serial)loading=false;}
   }
   function students(arg){
     chosen.clear();
@@ -85,7 +103,7 @@ const FitAdmin=(()=>{
       <label><input type="checkbox" data-pupil="${h(s.code)}" aria-label="${h(s.name)} 선택" ${chosen.has(s.code)?"checked":""}></label>
       <button data-manage="person" data-v="${h(s.code)}"><b>${h(s.name)} ›</b><small>${h(s.code.slice(-4))}</small></button>
       <span>${h(groups.get(s.code)||"미지정")}</span><span>${s.allowedWs===null?"전체 허용":s.allowedWs.length?s.allowedWs.length+"개":"미배정"}</span>
-      <div>${recent(s)}</div><div>${btn("assign","배정",s.code)}${btn("profile","정보",s.code)}</div></div>`).join("")||'<div class="lh-empty">해당하는 학생이 없어요.</div>';
+      <div data-recent="${h(s.code)}">${recent(s)}</div><div>${btn("assign","배정",s.code)}${btn("profile","정보",s.code)}</div></div>`).join("")||'<div class="lh-empty">해당하는 학생이 없어요.</div>';
     $("fit-roster").onchange=e=>{const c=e.target.dataset.pupil;if(c){e.target.checked?chosen.add(c):chosen.delete(c);count();}};
     count();
   }

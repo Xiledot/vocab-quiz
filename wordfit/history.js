@@ -15,7 +15,9 @@ const LearningHistory=(()=>{
   const select=(name,label,list)=>`<select aria-label="${label}" data-filter="${name}">${["",...list].map(v=>
     `<option value="${v}" ${f[name]===v?"selected":""}>${v==="WORD FIT"?"단어장 학습":v==="STEP FIT"?"단어 워크북":v||label}</option>`).join("")}</select>`;
   let token=0,db,rows,events,people,registered,f,tab,page,status,query,month,selected,claims,shown,beforePerson;
+  let loading=false,partial=false;
   function reset(){
+    loading=partial=false;
     token++;
     root.replaceChildren();
     root.inert=false;
@@ -27,36 +29,60 @@ const LearningHistory=(()=>{
     Object.assign(f,{kind,from,to});
     selected="";month=(to||A.day(new Date())).slice(0,7);
   }
-  function collect(){
-    events=[...rows.map(A.word),...A.workbook(db)].sort((a,b)=>b.at-a.at);
+  function collect(next=[...rows.map(A.word),...A.workbook(db)]){
+    events=next.sort((a,b)=>b.at-a.at);
+    document.getElementById("fit-pending").textContent=pending(events)||"";
     people=new Map(STATE.students.map(s=>[String(s.code),s.name]));
     registered=new Set(people.keys());
     for(const r of rows)if(!people.has(String(r.student_code)))people.set(String(r.student_code),r.student_name||"이전 학생");
   }
-  async function open(keep=false,args={}){
-    if(!STATE.user?.isAdmin)return;
+  // One unavailable workbook or malformed record must not hide the other results.
+  async function snapshot(){
+    const [words,books]=await Promise.allSettled([
+      WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*",true),
+      StepStore.loadAll()
+    ]);
+    const data=words.value||[],step=books.value||[],unique=new Map();
+    if(words.status==="rejected"&&!step.length)throw Error("학습 기록 조회 실패");
+    let partial=words.status==="rejected"||!!data.partial||step.length!==StepBooks.list.length||step.some(d=>d.partial);
+    for(const row of data){
+      if(!row?.id){partial=true;continue;}
+      if(WordReview.hidden(row.id)&&!String(row.id).startsWith("-wf1-practice-"))continue;
+      try{
+        const event=A.word(row);
+        if(event.wrong.some(w=>!w?.word)||event.claims.some(w=>!w.word)){partial=true;continue;}
+        unique.set(row.id,{row,event});
+      }catch{partial=true;}
+    }
+    const valid=[...unique.values()];
+    return {rows:valid.map(x=>x.row),db:step,events:[...valid.map(x=>x.event),...A.workbook(step)],partial};
+  }
+  async function open(keep=false,args={},quiet=false){
+    if(!STATE.user?.isAdmin||(quiet&&(loading||!FitNav.canRefresh(root))))return;
     if(!keep||!f){
       reset();
       f={program:"",type:"",code:""};period(args.code||args.review?"all":"today");
       f.code=args.code||"";f.review=args.review;f.queue="pending";status=args.status||"all";
     }
     const id=++token;
-    root.innerHTML='<div class="lh-empty" role="status">학습 기록을 불러오는 중…</div>';
+    loading=true;
+    if(!quiet)root.innerHTML='<div class="lh-empty" role="status">학습 기록을 불러오는 중…</div>';
     try{
-      const [data,step]=await Promise.all([
-        WordReview.pages("select=*&id=not.like.-sf1-*&id=not.like.-wf1-extra-*&id=not.like.-wf1-class-*"),
-        StepStore.loadAll()
-      ]);
-      if(id!==token||!STATE.user?.isAdmin)return;
-      rows=[...new Map(data.filter(r=>!WordReview.hidden(r.id)||String(r.id).startsWith("-wf1-practice-")).map(r=>[r.id,r])).values()];
-      db=step;
-      collect();
+      const next=await snapshot();
+      if(id!==token||!STATE.user?.isAdmin||(quiet&&!FitNav.canRefresh(root)))return;
+      ({rows,db,partial}=next);
+      collect(next.events);
       if(!people.has(f.code))f.code="";
+      if(quiet&&["today","yesterday","week","month"].includes(f.kind)&&A.range(f.kind)[1]!==f.to)period(f.kind);
       draw();
+      return !partial;
     }catch(err){
-      if(id===token)root.innerHTML=empty("기록을 모두 불러오지 못했어요. 연결을 확인하고 다시 시도하세요.")+btn("refresh","다시 불러오기");
+      if(id!==token)return;
+      if(quiet&&root.querySelector("#lh-body")){
+        if(!root.querySelector("[data-stale]"))root.insertAdjacentHTML("afterbegin",'<p data-stale role="status">갱신하지 못해 이전 기록을 표시합니다.</p>');
+      }else root.innerHTML='<div data-retry>'+empty("기록을 불러오지 못했어요.")+btn("refresh","다시 불러오기")+'</div>';
       console.error(err);
-    }
+    }finally{if(id===token)loading=false;}
   }
   function toolbar(){
     if(f.review)return `<div class="lh-head"><h2>참작 관리</h2>${btn("refresh","새로고침")}</div>
@@ -93,7 +119,7 @@ const LearningHistory=(()=>{
   function draw(){
     if(!STATE.user?.isAdmin)return;
     claims=[];
-    root.innerHTML=toolbar()+'<div id="lh-body"></div>';
+    root.innerHTML=toolbar()+(partial?'<p data-retry role="status">일부 기록을 불러오지 못해 확인된 기록만 표시합니다.</p>':'')+'<div id="lh-body"></div>';
     body();
   }
   function body(){
@@ -145,7 +171,7 @@ const LearningHistory=(()=>{
         <input id="lh-query" type="search" aria-label="학생 이름 또는 코드 검색" placeholder="학생 이름 또는 코드 검색" value="${esc(query)}"></div>
         <div id="lh-rows"></div>`;
     }
-    area.querySelector("#lh-student-stats").innerHTML=stats([["all","전체 학생",students.length],["active","기록 있음",active],["empty","기록 없음",students.length-active],["pending","참작 검토 대기",pending(students.flatMap(s=>s.data))]]);
+    area.querySelector("#lh-student-stats").innerHTML=stats([["all","전체 학생",students.length],["active","기록 있음",active],["empty",partial?"미확인":"기록 없음",students.length-active],["pending","참작 검토 대기",pending(students.flatMap(s=>s.data))]]);
     area.querySelector("h3").innerHTML=`${status==="pending"?"참작 검토":"학생별 현황"} <small>${list.length}명</small>`;
     area.querySelector("#lh-rows").innerHTML=status==="pending"?reviewList(shown,true):`<div class="lh-panel">
         <div class="lh-grid lh-labels"><span>학생</span><span>최근 학습 범위</span><span>유형</span><span>최초</span><span>최종</span><span>소요 시간</span><span>참작 대기</span></div>
@@ -158,7 +184,7 @@ const LearningHistory=(()=>{
       ${e?`<span><strong>${esc(e.title)}</strong><small>${when(e)}${records.length>1?"　외 "+(records.length-1)+"건":""}</small></span>
       <span>${tag(e)}<small>${esc(e.form)}</small></span>
       <span data-label="최초">${A.score(e.first,e.total)}</span><span data-label="최종">${A.score(e.last,e.total)}</span>
-      <span data-label="소요">${clock(e.elapsed)}</span>`:'<span class="lh-none">기록 없음</span>'}
+      <span data-label="소요">${clock(e.elapsed)}</span>`:`<span class="lh-none">${partial?"미확인":"기록 없음"}</span>`}
       <span class="${wait?"lh-wait":""}" data-label="참작">${wait?wait+"건":"—"}</span></button>`;
   }
   function tag(e){return `<b class="lh-tag ${e.program==="STEP FIT"?"lh-step":""}">${e.program==="STEP FIT"?"단어 워크북":"단어장 학습"}</b>`;}
@@ -220,9 +246,9 @@ const LearningHistory=(()=>{
       const list=source.extras[w.item]||[];
       if(!list.some(v=>StepRules.clean(v)===StepRules.clean(answer)))next.extras[w.item]=[...list,answer];
     }
-    await StepStore.teacher(next);
+    const saved=await StepStore.teacher(next,source);
     Object.assign(source,next);
-    return true;
+    return saved?"saved":"changed";
   }
   function copy(){
     const lines=[...shown].sort((a,b)=>b.at-a.at).map(e=>
@@ -245,13 +271,18 @@ const LearningHistory=(()=>{
     if(act==="copy")return copy();
     if(act==="dates")return b.closest("form").requestSubmit();
     if(act==="decide"){
-      const id=token;
+      const id=++token;
+      loading=false;
       root.inert=true;
       try{
-        if(await decide(claims[b.parentElement.dataset.index],val)&&id===token){
-          collect();body();FitAdmin.dashboard();showToast("검토 결과를 저장했어요.");
+        const result=await decide(claims[b.parentElement.dataset.index],val);
+        if(result&&id===token){
+          if(result==="removed"){root.inert=false;return open(true);}
+          collect();body();
+          if(result==="saved")showToast("검토 결과를 저장했어요.");
+          if(result==="changed")showToast("다른 검토 결과가 먼저 저장돼 최신 내용을 표시했어요.");
         }
-      }catch{showToast("저장하지 못했어요. 새로고침 후 다시 확인해 주세요.");}
+      }catch{if(id===token)showToast("저장 여부를 확인하지 못했어요. 다시 시도해 주세요.");}
       finally{if(id===token)root.inert=false;}
       return;
     }
@@ -313,5 +344,5 @@ const LearningHistory=(()=>{
     body();
   });
   reset();
-  return {open,reset};
+  return {open,reset,snapshot};
 })();

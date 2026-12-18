@@ -17,10 +17,11 @@ const WordReview=(()=>{
     const claims=list[0]?.wf,metrics=list[0]?.wfMetrics;
     return {metrics,claims:Array.isArray(claims)?claims:[],wrongWords:Array.isArray(claims)||metrics?list.slice(1):list};
   }
-  async function pages(query){
+  async function pages(query,allowPartial=false){
     const rows=[];
     for(let offset=0;;offset+=200){
       const batch=await sbGet("records",query+"&order=id.desc&limit=200&offset="+offset);
+      if(!batch&&allowPartial&&rows.length){rows.partial=true;return rows;}
       if(!batch)throw Error("참작 기록을 불러오지 못했어요.");
       rows.push(...batch);
       if(CONFIG.DEMO_MODE||batch.length<200)return rows;
@@ -78,13 +79,16 @@ const WordReview=(()=>{
       const word=[...rec.wrongWords,...rec.claims||[]].find(w=>w.index===i);
       const y=window.scrollY;
       await withBusy("참작 저장 중…",async()=>{
+        let current;
         if(!CONFIG.DEMO_MODE){
-          const fresh=await sbGet("records","select=wrong_words&id=eq."+encodeURIComponent(rec.id));
-          if(!fresh||fresh[0]?.wrong_words?.[0]?.wf?.some(c=>c.decision)){
+          const fresh=await sbGet("records","select=*&id=eq."+encodeURIComponent(rec.id));
+          current=fresh?.[0];
+          if(!current||current.student_code!==STATE.user?.code||unpack(current).claims.some(c=>c.decision)
+            ||JSON.stringify(unpack(current).claims.map(identity))!==JSON.stringify((rec.claims||[]).map(identity))){
             showToast("선생님 검토 여부를 확인한 후 다시 시도하세요.");return;
           }
         }
-        if(!await saveRecord(next)){showToast("저장에 실패했어요. 다시 시도하세요.");return;}
+        if(!await saveRecord(next,current)){showToast("저장에 실패했어요. 다시 시도하세요.");return;}
         Object.assign(rec,next);
         const state=typing?STATE.crazy:STATE.quiz;
         state.correct=next.correct;
@@ -110,6 +114,7 @@ const WordReview=(()=>{
     }
     if(!ok)showToast("오답 단어장 동기화에 실패했어요.");
     if(mine)await loadWrongWords(true);
+    return ok;
   }
 
   async function savePractice(name,claims){
@@ -216,43 +221,65 @@ const WordReview=(()=>{
       if(await decide(adminRows[row],claim,btn.dataset.decision))drawAdmin();
     });
   }
+  const identity=w=>[w.index,w.word,w.meaning,w.attempt,w.mode,w.lecture];
+  // Old records have no revision. The first writer claims that version atomically.
+  async function patch(current,changes){
+    if(CONFIG.DEMO_MODE)return sbPatch("records",{id:current.id},changes);
+    const revision=current.wrong_words?.[0]?.wfRevision;
+    const meta=changes.wrong_words[0];
+    if(meta?.wf||meta?.wfMetrics)meta.wfRevision=crypto.randomUUID();
+    const query="id=eq."+encodeURIComponent(current.id)+"&correct=eq."+Number(current.correct)
+      +"&wrong_words->0->>wfRevision="+(revision?"eq."+encodeURIComponent(revision):"is.null");
+    const res=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/records?select=id&"+query,{
+      method:"PATCH",headers:{apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_KEY,
+        "Content-Type":"application/json",Prefer:"return=representation"},
+      body:JSON.stringify(changes)
+    });
+    if(!res.ok)throw Error("검토 저장 실패");
+    return (await res.json())[0]?.id===current.id;
+  }
   async function decide(saved,claim,decision){
-      if(!STATE.user?.isAdmin||!["accept","add","reject"].includes(decision))return;
-      let done=false;
-      const rec=unpack(structuredClone(saved)), w=rec.claims[claim];
-      if(w.decision)return;
-      const practice=String(saved.id).startsWith(pendingId);
-      if(decision==="reject"&&!confirm("오답 처리하고 학생의 오답 단어장에 넣을까요?"))return;
-      const value=decision==="add"?prompt("같은 단어와 뜻에 추가할 정답을 확인하세요.",w.attempt)?.trim():"";
-      if(decision==="add"&&!normalizeCrazyMeaning(value))return;
-      await withBusy("검토 저장 중…",async()=>{
-        const fresh=await sbGet("records","select=id,wrong_words&id=eq."+encodeURIComponent(saved.id));
-        const current=fresh?.find(r=>r.id===saved.id);
-        if(!current||JSON.stringify(current.wrong_words)!==JSON.stringify(saved.wrong_words)){
-          showToast("기록이 변경됐어요. 새로고침 후 다시 확인하세요.");return;
-        }
-        if(decision==="add"){
-          const id=extraId+await pronunciationId(key(w)+normalizeCrazyMeaning(value));
-          const ok=await sbPost("records",{id,student_code:"WORD-FIT",student_name:"WORD FIT",set_name:"WORD FIT · 추가 정답",
-            total:0,correct:0,wrong:0,date:new Date().toISOString(),wrong_words:[{word:w.word,meaning:w.meaning,attempt:value}]},true);
-          if(!ok){showToast("정답을 저장할 수 없어요.");return;}
+    const user=STATE.user,original=unpack(saved).claims[claim];
+    if(!user?.isAdmin||!original||original.decision||!["accept","add","reject"].includes(decision))return;
+    const practice=String(saved.id).startsWith(pendingId);
+    if(decision==="reject"&&!confirm("오답 처리하고 학생의 오답 단어장에 넣을까요?"))return;
+    const value=decision==="add"?prompt("같은 단어와 뜻에 추가할 정답을 확인하세요.",original.attempt)?.trim():"";
+    if(decision==="add"&&!normalizeCrazyMeaning(value))return;
+    return withBusy("검토 저장 중…",async()=>{
+      for(let attempt=0;attempt<=3;attempt++){
+        const fresh=await sbGet("records","select=*&id=eq."+encodeURIComponent(saved.id));
+        if(user!==STATE.user)return;
+        if(!fresh)throw Error("검토 조회 실패");
+        const current=fresh.find(r=>r.id===saved.id);
+        if(!current)return "removed";
+        const rec=unpack(structuredClone(current));
+        const w=rec.claims.find(c=>JSON.stringify(identity(c))===JSON.stringify(identity(original)));
+        if(!w||w.decision||attempt===3){
+          Object.assign(saved,current);
+          return "changed";
         }
         w.decision=decision;
         const changes={};
         if(decision==="reject"){
           w.credited=false;
           rec.wrongWords.push({...w});
-          changes.correct=Math.max(0,saved.correct-1);
-          changes.wrong=saved.total-changes.correct;
-          if(!practice&&/^\[(?:정규 )?학습/.test(saved.set_name))changes.set_name=saved.set_name.replace(/최종 점검 \d+\//,"최종 점검 "+changes.correct+"/");
+          changes.correct=Math.max(0,current.correct-1);
+          changes.wrong=current.total-changes.correct;
+          if(!practice&&/^\[(?:정규 )?학습/.test(current.set_name))changes.set_name=current.set_name.replace(/최종 점검 \d+\//,"최종 점검 "+changes.correct+"/");
         }
         changes.wrong_words=pack(rec);
-        if(!await sbPatch("records",{id:saved.id},changes)){showToast("저장에 실패했어요.");return;}
-        Object.assign(saved,changes);
-        if(decision==="reject")await updateWrong(saved.student_code,w,false);
-        done=true;
-      });
-      return done;
+        if(!await patch(current,changes))continue;
+        Object.assign(saved,current,changes);
+        if(decision==="add"){
+          const id=extraId+await pronunciationId(key(w)+normalizeCrazyMeaning(value));
+          const ok=await sbPost("records",{id,student_code:"WORD-FIT",student_name:"WORD FIT",set_name:"WORD FIT · 추가 정답",
+            total:0,correct:0,wrong:0,date:new Date().toISOString(),wrong_words:[{word:w.word,meaning:w.meaning,attempt:value}]},true);
+          if(!ok){showToast("참작은 저장됐지만 추가 정답 등록에 실패했어요.");return "partial";}
+        }
+        if(decision==="reject"&&!await updateWrong(saved.student_code,w,false))return "partial";
+        return "saved";
+      }
+    });
   }
-  return {hidden,pack,unpack,pages,decide,item,loadExtras,isRight,isExtra,gradeCards,bindResult,practiceButton,practice,beginCheck,finalReview,admin};
+  return {hidden,pack,unpack,pages,decide,patch,item,loadExtras,isRight,isExtra,gradeCards,bindResult,practiceButton,practice,beginCheck,finalReview,admin};
 })();
