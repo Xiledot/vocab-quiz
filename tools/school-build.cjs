@@ -20,7 +20,6 @@ module.exports=function build(html){
     .replace("curTrack().step5.activeSet","1")
     .replace(/.*getElementById\('btn-demo-complete'\).*/,"");
   const pre=excerpt("function renderHomeForDevice","function toggleDemoPass1Complete")
-    .replace("passageCard + summaryCard", "'<section class=\"sq-card easy\">'+data.easy+'</section>' + passageCard + summaryCard")
     .replace("STEP 1 해석 잡기 시작하기 →","다음 단계")
     .replace(/<p [^>]*>💡 모르는 영어[^<]*<\/p>/,"");
   return [

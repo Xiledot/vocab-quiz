@@ -113,3 +113,25 @@ test("only complete rounds enter review and a retry leaves the first result inta
   assert.equal(flow.begin(complete,"variant",6,bank,15000),undefined);
   assert.deepEqual(flow.active(flow.begin(complete,"original",6,bank,15000)).ids,["q7"]);
 });
+
+test("PRE-STEP uses each track's reading example in both layouts and skips absent text",()=>{
+  const runtime=fs.readFileSync(require.resolve("./school-run.js"),"utf8");
+  const cards=[];
+  const context={
+    schoolBank:()=>({}),resizeDrawCanvas(){},document:{addEventListener(){},createElement:()=>({}),
+      getElementById:id=>({prepend:card=>cards.push([id,card.textContent])})},
+    window:{addEventListener(){}},appState:{},renderPreStepForDevice(){cards.length=0;},
+    READING:{original:{easy:"구름 예시"},variant:{easy:"해류 예시"}}
+  };
+  const draw=vm.runInNewContext(runtime+"\nrenderReading",context);
+  for(const id of ["mobile-content","tablet-content"]){
+    for(const track of ["original","variant"]){
+      context.appState.track=track;
+      draw(id,id==="mobile-content");
+      assert.deepEqual(cards,[[id,context.READING[track].easy]]);
+    }
+  }
+  context.READING.variant={};
+  draw("tablet-content",false);
+  assert.equal(cards.length,0);
+});

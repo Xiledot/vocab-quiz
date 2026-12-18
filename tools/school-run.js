@@ -140,6 +140,15 @@ function reviewPanel(){
   });
   return html;
 }
+function renderReading(id,mobile){
+  renderPreStepForDevice(id,mobile);
+  const intro=READING[appState.track]?.easy;
+  if(typeof intro!=="string"||!intro.trim())return;
+  const card=document.createElement("section");
+  card.className="sq-card easy";
+  card.textContent=intro;
+  byId(id).prepend(card);
+}
 function renderAll(){
   if(!db)return;
   const step=appState.activeStep,run=running();
@@ -159,7 +168,7 @@ function renderAll(){
   for(const mode of ["tablet","mobile"]){
     const mobile=mode==="mobile",id=mode+"-content",get=s=>byId(mode+"-"+s);
     if(step===0)renderHomeForDevice(id,mobile);
-    else if(step==="pre")renderPreStepForDevice(id,mobile);
+    else if(step==="pre")renderReading(id,mobile);
     else{
       byId(id).innerHTML=content;
       const phase=get("phase-badge");
