@@ -2322,6 +2322,7 @@ body {
 
   <div id="sf-screen" class="screen sf"></div>
   <dialog id="sf-sheet" class="sf"></dialog>
+  <dialog id="fit-listening-panel" aria-label="듣기 학습"></dialog>
   <dialog id="fit-school-panel" aria-label="내신 학습">
     <header><button type="button">‹ FIT 홈</button><b>내신 학습</b></header>
   </dialog>
@@ -3334,10 +3335,14 @@ async function doLogin(code) {
     };
 
     document.getElementById("home-user-badge").textContent = found.name;
-    const openSchool = await FitSchool.prepare(STATE.user,code,verified);
+    const [openSchool,openListening] = await Promise.all([
+      FitSchool.prepare(STATE.user,code,verified),
+      FitListening.prepare(STATE.user,code,verified).catch(()=>false)
+    ]);
     if (window.StepFit) StepFit.menu();
     else showScreen("home-screen");
     if (openSchool) FitSchool.open();
+    else if (openListening) FitListening.open();
 
     await Promise.all([
       loadWordsets(true),
@@ -3350,6 +3355,7 @@ async function doLogin(code) {
 }
 
 function doLogout() {
+  FitListening.reset();
   FitSchool.reset();
   LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.reset();
   window.StepFit?.reset();
@@ -7965,6 +7971,7 @@ function initPwaSupport() {
 <script src="./fit/core.js"></script>
 <script src="./fit/materials.js"></script>
 <script src="./fit/school.js"></script>
+<script src="./fit/listening.js"></script>
 <script src="./fit/nav.js"></script>
 <script src="./fit/admin.js"></script>
 <script src="./fit/books.js"></script>
