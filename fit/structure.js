@@ -1,19 +1,17 @@
-// Isolated sentence structure analyzer module. Access is restricted to the verified test account (0202).
+// Isolated sentence structure analyzer module. Available to all logged-in students.
 // Per-student progress syncs to Supabase `records` under `-sf1-book-structure-v1-*` (isolated from WordFit/StepFit).
 const FitStructure=(()=>{
   const panel=document.getElementById("fit-structure-panel"),route="#structure";
   const REMOTE_PREFIX="-sf1-book-structure-v1-";
   let owner=null,active=null;
-  const allowed=()=>!!owner&&owner===STATE.user&&!owner.isAdmin&&!CONFIG.DEMO_MODE;
+  const allowed=()=>!!owner&&owner===STATE.user&&!owner.isAdmin;
   const current=s=>s===active&&allowed()&&s.owner===owner;
 
   async function prepare(user,code,verified){
     const requested=location.hash===route;
     if(requested)history.replaceState(null,"",location.pathname+location.search);
     owner=null;
-    if(!verified||CONFIG.DEMO_MODE||!user||user.isAdmin||user.code!==code)return false;
-    // Same complete test identity verification as FitListening / FitSchool / FitGrammar (0202 only).
-    if(await pronunciationId("school/student/"+code)!=="06118ade51d65d3588e4"||user!==STATE.user)return false;
+    if((!verified&&!CONFIG.DEMO_MODE)||!user||user.isAdmin||user!==STATE.user)return false;
     owner=user;
     return requested;
   }
