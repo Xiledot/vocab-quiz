@@ -16,6 +16,9 @@ test("FIT-TEXT sample converts cleanly into a valid FIT-1 document with base dic
   assert.equal(docs.length, 1);
   assert.ok(autoWords.length > 0);
   assert.deepEqual(D.validate(docs[0]), { errors: [], warnings: [] });
+  assert.equal(docs[0].original.sentences[0].literal[0].base, "꾸준한 연습");
+  assert.equal(docs[0].original.sentences[0].literal[0].answer, "꾸준한 연습은");
+  assert.equal(docs[0].original.sentences[0].natural[0].base, "꾸준히 연습하다");
   assert.equal(docs[0].original.grammar[1].fields.length, 2);
   assert.deepEqual(docs[0].original.content[3].fields[0].options, ["①", "②"]);
   assert.equal(docs[0].original.content[1].fields[0].shuffle, false);
