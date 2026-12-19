@@ -9,13 +9,14 @@
 </head>
 <body>
 <div id="st-app">
-  <div class="guard-wrap">
+  <div class="guard-wrap" id="st-guard" hidden>
     <div class="guard-card">
       <h1>🔒 FIT 구조 학습</h1>
-      <p>FIT 메인 화면에서 허용된 계정으로 로그인한 뒤 이용해 주세요.</p>
+      <p>FIT 메인 화면에서 로그인한 뒤 이용해 주세요.</p>
     </div>
   </div>
 </div>
+<script>if(window.self===window.top){var g=document.getElementById("st-guard");if(g)g.hidden=false;}</script>
 <!-- FIT_STRUCTURE_SCRIPT -->
 </body>
 </html>

@@ -9,13 +9,14 @@
 </head>
 <body>
 <div id="gr-app">
-  <div class="guard-wrap">
+  <div class="guard-wrap" id="gr-guard" hidden>
     <div class="guard-card">
       <h1>🔒 FIT 어법 학습</h1>
       <p>FIT 메인 화면에서 허용된 계정으로 로그인한 뒤 이용해 주세요.</p>
     </div>
   </div>
 </div>
+<script>if(window.self===window.top){var g=document.getElementById("gr-guard");if(g)g.hidden=false;}</script>
 <!-- FIT_GRAMMAR_SCRIPT -->
 </body>
 </html>
