@@ -343,9 +343,10 @@ const SchoolConvert = (() => {
   }
 
   function parseWritingToken(part) {
-    const m = part.match(/^\[([\s\S]+)\]$/);
+    const m = part.match(/^\[([\s\S]+)\]([.,!?;:]*)$/);
     if (!m || !/[\/|:]/.test(m[1])) return part;
     const inner = m[1].trim();
+    const trail = m[2] || "";
     let base = "", optText = inner;
     const colon = inner.indexOf(":");
     if (colon > 0) {
@@ -353,8 +354,11 @@ const SchoolConvert = (() => {
       optText = inner.slice(colon + 1).trim();
     }
     const { options, answer } = parseOptionsList(splitSlash(optText));
+    const addTrail = s => (trail && s && !s.endsWith(trail) ? s + trail : s);
+    const finalOptions = options.map(addTrail);
+    const finalAnswer = addTrail(answer);
     if (!base && options.length) base = options[0].replace(/[.,!?;:]+$/, "");
-    return { base, options, answer };
+    return { base, options: finalOptions, answer: finalAnswer };
   }
 
   function parseWriting(body) {
@@ -497,13 +501,18 @@ const SchoolConvert = (() => {
     const meta = parseMeta(topSections.meta.join("\n"));
     const words = parseWords(topSections.words.join("\n"));
 
-    function buildTrack(rawMap) {
+    function buildTrack(rawMap, trackName) {
       const t = {};
       if (rawMap.easy) t.easy = rawMap.easy.join("\n").trim();
       if (rawMap.core) t.core = rawMap.core.join("\n").trim();
       if (rawMap.flow) t.flow = parseFlow(rawMap.flow.join("\n"));
       if (rawMap.sentences) t.sentences = parseSentences(rawMap.sentences.join("\n"));
-      if (rawMap.content) t.content = parseQuestions(rawMap.content.join("\n"), false);
+      const fullPassage = Array.isArray(t.sentences) ? t.sentences.map(s => s.en).filter(Boolean).join(" ") : "";
+      const expandFull = str => (fullPassage && str ? str.replace(/\{\{\s*전체\s*지문\s*\}\}/g, fullPassage) : str);
+      if (rawMap.content) {
+        t.content = parseQuestions(rawMap.content.join("\n"), false);
+        for (const q of t.content) if (q.stem) q.stem = expandFull(q.stem);
+      }
       if (rawMap.grammar) t.grammar = parseGrammar(rawMap.grammar.join("\n"));
       if (rawMap.writing) t.writing = parseWriting(rawMap.writing.join("\n"));
       if (rawMap.set1 || rawMap.set2) {
@@ -511,12 +520,30 @@ const SchoolConvert = (() => {
           rawMap.set1 ? parseQuestions(rawMap.set1.join("\n"), true) : [],
           rawMap.set2 ? parseQuestions(rawMap.set2.join("\n"), true) : []
         ];
+        for (const set of t.sets) {
+          for (const q of set) if (q.stem) q.stem = expandFull(q.stem);
+        }
+      }
+      // Check if any 1세트/2세트 question truncated the full passage
+      if (fullPassage.length >= 120 && Array.isArray(t.sets)) {
+        const label = trackName === "variant" ? "변형" : "원문";
+        t.sets.forEach((set, si) => {
+          (set || []).forEach((q, qi) => {
+            if (q.pairs?.length) return;
+            const enChars = (String(q.stem || "").match(/[A-Za-z]+/g) || []).join(" ").length;
+            const fullChars = (fullPassage.match(/[A-Za-z]+/g) || []).join(" ").length;
+            if (fullChars > 0 && enChars < fullChars * 0.72) {
+              warnings.push(`${label} ${si + 1}세트 ${qi + 1}번(${q.title})  지문이 전체 지문보다 짧아요(일부 발췌 여부 확인).`);
+            }
+          });
+        });
       }
       return t;
     }
 
-    const originalBuilt = sawOriginal ? buildTrack(tracks.original) : null;
-    const variantBuilt = sawVariant ? buildTrack(tracks.variant) : null;
+    const warnings = [];
+    const originalBuilt = sawOriginal ? buildTrack(tracks.original, "original") : null;
+    const variantBuilt = sawVariant ? buildTrack(tracks.variant, "variant") : null;
 
     // Collect English tokens from built content and auto-fill from baseDict
     const autoWords = [];
@@ -557,6 +584,33 @@ const SchoolConvert = (() => {
     harvest(originalBuilt);
     harvest(variantBuilt);
 
+    const lookupDict = key => {
+      if (Object.hasOwn(words, key)) return words[key];
+      if (Object.hasOwn(baseDict, key)) return baseDict[key];
+      if (baseDoc?.words && Object.hasOwn(baseDoc.words, key)) return baseDoc.words[key];
+      return "";
+    };
+    const deriveInflection = key => {
+      const candidates = [];
+      if (key.endsWith("ies") && key.length > 4) candidates.push(key.slice(0, -3) + "y");
+      if (key.endsWith("es") && key.length > 3) candidates.push(key.slice(0, -2));
+      if (key.endsWith("s") && !key.endsWith("ss") && key.length > 3) candidates.push(key.slice(0, -1));
+      if (key.endsWith("ied") && key.length > 4) candidates.push(key.slice(0, -3) + "y");
+      if (key.endsWith("ed") && key.length > 4) {
+        candidates.push(key.slice(0, -2), key.slice(0, -1));
+        if (key.length > 5 && key[key.length - 3] === key[key.length - 4]) candidates.push(key.slice(0, -3));
+      }
+      if (key.endsWith("ing") && key.length > 5) {
+        candidates.push(key.slice(0, -3), key.slice(0, -3) + "e");
+        if (key.length > 6 && key[key.length - 4] === key[key.length - 5]) candidates.push(key.slice(0, -4));
+      }
+      for (const c of candidates) {
+        const hit = lookupDict(c);
+        if (hit) return hit;
+      }
+      return "";
+    };
+
     const existingNorm = new Set(Object.keys(words).map(normWord));
     if (baseDoc?.words) {
       for (const k of Object.keys(baseDoc.words)) existingNorm.add(normWord(k));
@@ -566,9 +620,10 @@ const SchoolConvert = (() => {
       const stripped = String(txt).replace(/\([A-E]\)/g, " ");
       for (const m of stripped.matchAll(WORD_RE)) {
         const key = normWord(m[0]);
-        if (!key || existingNorm.has(key)) continue;
-        if (Object.hasOwn(baseDict, key) && VALID_WORD_RE.test(key)) {
-          words[key] = baseDict[key];
+        if (!key || existingNorm.has(key) || !VALID_WORD_RE.test(key)) continue;
+        const found = (Object.hasOwn(baseDict, key) && baseDict[key]) || deriveInflection(key);
+        if (found) {
+          words[key] = found;
           existingNorm.add(key);
           autoWords.push(key);
         }
@@ -587,7 +642,7 @@ const SchoolConvert = (() => {
       if (Object.keys(words).length) patch.words = words;
       if (originalBuilt && Object.keys(originalBuilt).length) patch.original = originalBuilt;
       if (variantBuilt && Object.keys(variantBuilt).length) patch.variant = variantBuilt;
-      return { doc: patch, autoWords };
+      return { doc: patch, autoWords, warnings };
     }
 
     const doc = {
@@ -601,7 +656,7 @@ const SchoolConvert = (() => {
       original: originalBuilt || {}
     };
     if (variantBuilt && Object.keys(variantBuilt).length) doc.variant = variantBuilt;
-    return { doc, autoWords };
+    return { doc, autoWords, warnings };
   }
 
   function parseText(src, opts = {}) {
@@ -614,35 +669,44 @@ const SchoolConvert = (() => {
       .filter(Boolean);
     const docs = [];
     const autoWords = [];
+    const warnings = [];
     for (const part of parts) {
       const res = parseSinglePassage(part, opts);
       docs.push(res.doc);
       autoWords.push(...res.autoWords);
+      warnings.push(...(res.warnings || []));
     }
-    return { docs, autoWords: [...new Set(autoWords)] };
+    return { docs, autoWords: [...new Set(autoWords)], warnings };
   }
 
   function aiPrompt() {
     return `아래 간편 양식에 맞춰 FIT 내신 학습 지문 자료를 작성해 줘.
 JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 텍스트만 출력해 줘.
-원문의 철자와 문장 순서를 보존하고, 원문이 길면 원문 과정만 먼저 완성해 줘(변형은 별도 요청).
+원문 과정(=== 원문 ===)과 변형 과정(=== 변형 ===)을 **둘 다** 완성해야 해.
+(만약 답변 길이 제한 때문에 한 번에 못 끝내면 === 원문 ===을 끝까지 작성한 뒤 "변형 이어서 요청해 주세요"라고 안내해 줘.)
 
-[규칙]
-1. 직역/의역: 어구 사이를 " / "로 구분.
-2. 어법: 각 원문 문장 순서대로 1문항씩. 문장 안에 [오답 / *정답] 형식으로 표시 (정답에 * 필수, 정답 대입 시 원문과 일치해야 함).
-3. 서술형: 블록 사이를 " | "로 구분. 어형 변화는 [원형: 오답 / *정답] 형식. 마지막 단어에 마침표 포함.
-4. 내용: 최소 8문항 (빈칸, O/X, 순서 배열, 문장 삽입, 무관한 문장, 영어 빈칸, 어휘, 주제/요약 순).
+[필수 규칙]
+1. 원문 보존: === 원문 ===의 영어 문장 철자와 순서를 한 글자도 바꾸거나 빼지 말 것.
+2. 변형 과정(=== 변형 ===): 원문과 같은 주제/논리를 유지하되 문장 구조/어휘/예시를 다르게 새로 쓴 변형 지문으로, [쉬운설명]~[2세트] 8개 섹션을 원문과 똑같이 모두 작성할 것.
+3. 1세트/2세트 지문 통째 유지 (매우 중요!):
+   - 1세트/2세트의 **모든 문항**은 지문을 절대 자르거나 일부만 발췌하지 말고 **지문 전체를 통째로** 넣을 것!
+   - 지문 수정이 없는 문항(주제, 제목, 요지, 내용 불일치 등)은 지문 자리에 \`{{전체지문}}\` 한 줄만 쓰면 전체 지문이 자동 삽입됨.
+   - 어법(①~⑤ 표시), 빈칸 추론(________), 문장 삽입, 무관한 문장 문항도 **반드시 전체 지문을 한 문장도 빠뜨리지 않고 통째로** 쓰고 해당 위치에만 기호를 넣을 것.
+   - 각 보기는 한 줄에 하나씩 쓰고 정답 줄 맨 앞에 * 표시 (4~5지선다).
+4. 직역/의역: 어구 사이를 " / "로 구분.
+5. 어법: 각 문장 순서대로 1문항씩. 문장 안에 [오답 / *정답] 형식으로 표시 (정답에 * 필수, 정답 대입 시 원문/변형 문장과 정확히 일치해야 함).
+6. 서술형: 블록 사이를 " | "로 구분. 어형 변화는 [원형: 오답 / *정답] 형식 (쉼표/마침표는 괄호 안에 포함하거나 바로 뒤에 붙임).
+7. 내용: 최소 8문항 (빈칸, O/X, 순서 배열, 문장 삽입, 무관한 문장, 영어 빈칸, 어휘, 주제/요약 순).
    - 선택형: "질문: 항목 | 보기1 / *정답 / 보기3" (O/X는 "*O / X [고정]")
    - 순서 배열: "순서: B / C / A" (본문에 (A), (B), (C) 표시)
-5. 1세트/2세트: 각각 4~5지선다 객관식 문제. 각 보기는 한 줄에 하나씩 쓰고 정답 줄 맨 앞에 * 표시.
-6. 단어: 본문과 문제의 핵심/문맥 단어 위주로 "소문자영단어: 품사 | 뜻" 형식으로 작성 (기초 기능어는 자동 보완됨).
+8. 단어: 숙어(띄어쓰기 포함)는 쓰지 말고 **한 단어씩**, 본문에 실제 쓰인 **소문자 활용형 그대로** "단어: 품사 | 뜻" 형식으로 작성 (기초 기능어와 단순 활용형은 자동 보완됨).
 
 [출력 양식]
 [기본정보]
 대분류: [교과서 / 부교재 / 모의고사 / 외부지문 / 기타 중 하나]
 교재: [교재명 또는 시험명]
 단원: [없으면 비워둠]
-번호: [예: 31번]
+번호: [예: 1번]
 제목: [짧은 한국어 제목]
 
 [단어]
@@ -711,25 +775,42 @@ builds: 동사 | 기르다
 ## 1. 주제
 문제:
 다음 글의 주제로 가장 적절한 것은?
-(지문 전체)
+{{전체지문}}
 보기:
 *정답 보기
 오답 보기 2
 오답 보기 3
 오답 보기 4
+오답 보기 5
+해설: 정답 근거와 오답 설명
+
+## 2. 어법
+문제:
+다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?
+(여기에 전체 지문을 한 문장도 자르지 말고 통째로 넣고 ①~⑤ 표시)
+보기:
+①
+*②
+③
+④
+⑤
 해설: 정답 근거와 오답 설명
 
 [2세트]
 ## 1. 요지
 문제:
 다음 글의 요지로 가장 적절한 것은?
-(지문 전체)
+{{전체지문}}
 보기:
 *정답 보기
 오답 보기 2
 오답 보기 3
 오답 보기 4
+오답 보기 5
 해설: 정답 근거와 오답 설명
+
+=== 변형 ===
+(원문과 같은 주제/논리로 문장 구조와 예시를 새로 구성한 변형 지문으로 [쉬운설명] / [핵심] / [전개] / [문장] / [내용] 8종 / [어법] / [서술형] / [1세트] / [2세트] 동일하게 작성. 1세트/2세트 역시 변형 전체 지문을 자르지 말고 통째로 넣거나 {{전체지문}} 사용.)
 
 ---
 [여기에 원문과 정보 입력]
@@ -737,9 +818,29 @@ builds: 동사 | 기르다
 교재:
 단원:
 번호:
-수준: 고2
+수준: 고1~고2
 원문:
 (여기에 영어 원문 붙여넣기)`;
+  }
+
+  function variantPrompt() {
+    return `방금 만든 원문 지문에 이어서 **=== 변형 === 과정 전체**를 똑같은 간편 양식으로 작성해 줘.
+JSON이나 HTML은 쓰지 말고 아래 규칙과 양식 그대로 텍스트만 출력해 줘.
+
+[변형 규칙]
+1. 원문과 같은 주제와 논리를 유지하되, 문장 구조/어휘/예시를 다르게 새로 쓴 변형 지문으로 작성할 것 (원문과 똑같은 문장 복사 금지).
+2. [단어]에 변형 지문과 문제에 새로 등장한 핵심/문맥 단어를 한 단어씩(숙어 제외, 본문 활용형 그대로) "단어: 품사 | 뜻" 형식으로 적을 것.
+3. [쉬운설명], [핵심], [전개], [문장], [내용] 8문항 이상, [어법](변형 문장 수와 동일), [서술형], [1세트], [2세트]를 모두 빠짐없이 작성할 것.
+4. [1세트]/[2세트]의 **모든 문항**은 변형 지문 전체를 절대 자르지 말고 통째로 넣을 것! (수정 없는 문항은 \`{{전체지문}}\` 사용 가능, 어법/빈칸/삽입/무관한 문장은 변형 전체 지문을 한 문장도 빠뜨리지 않고 통째로 넣고 해당 위치만 표시)
+
+[출력 시작 형식]
+[단어]
+(변형에 새로 등장한 단어들)
+
+=== 변형 ===
+
+[쉬운설명]
+...`;
   }
 
   function sampleText() {
@@ -895,6 +996,6 @@ Regular practice builds confidence. With each attempt, the task feels less frigh
 해설: 시도할 때마다 과제가 덜 두렵게 느껴지며 자신감이 쌓인다는 요지이다.`;
   }
 
-  return { parseBaseDict, isTextFormat, parseText, aiPrompt, sampleText, normWord };
+  return { parseBaseDict, isTextFormat, parseText, aiPrompt, variantPrompt, sampleText, normWord };
 })();
 if (typeof module !== "undefined") module.exports = SchoolConvert;

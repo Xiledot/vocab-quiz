@@ -64,7 +64,7 @@ const PassageLibrary=(()=>{
     return `<section class="fit-panel">${catRow(cat)}<div class="lib-row">
       <select id="lib-book" aria-label="교재"><option value="">전체 교재</option>${books.map(b=>opt(b.id,b.name,book)).join("")}</select>
       <select id="lib-unit" aria-label="단원"><option value="">전체 단원</option>${units.map(u=>opt(u,u,unit)).join("")}</select>
-      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("prompt","AI 프롬프트 복사")+
+      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("prompt","AI 프롬프트 복사")+btn("variantPrompt","변형 프롬프트 복사")+
         '<a class="lib-btn" href="./workbook/AI-SIMPLE-GUIDE.md" download>간편 양식 지침서</a>'+
         btn("sample","예시 불러오기")+
         '<a class="lib-btn" href="./workbook/AI-GUIDE.md" download>JSON 지침서</a>'+btn("example","예시 JSON")}
@@ -82,7 +82,7 @@ const PassageLibrary=(()=>{
     $("lib-view").innerHTML=`<section class="fit-panel">
       <div class="fit-head"><h3>${id?"지문 수정":"지문 등록"}</h3>${btn("cancel","목록")}</div>
       <div class="lib-row"><label class="lib-btn">파일 선택 (양식/JSON)<input hidden type="file" id="lib-files" accept=".json,.txt,.md,application/json,text/plain" multiple></label>
-      ${btn("check","변환 / 검수","",true)}${btn("toJson","JSON으로 보기")}${btn("sampleText","간편 양식 예시")}${btn("prompt","AI 프롬프트 복사")}${btn("copy","오류 복사")}</div>
+      ${btn("check","변환 / 검수","",true)}${btn("toJson","JSON으로 보기")}${btn("sampleText","간편 양식 예시")}${btn("prompt","AI 프롬프트 복사")}${btn("variantPrompt","변형 프롬프트 복사")}${btn("copy","오류 복사")}</div>
       <div id="lib-info" class="lib-row" hidden></div>
       <textarea id="lib-source" aria-label="지문 양식 또는 JSON" spellcheck="false" placeholder="외부 AI 간편 양식(텍스트) 또는 FIT-1 JSON을 붙여넣으세요"></textarea>
       <div id="lib-result" aria-live="polite"></div></section>`;
@@ -98,10 +98,10 @@ const PassageLibrary=(()=>{
     const rows=[];
     for(const [name,src] of files||[["입력",$("lib-source").value]]){
       try{
-        let docs,converted=false,autoWords=[];
+        let docs,converted=false,autoWords=[],convWarnings=[];
         if(C&&C.isTextFormat(src)){
           const res=C.parseText(src,{baseDict:dict,baseDoc:edit?base:null});
-          docs=res.docs;autoWords=res.autoWords;converted=true;
+          docs=res.docs;autoWords=res.autoWords;convWarnings=res.warnings||[];converted=true;
         }else{
           docs=D.parse(src);
         }
@@ -128,7 +128,8 @@ const PassageLibrary=(()=>{
             used.add(key);
           }
           const title=name+" ["+(i+1)+"]  "+(doc?.title||"제목 없음");
-          const detail=[...errors.map(e=>"오류  "+e),...warnings.map(w=>"확인  "+w)];
+          const allWarnings=[...warnings,...(i===0?convWarnings:[])];
+          const detail=[...errors.map(e=>"오류  "+e),...allWarnings.map(w=>"확인  "+w)];
           if(detail.length)issues.push(title+"\n"+detail.join("\n"));
           const idx=queue.length;
           if(!errors.length)queue.push(doc);
@@ -229,6 +230,7 @@ const PassageLibrary=(()=>{
     if(act==="show"){tab="lessons";cat=volume(id).category;book=id;unit="";draw();return;}
     if(act==="new")return editor();
     if(act==="prompt")return C?clipCopy(C.aiPrompt(),"외부 AI용 간편 양식 프롬프트를 복사했어요."):showToast("변환기를 불러오지 못했어요.");
+    if(act==="variantPrompt")return C?clipCopy(C.variantPrompt(),"변형 과정 추가용 프롬프트를 복사했어요."):showToast("변환기를 불러오지 못했어요.");
     if(act==="sampleText"){
       if(!C)return;
       if(!$("lib-source"))editor();

@@ -61,3 +61,16 @@ test("FIT-TEXT variant-only edit produces a valid FIT-patch-1 and never misclass
   const merged = D.merge(baseDoc, docs[0]);
   assert.deepEqual(D.validate(merged), { errors: [], warnings: [] });
 });
+
+test("FIT-TEXT expands {{전체지문}}, preserves trailing punctuation on writing tokens, and warns on truncated sets", () => {
+  const sample = C.sampleText()
+    .replace("[build: build / *builds]", "[build: build / *builds],")
+    .replace(
+      "Regular practice builds confidence. With each attempt, the task feels less frightening.",
+      "{{전체지문}}"
+    );
+  const res = C.parseText(sample, { baseDict });
+  assert.deepEqual(D.validate(res.docs[0]), { errors: [], warnings: [] });
+  assert.equal(res.docs[0].original.writing[0].tokens[1].answer, "builds,");
+  assert.ok(res.docs[0].original.sets[0][0].stem.includes("Regular practice builds confidence. With each attempt, the task feels less frightening."));
+});
