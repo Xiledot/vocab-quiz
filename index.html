@@ -450,9 +450,10 @@ body {
 .ws-card:hover { box-shadow: var(--shadow2); border-color: var(--border2); }
 .ws-card.ws-personal { border-color: rgba(192,57,43,0.32); background: #fffdfa; }
 .ws-card.ws-personal:hover { border-color: var(--accent); }
-.ws-card.ws-school { border-color: rgba(39,174,96,0.28); }
+.ws-card.ws-textbook { border-color: rgba(39,174,96,0.28); }
+.ws-card.ws-workbook { border-color: rgba(20,143,119,0.28); }
 .ws-card.ws-mock { border-color: rgba(55,108,184,0.3); }
-.ws-card.ws-extra { border-color: rgba(212,135,10,0.28); }
+.ws-card.ws-special { border-color: rgba(111,86,164,0.3); }
 
 .ws-card-inner {
   display: flex;
@@ -489,9 +490,10 @@ body {
   font-weight: 800;
 }
 .ws-personal .ws-type-badge { background: var(--accentbg); color: var(--accent); }
-.ws-school .ws-type-badge { background: var(--green-bg); color: var(--green); }
+.ws-textbook .ws-type-badge { background: var(--green-bg); color: var(--green); }
+.ws-workbook .ws-type-badge { background: #e6f5f2; color: #147a67; }
 .ws-mock .ws-type-badge { background:#eaf1fb; color:#376cb8; }
-.ws-extra .ws-type-badge { background: rgba(212,135,10,0.1); color: var(--yellow); }
+.ws-special .ws-type-badge { background: #f3effb; color: #6f56a4; }
 
 /* 강 배지 바 — FIX 3 */
 .ws-lec-bar {
@@ -1111,10 +1113,11 @@ body {
   font-size:11px;
   font-weight:800;
 }
-.category-chip[data-category="내신"] { background:#edf5f0; color:#27704b; }
+.category-chip[data-category="교과서"] { background:#edf5f0; color:#27704b; }
+.category-chip[data-category="부교재"] { background:#e6f5f2; color:#147a67; }
 .category-chip[data-category="모의고사"] { background:#eaf1fb; color:#376cb8; }
 .category-chip[data-category="개인"] { background:#fcefed; color:#ad4c42; }
-.category-chip[data-category="추가"] { background:#f3effb; color:#6f56a4; }
+.category-chip[data-category="특강"] { background:#f3effb; color:#6f56a4; }
 .category-chip[data-category="기타"] { background:#f1f0ed; color:#6f6a62; }
 .admin-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
 .admin-stat-card { padding:15px 16px; background:#fff; border:1px solid #e1ddd5; border-radius:11px; }
@@ -1185,10 +1188,11 @@ body {
 .wordset-picker-item strong { display:block; font-size:13px; }
 .wordset-picker-item span { display:block; margin-top:3px; font-size:11px; color:#837c71; }
 .wordset-picker-item > .category-chip { display:inline-flex; margin-top:0; color:#34415d; flex-shrink:0; }
-.wordset-picker-item > .category-chip[data-category="내신"] { color:#27704b; }
+.wordset-picker-item > .category-chip[data-category="교과서"] { color:#27704b; }
+.wordset-picker-item > .category-chip[data-category="부교재"] { color:#147a67; }
 .wordset-picker-item > .category-chip[data-category="모의고사"] { color:#376cb8; }
 .wordset-picker-item > .category-chip[data-category="개인"] { color:#ad4c42; }
-.wordset-picker-item > .category-chip[data-category="추가"] { color:#6f56a4; }
+.wordset-picker-item > .category-chip[data-category="특강"] { color:#6f56a4; }
 .wordset-picker-item > .category-chip[data-category="기타"] { color:#6f6a62; }
 .admin-config-grid { display:grid; grid-template-columns:minmax(320px,.8fr) minmax(520px,1.2fr); gap:18px; align-items:start; }
 .admin-step-card { padding:18px; background:#fff; border:1px solid #e1ddd5; border-radius:12px; margin-bottom:12px; }
@@ -2584,38 +2588,44 @@ body {
 // ════════════════════════════════════════════
 // 설정
 // ════════════════════════════════════════════
-const CATEGORIES = ["정규", "모의고사", "내신", "개인", "추가", "기타"];
+const CATEGORIES = ["정규", "교과서", "부교재", "모의고사", "개인", "특강", "기타"];
 const SUBCATEGORIES = {
   "정규": ["어휘", "구문", "듣기"],
-  "모의고사": ["고1", "고2", "고3"],
-  "내신": ["교과서", "부교재", "모의고사 지문", "외부지문", "기타"]
+  "모의고사": ["고1", "고2", "고3"]
 };
 const LEGACY_CATEGORY_MAP = {
   "정규": "정규",
   "정규 커리큘럼": "정규",
   "단어장": "정규",
+  "교과서": "교과서",
+  "내신/교과서": "교과서",
+  "부교재": "부교재",
+  "내신/부교재": "부교재",
   "모의고사": "모의고사",
+  "내신/모의고사 지문": "모의고사",
   "전국 모의고사": "모의고사",
   "서킷모의고사": "모의고사",
   "기출분석파이널모의고사": "모의고사",
   "최종파이널모의고사": "모의고사",
-  "내신": "내신",
-  "학교 개별": "내신",
-  "교과서": "내신",
-  "부교재": "내신",
-  "외부지문": "내신",
   "개인": "개인",
   "학생 개별": "개인",
-  "추가": "추가",
-  "추가 학습": "추가",
-  "특강": "추가",
+  "특강": "특강",
+  "내신": "기타",
+  "내신/외부지문": "기타",
+  "내신/기타": "기타",
+  "학교 개별": "기타",
+  "외부지문": "기타",
+  "추가": "기타",
+  "추가 학습": "기타",
   "기타": "기타"
 };
 
 function canonicalCategory(category) {
   const raw = String(category || "기타").trim();
+  if (LEGACY_CATEGORY_MAP[raw]) return LEGACY_CATEGORY_MAP[raw];
   const primary = raw.split(/[/:>]/)[0].trim();
-  return CATEGORIES.includes(primary) ? primary : (LEGACY_CATEGORY_MAP[raw] || "기타");
+  if (CATEGORIES.includes(primary)) return primary;
+  return LEGACY_CATEGORY_MAP[primary] || "기타";
 }
 
 function canonicalSubcategory(category) {
@@ -2623,12 +2633,7 @@ function canonicalSubcategory(category) {
   const primary = canonicalCategory(raw);
   const direct = raw.split(/[/:>]/).slice(1).join("/").trim();
   if (SUBCATEGORIES[primary]?.includes(direct)) return direct;
-  const legacySubcategory = {
-    "교과서": "교과서",
-    "부교재": "부교재",
-    "외부지문": "외부지문"
-  }[raw] || "";
-  return SUBCATEGORIES[primary]?.includes(legacySubcategory) ? legacySubcategory : "";
+  return "";
 }
 
 function categoryStorageValue(category, subcategory = "") {
@@ -2645,11 +2650,12 @@ function categoryFullLabel(category) {
   const primary = canonicalCategory(category);
   const primaryLabel = {
     "정규": "정규 커리큘럼",
+    "교과서": "교과서",
+    "부교재": "부교재",
     "모의고사": "모의고사",
-    "내신": "내신 커리큘럼",
     "개인": "개인 커리큘럼",
-    "추가": "추가 커리큘럼",
-    "기타": "기타 커리큘럼"
+    "특강": "특강",
+    "기타": "기타"
   }[primary];
   const subcategory = canonicalSubcategory(category);
   return subcategory ? `${primaryLabel}　${subcategory}` : primaryLabel;
@@ -3442,19 +3448,21 @@ function toggleLecBar(btn, barId, ev) {
 
 const WORDSET_GROUPS = {
   regular: { title: "정규 커리큘럼", desc: "공통 교재와 장기 수업 과정", badge: "정규" },
+  textbook: { title: "교과서", desc: "학교별 교과서 핵심 어휘", badge: "교과서" },
+  workbook: { title: "부교재", desc: "학교별 부교재 어휘 자료", badge: "부교재" },
   mock: { title: "모의고사", desc: "고1, 고2, 고3 전국연합과 평가원 자료", badge: "모의고사" },
-  school: { title: "내신 커리큘럼", desc: "교과서, 부교재, 모의고사 지문과 외부지문", badge: "내신" },
   personal: { title: "개인 커리큘럼", desc: "학생별 시험과 약점 보충 자료", badge: "개인" },
-  extra: { title: "추가 커리큘럼", desc: "주제별 특강과 보충 학습 자료", badge: "추가" },
-  other: { title: "기타 커리큘럼", desc: "임시 자료와 별도 분류 자료", badge: "기타" }
+  special: { title: "특강", desc: "학년별/주제별 단어 특강 자료", badge: "특강" },
+  other: { title: "기타", desc: "외부지문, 임시 자료와 별도 분류 자료", badge: "기타" }
 };
 
 function getWordsetGroupKey(ws) {
   const category = canonicalCategory(ws.category);
-  if (category === "개인") return "personal";
+  if (category === "교과서") return "textbook";
+  if (category === "부교재") return "workbook";
   if (category === "모의고사") return "mock";
-  if (category === "내신") return "school";
-  if (category === "추가") return "extra";
+  if (category === "개인") return "personal";
+  if (category === "특강") return "special";
   if (category === "기타") return "other";
   return "regular";
 }
@@ -3552,7 +3560,7 @@ function renderWordsetList() {
     return;
   }
 
-  const grouped = { regular: [], mock: [], school: [], personal: [], extra: [], other: [] };
+  const grouped = Object.fromEntries(Object.keys(WORDSET_GROUPS).map(k => [k, []]));
   visible.forEach(ws => grouped[getWordsetGroupKey(ws)].push(ws));
 
   el.innerHTML = Object.keys(WORDSET_GROUPS).map(groupKey => {
@@ -6959,7 +6967,7 @@ function getAdminWordsetResultData() {
     const haystack = [ws.name, ws.category, ...(ws.lectures || [])].join(" ").toLowerCase();
     return matchesType && (!query || haystack.includes(query));
   });
-  const grouped = { regular: [], mock: [], school: [], personal: [], extra: [], other: [] };
+  const grouped = Object.fromEntries(Object.keys(WORDSET_GROUPS).map(k => [k, []]));
   filtered.forEach(ws => grouped[getWordsetGroupKey(ws)].push(ws));
   return { filtered, grouped };
 }
@@ -7044,7 +7052,7 @@ function renderAdminWordsets() {
     <div class="admin-ws-header">
       <div>
         <div class="admin-ws-heading">단어장 관리</div>
-        <div class="admin-ws-heading-sub">정규·모의고사·내신·개인·추가·기타로 분류하고 필요한 소분류까지 관리하세요.</div>
+        <div class="admin-ws-heading-sub">정규 / 교과서 / 부교재 / 모의고사 / 개인 / 특강 / 기타로 분류하고 필요한 소분류까지 관리하세요.</div>
       </div>
       <div class="admin-ws-actions">
         <button class="btn ${BULK_CATEGORIZE_MODE ? 'btn-danger' : 'btn-ghost'}" onclick="toggleBulkCategorize()">${BULK_CATEGORIZE_MODE ? '일괄 분류 종료' : '일괄 분류'}</button>
@@ -7064,10 +7072,11 @@ function renderAdminWordsets() {
         ${[
           { key:"all", label:"전체" },
           { key:"regular", label:"정규" },
+          { key:"textbook", label:"교과서" },
+          { key:"workbook", label:"부교재" },
           { key:"mock", label:"모의고사" },
-          { key:"school", label:"내신" },
           { key:"personal", label:"개인" },
-          { key:"extra", label:"추가" },
+          { key:"special", label:"특강" },
           { key:"other", label:"기타" }
         ].map(item => `<button class="admin-filter-chip ${ADMIN_WS_TYPE_FILTER === item.key ? 'active' : ''}" onclick="setAdminWordsetTypeFilter('${item.key}')">${item.label}</button>`).join("")}
       </div>

@@ -12,7 +12,7 @@ const StepFit = (() => {
   const range=()=>lessonRows[0]+"~"+lessonRows.at(-1)+unit;
   const steps=[1,2,3];
   const tabs=["전체","진행 중","완료","미완료"];
-  let db, lesson=1, step=1, log, key, limit=0, filter=0, sound="auto", lastScroll=0;
+  let db, lesson=1, step=1, log, key, limit=0, filter=0, sound="auto", lastScroll=0, shelfCat=null;
   let volumes=new Set(), timer, anchor, elapsedBefore, running=false, epoch=0;
   function sessionKey(n,s) {return STATE.user.code+":"+n+":"+s;}
   function get(n,s) {return db.logs[sessionKey(n,s)];}
@@ -53,22 +53,37 @@ const StepFit = (() => {
   function reset(){
     stopAudio();
     clearInterval(timer);
-    epoch++; running=false; db=log=null; filter=0; volumes.clear(); lastScroll=0; sound="auto";
+    epoch++; running=false; db=log=null; filter=0; volumes.clear(); lastScroll=0; sound="auto"; shelfCat=null;
     if(sheet.open) sheet.close();
     root.replaceChildren();
     $("admin-stepfit").replaceChildren();
   }
   function menu(){screen(FitNav.menu());}
   function vocab(){screen(FitNav.menu(true));}
-  function shelf(){
-    epoch++;db=log=null;volumes.clear();filter=lastScroll=0;
-    screen(top("단어 워크북","vocab")+`<main class="sf-wrap sf-shelf">
-      ${StepBooks.list.map(b=>`<button class="sf-cover" data-act="book" data-id="${b.id}">
+  function shelf(cat=null){
+    epoch++;db=log=null;volumes.clear();filter=lastScroll=0;shelfCat=cat;
+    if(!cat){
+      screen(top("단어 워크북","vocab")+`<main class="sf-wrap sf-shelf">
+        ${StepBooks.categories.map(c=>{
+          const count=StepBooks.byCategory(c.id).length;
+          return `<button class="sf-cover sf-cat" data-act="shelf-cat" data-cat="${c.id}">
+            <i aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 26V7a3 3 0 0 1 3-3h18v19H8a3 3 0 0 0 0 6h18m-2-6v6M11 4v19M16 10h6m-6 5h4"/></svg></i>
+            <div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></div>
+            <small class="sf-count">${count}권</small><span aria-hidden="true">›</span>
+          </button>`;
+        }).join("")}
+      </main>`);
+      return;
+    }
+    const info=StepBooks.categories.find(c=>c.id===cat);
+    const books=StepBooks.byCategory(cat);
+    screen(top("단어 워크북 / "+(info?.title||""),"workbook","분류 선택")+`<main class="sf-wrap sf-shelf">
+      ${books.length?books.map(b=>`<button class="sf-cover" data-act="book" data-id="${b.id}">
         <i aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 26V7a3 3 0 0 1 3-3h18v19H8a3 3 0 0 0 0 6h18m-2-6v6M11 4v19M16 10h6m-6 5h4"/></svg></i>
         <b>${esc(b.title)}</b><small></small><span aria-hidden="true">›</span>
-      </button>`).join("")}
+      </button>`).join(""):`<div class="sf-panel"><p class="sf-note" style="margin:0;text-align:center">${esc(info?.title||"이")} 분류에 등록된 워크북이 아직 없어요.</p></div>`}
     </main>`);
-    for(const row of root.querySelectorAll(".sf-cover")){
+    for(const row of root.querySelectorAll(".sf-cover[data-id]")){
       const b=StepBooks.find(row.dataset.id);
       StepBooks.content(b).then(book=>{
         const count=Object.keys(book).length;
@@ -93,7 +108,7 @@ const StepFit = (() => {
   }
   StepStore.onConflict=id=>{
     if(db?.course.id!==id||!root.classList.contains("active"))return;
-    shelf(); // Stop timers and retire the stale form before the next read.
+    shelf(db?.course?.category||null); // Stop timers and retire the stale form before the next read.
     openBook(id);
   };
   function logs(){
@@ -116,7 +131,7 @@ const StepFit = (() => {
     const n=recent?.lesson || lessonRows[Math.max(0,next)];
     const s=recent?.step || (next>=0?statuses[next].indexOf("start")+1:1);
     const progress=Math.round(done/lessonRows.length*100);
-    screen(top("단어 워크북","workbook","교재 선택")+`<main class="sf-wrap">
+    screen(top("단어 워크북","book-back","교재 선택")+`<main class="sf-wrap">
       <section class="sf-hero">
 
         <div class="sf-line"><h1>${esc(db.course.title)}</h1><strong>${progress}%</strong></div>
@@ -360,6 +375,8 @@ const StepFit = (() => {
       case "menu":menu();break;
       case "exit":doLogout();break;
       case "workbook":shelf();break;
+      case "shelf-cat":shelf(btn.dataset.cat);break;
+      case "book-back":shelf(db?.course?.category||shelfCat);break;
       case "book":openBook(id);break;
       case "reload":openBook(db.course.id);break;
       case "listen":FitListening.open();break;

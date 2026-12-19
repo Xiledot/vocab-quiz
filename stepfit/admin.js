@@ -2,7 +2,7 @@
   const {esc,clock,names,gradeLabel,timeLabel,typed,kindLabel,dialog}=StepFit;
   const R=StepRules;
   const root=document.getElementById("admin-stepfit"), sheet=document.getElementById("sf-sheet");
-  let db, course="godan", view="progress", lesson=1, groups=[], list=[], showAll=false;
+  let db, category="regular", course="godan", view="progress", lesson=1, groups=[], list=[], showAll=false;
   const modes={progress:"학습 현황",matrix:"전체 진도",review:"참작 관리",answers:"추가 정답"};
   const student=code=>STATE.students.find(x=>x.code===code)?.name||code;
   const key=(l,r,i)=>r.id+":"+i;
@@ -12,6 +12,13 @@
   let request=0,loading=false;
   async function init(quiet=false){
     if(quiet&&(loading||!FitNav.canRefresh(root)))return;
+    const catBooks=StepBooks.byCategory(category);
+    if(!catBooks.length){
+      db=null;
+      render();
+      return true;
+    }
+    if(!catBooks.some(b=>b.id===course))course=catBooks[0].id;
     loading=true;
     const user=STATE.user;
     const token=++request;
@@ -47,12 +54,23 @@
     return [...map.values()].sort((a,b)=>Number(!!a.decision)-Number(!!b.decision));
   }
   function render(){
+    const catBooks=StepBooks.byCategory(category);
+    const catBar=`<div class="sf-pills" style="margin-bottom:10px">${StepBooks.categories.map(c=>
+      `<button data-ad="cat" data-v="${c.id}" aria-pressed="${c.id===category}">${esc(c.title)} ${StepBooks.byCategory(c.id).length}</button>`).join("")}</div>`;
+    if(!catBooks.length||!db){
+      root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">단어 워크북</div>
+        </div><button class="sf-secondary" data-ad="refresh">새로고침</button></div>
+        ${catBar}
+        <p class="sf-note">이 분류에 등록된 워크북이 아직 없어요.</p>`;
+      return;
+    }
     groups=claims();
     const count=groups.filter(g=>!g.decision).reduce((n,g)=>n+g.entries.length,0);
     root.innerHTML=`<div class="admin-page-head"><div><div class="admin-page-title">단어 워크북</div>
       </div><button class="sf-secondary" data-ad="refresh">새로고침</button></div>
       ${db.partial?'<p data-retry role="status">일부 기록을 제외하고 표시합니다.</p>':""}
-      <div class="sf-courses">${StepBooks.list.map(b=>`<button data-ad="course" data-v="${b.id}" aria-pressed="${b.id===course}">${esc(b.title)}</button>`).join("")}</div>
+      ${catBar}
+      <div class="sf-courses">${catBooks.map(b=>`<button data-ad="course" data-v="${b.id}" aria-pressed="${b.id===course}">${esc(b.title)}</button>`).join("")}</div>
       <div class="sf-pills">${Object.entries(modes).map(([k,v])=>`<button data-ad="tab" data-v="${k}" aria-pressed="${view===k}">${v}${k==="review"?" "+count:""}</button>`).join("")}</div>
       <div id="sf-admin-list"></div>`;
     if(!db.lessons.length&&["matrix","progress"].includes(view)){
@@ -158,6 +176,13 @@
     const btn=e.target.closest("[data-ad]");
     if(!btn||!STATE.user?.isAdmin)return;
     const {ad,v,i,s,k}=btn.dataset;
+    if(ad==="cat"){
+      category=v;
+      const first=StepBooks.byCategory(category)[0];
+      if(first){course=first.id;lesson=1;}
+      showAll=false;
+      return init();
+    }
     if(ad==="course"){course=v;lesson=1;showAll=false;return init();}
     if(ad==="refresh")return init();
     if(ad==="jump"){lesson=+btn.dataset.n;view="progress";return init();}

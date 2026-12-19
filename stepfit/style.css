@@ -164,6 +164,11 @@ body:has(#sf-sheet[open]) {overflow:hidden}
 .sf-cover[data-id=startup] i{color:#93511c;background:#fff0dd}
 .sf-cover[data-id=jumpup] i{color:#695091;background:#f0eafa}
 .sf-cover[data-id=godan] i{color:#334d81;background:#eaf0fb}
+.sf-cover[data-id^=special-] i,.sf-cover[data-cat=special] i{color:#6f56a4;background:#f3effb}
+.sf-cover[data-cat=school] i{color:#27704b;background:#edf5f0}
+.sf-cover[data-cat=other] i{color:#6f6a62;background:#f1f0ed}
+.sf-cover.sf-cat>div{flex:1;min-width:0}
+.sf-cover.sf-cat .sf-count{font-weight:700;color:var(--dim);white-space:nowrap}
 .sf-cover svg{width:29px}
 .sf-cover b{flex:1;letter-spacing:-.04em;font-size:clamp(16px,4.8vw,21px);word-break:keep-all}
 .sf-cover small{font-weight:600}
