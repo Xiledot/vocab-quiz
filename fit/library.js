@@ -64,7 +64,7 @@ const PassageLibrary=(()=>{
     return `<section class="fit-panel">${catRow(cat)}<div class="lib-row">
       <select id="lib-book" aria-label="교재"><option value="">전체 교재</option>${books.map(b=>opt(b.id,b.name,book)).join("")}</select>
       <select id="lib-unit" aria-label="단원"><option value="">전체 단원</option>${units.map(u=>opt(u,u,unit)).join("")}</select>
-      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("prompt","AI 프롬프트 복사")+btn("variantPrompt","변형 프롬프트 복사")+
+      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("prompt","AI 프롬프트 복사")+
         '<a class="lib-btn" href="./workbook/AI-SIMPLE-GUIDE.md" download>간편 양식 지침서</a>'+
         btn("sample","예시 불러오기")+
         '<a class="lib-btn" href="./workbook/AI-GUIDE.md" download>JSON 지침서</a>'+btn("example","예시 JSON")}
@@ -82,7 +82,7 @@ const PassageLibrary=(()=>{
     $("lib-view").innerHTML=`<section class="fit-panel">
       <div class="fit-head"><h3>${id?"지문 수정":"지문 등록"}</h3>${btn("cancel","목록")}</div>
       <div class="lib-row"><label class="lib-btn">파일 선택 (양식/JSON)<input hidden type="file" id="lib-files" accept=".json,.txt,.md,application/json,text/plain" multiple></label>
-      ${btn("check","변환 / 검수","",true)}${btn("toJson","JSON으로 보기")}${btn("sampleText","간편 양식 예시")}${btn("prompt","AI 프롬프트 복사")}${btn("variantPrompt","변형 프롬프트 복사")}${btn("copy","오류 복사")}</div>
+      ${btn("check","변환 / 검수","",true)}${btn("toJson","JSON으로 보기")}${btn("sampleText","간편 양식 예시")}${btn("prompt","AI 프롬프트 복사")}${btn("copy","오류 복사")}</div>
       <div id="lib-info" class="lib-row" hidden></div>
       <textarea id="lib-source" aria-label="지문 양식 또는 JSON" spellcheck="false" placeholder="외부 AI 간편 양식(텍스트) 또는 FIT-1 JSON을 붙여넣으세요"></textarea>
       <div id="lib-result" aria-live="polite"></div></section>`;
