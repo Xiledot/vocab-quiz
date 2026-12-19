@@ -20,7 +20,8 @@
     sentIdx: 0,
     stage: 1,              // 1 (본문장) | 2 (준동사)
     verbalIdx: 0,
-    sel: null,             // null | { anchor, start, end }
+    sel: null,             // null | { anchor, start, end, pendingRole }
+    passageOpen: false,
     hideAdv: false,
     showModel: false,
     freeStage: 1,
@@ -65,6 +66,7 @@
     state.mode = mode;
     state.sel = null;
     state.showModel = false;
+    state.passageOpen = false;
     if (mode === "free") {
       state.view = "free";
       state.freeStage = 1;
@@ -84,13 +86,15 @@
     state.stage = 1;
     state.verbalIdx = 0;
     state.sel = null;
+    state.passageOpen = false;
     state.showModel = false;
     render();
     window.scrollTo(0, 0);
   }
 
-  function setStage(stageNo) {
+  function setStage(stageNo, verbalIdx = 0) {
     state.stage = stageNo;
+    state.verbalIdx = verbalIdx;
     state.sel = null;
     state.showModel = false;
     render();
@@ -143,12 +147,40 @@
 
   function renderRolePopup(stageNo, tokens, spans) {
     if (!state.sel) return "";
-    const { start, end } = state.sel;
+    const { start, end, pendingRole } = state.sel;
     const selectedText = tokens.slice(start, end + 1).join(" ");
+
+    // Step 2 of popup: choose phrase/clause form for 2+ word non-verb selection
+    if (pendingRole) {
+      const info = StructureCore.ROLE_MAP[pendingRole] || { short: pendingRole, label: pendingRole };
+      const forms = StructureCore.formOptionsFor(pendingRole);
+      return `
+        <div class="role-popup" role="dialog" aria-label="구·절 선택">
+          <div class="role-popup-head">
+            <div class="role-popup-sel">
+              <button type="button" class="btn sm subtle" data-act="back-role">‹ 역할</button>
+              <span class="sel-pill font-en">${esc(selectedText)}</span>
+              <span class="st-pill">${esc(info.short)} ${esc(info.label)}</span>
+            </div>
+            <button type="button" class="btn sm subtle" data-act="cancel-sel">닫기</button>
+          </div>
+          <div class="palette-row">
+            <span class="palette-label">구 · 절 선택</span>
+            ${forms.map(f => `
+              <button type="button" class="form-btn" data-act="apply-form" data-form="${esc(f)}">${esc(f)}</button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // Step 1 of popup: choose clause role
     const roles = stageNo === 1 ? StructureCore.STAGE1_ROLES : StructureCore.STAGE2_ROLES;
     const core = roles.filter(r => r.group === "core");
     const mod = roles.filter(r => r.group === "mod");
-    const matchingSpans = (spans || []).filter(sp => sp.start === start && sp.end === end);
+    const covering = (spans || [])
+      .map((sp, i) => ({ sp, i }))
+      .filter(({ sp }) => start >= sp.start && end <= sp.end);
 
     return `
       <div class="role-popup" role="dialog" aria-label="구성요소 선택">
@@ -157,22 +189,34 @@
             <span class="sel-pill font-en">${esc(selectedText)}</span>
             <small>다른 단어 탭으로 범위 확장</small>
           </div>
-          <div class="action-group">
-            ${matchingSpans.length ? `<button type="button" class="btn sm danger" data-act="remove-sel-spans">표시 삭제</button>` : ""}
-            <button type="button" class="btn sm subtle" data-act="cancel-sel">닫기</button>
-          </div>
+          <button type="button" class="btn sm subtle" data-act="cancel-sel">닫기</button>
         </div>
-        <div class="palette-wrap" style="margin-top:10px">
+
+        ${covering.length ? `
+          <div class="existing-bar">
+            <span>기존 표시: ${covering.map(({ sp }) => `<b>${esc(StructureCore.formatSpanLabel(sp))}</b>`).join(", ")}</span>
+            <div class="action-group">
+              ${covering.map(({ sp, i }) => `
+                ${(sp.start !== start || sp.end !== end)
+                  ? `<button type="button" class="btn sm subtle" data-act="select-existing" data-idx="${i}">전체 선택</button>`
+                  : ""}
+                <button type="button" class="btn sm danger" data-act="remove-span" data-idx="${i}">${esc(StructureCore.formatSpanLabel(sp))} 삭제</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="palette-wrap">
           <div class="palette-row">
             ${core.map(r => `
-              <button type="button" class="role-btn" data-act="apply-role" data-role="${esc(r.id)}">
+              <button type="button" class="role-btn" data-act="choose-role" data-role="${esc(r.id)}" data-family="${esc(r.family)}">
                 <span class="r-code font-en">${esc(r.short)}</span><span>${esc(r.label)}</span>
               </button>
             `).join("")}
           </div>
           <div class="palette-row">
             ${mod.map(r => `
-              <button type="button" class="role-btn" data-act="apply-role" data-role="${esc(r.id)}">
+              <button type="button" class="role-btn" data-act="choose-role" data-role="${esc(r.id)}" data-family="${esc(r.family)}">
                 <span class="r-code font-en">${esc(r.short)}</span><span>${esc(r.label)}</span>
               </button>
             `).join("")}
@@ -186,16 +230,29 @@
     const decs = StructureCore.tokenDecorations(tokens, spans);
     if (!interactive) {
       return `<div class="model-tokens font-en">
-        ${decs.map(d => `
-          <span class="model-tok ${d.inAdv ? "in-adv" : ""} ${d.inAdj ? "in-adj" : ""}" ${d.coreRole ? `data-core="${esc(d.coreRole)}"` : ""}>
-            ${d.coreStart ? `<span class="tok-tag">${esc(d.coreRole)}</span>` : ""}
+        ${decs.map(d => {
+          const cls = [
+            "model-tok",
+            d.coreRole ? "has-core" : "",
+            d.coreStart ? "core-start" : "",
+            d.coreEnd ? "core-end" : "",
+            d.inAdv ? "in-adv" : "",
+            d.inAdj ? "in-adj" : ""
+          ].filter(Boolean).join(" ");
+          const tag = d.coreStart
+            ? `<span class="tok-tag">${esc(d.coreLabel)}</span>`
+            : (d.advLabel
+                ? `<span class="tok-tag mod-adv">${esc(d.advLabel)}</span>`
+                : (d.adjLabel ? `<span class="tok-tag mod-adj">${esc(d.adjLabel)}</span>` : ""));
+          return `<span class="${cls}" ${d.coreFamily ? `data-family="${esc(d.coreFamily)}"` : ""}>
+            ${tag}
             ${d.advStart ? '<span class="br-adv">(</span>' : ""}
             ${d.adjStart ? '<span class="br-adj">[</span>' : ""}
             <span>${esc(d.word)}</span>
             ${d.adjEnd ? '<span class="br-adj">]</span>' : ""}
             ${d.advEnd ? '<span class="br-adv">)</span>' : ""}
-          </span>
-        `).join("")}
+          </span>`;
+        }).join("")}
       </div>`;
     }
 
@@ -203,12 +260,28 @@
     return `<div class="token-canvas font-en ${state.hideAdv ? "hide-adv" : ""}">
       ${decs.map(d => {
         const inSel = !!sel && d.idx >= sel.start && d.idx <= sel.end;
-        return `
-        <button type="button"
-          class="tok-btn ${d.inAdv ? "in-adv" : ""} ${d.inAdj ? "in-adj" : ""} ${inSel ? "is-selected" : ""}"
-          ${d.coreRole ? `data-core="${esc(d.coreRole)}"` : ""}
-          data-act="tap-tok" data-idx="${d.idx}">
-          ${d.coreStart ? `<span class="tok-tag">${esc(d.coreRole)}</span>` : ""}
+        const cls = [
+          "tok-btn",
+          d.coreRole ? "has-core" : "",
+          d.coreStart ? "core-start" : "",
+          d.coreEnd ? "core-end" : "",
+          d.inAdv ? "in-adv" : "",
+          d.advStart ? "adv-start" : "",
+          d.advEnd ? "adv-end" : "",
+          d.inAdj ? "in-adj" : "",
+          d.adjStart ? "adj-start" : "",
+          d.adjEnd ? "adj-end" : "",
+          inSel ? "is-selected" : "",
+          inSel && d.idx === sel.start ? "sel-start" : "",
+          inSel && d.idx === sel.end ? "sel-end" : ""
+        ].filter(Boolean).join(" ");
+        const tag = d.coreStart
+          ? `<span class="tok-tag">${esc(d.coreLabel)}</span>`
+          : (d.advLabel
+              ? `<span class="tok-tag mod-adv">${esc(d.advLabel)}</span>`
+              : (d.adjLabel ? `<span class="tok-tag mod-adj">${esc(d.adjLabel)}</span>` : ""));
+        return `<button type="button" class="${cls}" ${d.coreFamily ? `data-family="${esc(d.coreFamily)}"` : ""} data-act="tap-tok" data-idx="${d.idx}">
+          ${tag}
           ${d.advStart ? '<span class="br-adv">(</span>' : ""}
           ${d.adjStart ? '<span class="br-adj">[</span>' : ""}
           <span>${esc(d.word)}</span>
@@ -223,15 +296,13 @@
     if (!spans.length) return "";
     return `
       <div class="marked-list">
-        ${spans.map((sp, i) => {
-          const info = StructureCore.ROLE_MAP[sp.role] || { short: sp.role, label: sp.role };
-          const text = StructureCore.spanText(tokens, sp);
-          return `<button type="button" class="span-chip" data-act="remove-span" data-idx="${i}" title="눌러서 삭제">
-            <b>${esc(info.short)}</b>
-            <span class="font-en">${esc(text)}</span>
+        ${spans.map((sp, i) => `
+          <button type="button" class="span-chip" data-act="remove-span" data-idx="${i}" title="눌러서 삭제">
+            <b>${esc(StructureCore.formatSpanLabel(sp))}</b>
+            <span class="font-en">${esc(StructureCore.spanText(tokens, sp))}</span>
             <span aria-hidden="true">×</span>
-          </button>`;
-        }).join("")}
+          </button>
+        `).join("")}
       </div>
     `;
   }
@@ -258,23 +329,36 @@
     const pickedPattern = verbal ? (rec.s2Pattern[verbal.id] || "") : "";
 
     return `
-      <section class="st-card">
-        <div class="p-context-head">
-          <div>
+      <section class="st-card" style="padding:12px 16px">
+        <div class="p-bar">
+          <div class="p-bar-left">
             <button type="button" class="btn sm subtle" data-act="back-list">‹ 목록</button>
-            <strong style="margin-left:8px;font-size:16px">지문 0${passage.num} · ${esc(passage.title)}</strong>
+            <strong style="font-size:15px">지문 0${passage.num} · ${esc(passage.title)}</strong>
+            <div class="p-sent-pills">
+              ${passage.sentences.map((s, idx) => {
+                const r = getSentRec(s.id);
+                return `<button type="button" class="p-num-pill ${idx === state.sentIdx ? "active" : ""} ${r.s1Checked ? "done" : ""}" data-act="select-sent" data-idx="${idx}">
+                  ${r.s1Checked ? "✓" : idx + 1}
+                </button>`;
+              }).join("")}
+            </div>
           </div>
-          <button type="button" class="btn sm indigo" data-act="open-overview">전체 분석</button>
+          <div class="action-group">
+            <button type="button" class="btn sm subtle" data-act="toggle-passage">${state.passageOpen ? "지문 접기 ▴" : "지문 보기 ▾"}</button>
+            <button type="button" class="btn sm indigo" data-act="open-overview">전체 분석</button>
+          </div>
         </div>
-        <div class="p-context-list">
-          ${passage.sentences.map((s, idx) => {
-            const r = getSentRec(s.id);
-            return `<button type="button" class="p-sent-btn ${idx === state.sentIdx ? "active" : ""} ${r.s1Checked ? "done" : ""}" data-act="select-sent" data-idx="${idx}">
-              <span class="p-sent-num">${r.s1Checked ? "✓" : idx + 1}</span>
-              <span class="font-en">${esc(s.text)}</span>
-            </button>`;
-          }).join("")}
-        </div>
+        ${state.passageOpen ? `
+          <div class="p-context-list">
+            ${passage.sentences.map((s, idx) => {
+              const r = getSentRec(s.id);
+              return `<button type="button" class="p-sent-btn ${idx === state.sentIdx ? "active" : ""} ${r.s1Checked ? "done" : ""}" data-act="select-sent" data-idx="${idx}">
+                <span class="p-sent-num">${r.s1Checked ? "✓" : idx + 1}</span>
+                <span class="font-en">${esc(s.text)}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        ` : ""}
       </section>
 
       <section class="st-card">
@@ -322,11 +406,9 @@
           </div>
           <div class="action-group">
             <button type="button" class="btn primary" data-act="check-spans">채점하기</button>
-            ${state.stage === 1 && hasStage2 && isChecked
-              ? `<button type="button" class="btn indigo" data-act="set-stage" data-stage="2">2단계 준동사 →</button>`
-              : (state.sentIdx < passage.sentences.length - 1
-                  ? `<button type="button" class="btn ok" data-act="next-sent">다음 문장 ›</button>`
-                  : `<button type="button" class="btn ok" data-act="open-overview">전체 분석 ›</button>`)}
+            ${state.sentIdx < passage.sentences.length - 1
+              ? `<button type="button" class="btn ok" data-act="next-sent">다음 문장 ›</button>`
+              : `<button type="button" class="btn ok" data-act="open-overview">전체 분석 ›</button>`}
           </div>
         </div>
 
@@ -335,7 +417,7 @@
             <div class="result-head">
               <span>${grade.exact
                 ? "✓ 정확합니다!"
-                : (isChecked ? `${grade.score} / ${grade.total} 일치 (${grade.accuracy}%)` : "모범 구조")}</span>
+                : (isChecked ? `${grade.score} / ${grade.total} 일치 (${grade.accuracy}%)` : "모범 분석")}</span>
               ${state.stage === 2 && verbal ? `
                 <span class="st-pill" style="background:#fff">
                   ${esc(verbal.pattern)}${pickedPattern ? (verbal.pattern.startsWith(pickedPattern) ? " ✓" : ` (선택: ${esc(pickedPattern)})`) : ""}
@@ -344,17 +426,29 @@
             </div>
 
             <div class="model-box">
-              <h4>모범 분석</h4>
+              <h4>모범 구조</h4>
               ${renderTokens(activeTokens, expectedSpans, false)}
-              ${isChecked && grade.missed.length ? `
+              ${isChecked && (grade.formMismatch.length || grade.missed.length) ? `
                 <div class="diff-list">
-                  ${grade.missed.map(m => {
-                    const info = StructureCore.ROLE_MAP[m.role] || { short: m.role, label: m.role };
-                    return `<span class="diff-tag miss">${esc(info.short)} ${esc(info.label)}: "${esc(m.text)}"</span>`;
-                  }).join("")}
+                  ${grade.formMismatch.map(({ expected, gotForm }) => `
+                    <span class="diff-tag warn">구·절 확인 · ${esc(StructureCore.formatSpanLabel(expected))} (내 선택: ${esc(gotForm)})</span>
+                  `).join("")}
+                  ${grade.missed.map(m => `
+                    <span class="diff-tag miss">${esc(StructureCore.formatSpanLabel(m))}: "${esc(m.text)}"</span>
+                  `).join("")}
                 </div>
               ` : ""}
             </div>
+
+            ${state.stage === 1 && hasStage2 ? `
+              <div class="zoom-row">
+                ${sent.stage2.map((v, idx) => `
+                  <button type="button" class="zoom-btn" data-act="zoom-verbal" data-idx="${idx}">
+                    🔍 2단계 준동사 확대: <span class="font-en">${esc(v.phrase)}</span> →
+                  </button>
+                `).join("")}
+              </div>
+            ` : ""}
 
             ${state.stage === 1 ? `
               <div class="chunks-ko">${sent.chunksKo.map(c => `<span>${esc(c)}</span>`).join("")}</div>
@@ -372,15 +466,15 @@
     const passage = getPassage();
     return `
       <section class="st-card">
-        <div class="p-context-head">
-          <div>
+        <div class="p-bar">
+          <div class="p-bar-left">
             <button type="button" class="btn sm subtle" data-act="back-study">‹ 분석으로</button>
-            <strong style="margin-left:8px;font-size:17px">지문 0${passage.num} · ${esc(passage.title)}</strong>
+            <strong style="font-size:16px">지문 0${passage.num} · ${esc(passage.title)}</strong>
           </div>
           <button type="button" class="btn sm subtle" data-act="back-list">목록</button>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
           ${passage.sentences.map((s, idx) => `
             <div class="model-box">
               <h4>문장 ${idx + 1}</h4>
@@ -428,8 +522,8 @@
 
     return `
       <section class="st-card">
-        <div class="p-context-head">
-          <h2 style="font-size:18px;font-weight:900">직접 지문 분석</h2>
+        <div class="p-bar" style="margin-bottom:10px">
+          <h2 style="font-size:17px;font-weight:900">직접 지문 분석</h2>
           <div class="action-group">
             <button type="button" class="btn sm subtle" data-act="free-sample-m">중등 예시</button>
             <button type="button" class="btn sm subtle" data-act="free-sample-h">고등 예시</button>
@@ -447,8 +541,14 @@
 
       ${hasSents ? `
         <section class="st-card">
-          <div class="p-context-head">
-            <strong>${sents.length}문장</strong>
+          <div class="p-bar" style="margin-bottom:12px">
+            <div class="p-sent-pills">
+              ${sents.map((_, idx) => {
+                const a = freeAnnFor(idx);
+                const count = a.s1.length + a.s2.length;
+                return `<button type="button" class="p-num-pill ${idx === state.freeSentIdx ? "active" : ""} ${count ? "done" : ""}" data-act="free-select-sent" data-idx="${idx}">${idx + 1}</button>`;
+              }).join("")}
+            </div>
             <button type="button" class="btn sm ${state.freeOverview ? "primary" : "subtle"}" data-act="free-toggle-overview">
               ${state.freeOverview ? "편집으로" : "전체 보기"}
             </button>
@@ -467,17 +567,6 @@
               }).join("")}
             </div>
           ` : `
-            <div class="p-context-list" style="margin-bottom:14px">
-              ${sents.map((s, idx) => {
-                const a = freeAnnFor(idx);
-                const count = a.s1.length + a.s2.length;
-                return `<button type="button" class="p-sent-btn ${idx === state.freeSentIdx ? "active" : ""} ${count ? "done" : ""}" data-act="free-select-sent" data-idx="${idx}">
-                  <span class="p-sent-num">${count ? "✓" : idx + 1}</span>
-                  <span class="font-en">${esc(s)}</span>
-                </button>`;
-              }).join("")}
-            </div>
-
             <div class="stage-bar">
               <div class="stage-tabs">
                 <button type="button" class="stage-tab" data-act="free-stage" data-stage="1" aria-selected="${state.freeStage === 1}">1단계 · 본문장</button>
@@ -534,6 +623,18 @@
     root.innerHTML = `${renderHeader()}<main class="st-main">${body}</main>`;
   }
 
+  function currentSpansList() {
+    if (state.mode === "free") {
+      const ann = freeAnnFor(state.freeSentIdx);
+      return state.freeStage === 1 ? ann.s1 : ann.s2;
+    }
+    const sent = getSentence();
+    const rec = getSentRec(sent.id);
+    if (state.stage === 1) return rec.s1Spans;
+    const v = sent.stage2[state.verbalIdx] || sent.stage2[0];
+    return v ? (rec.s2Spans[v.id] || []) : [];
+  }
+
   function mutateCurrentSpans(updater) {
     if (state.mode === "free") {
       const ann = freeAnnFor(state.freeSentIdx);
@@ -557,9 +658,7 @@
   }
 
   root.addEventListener("input", e => {
-    if (e.target.id === "free-input") {
-      state.freeTextDraft = e.target.value;
-    }
+    if (e.target.id === "free-input") state.freeTextDraft = e.target.value;
   });
 
   root.addEventListener("click", e => {
@@ -588,6 +687,9 @@
         render();
         window.scrollTo(0, 0);
         return;
+      case "toggle-passage":
+        state.passageOpen = !state.passageOpen;
+        return render();
       case "select-sent":
         state.sentIdx = Number(btn.dataset.idx);
         state.stage = 1;
@@ -603,7 +705,9 @@
         state.showModel = false;
         return render();
       case "set-stage":
-        return setStage(Number(btn.dataset.stage));
+        return setStage(Number(btn.dataset.stage), 0);
+      case "zoom-verbal":
+        return setStage(2, Number(btn.dataset.idx));
       case "pick-verbal":
         state.verbalIdx = Number(btn.dataset.idx);
         state.sel = null;
@@ -624,10 +728,22 @@
       case "cancel-sel":
         state.sel = null;
         return render();
+      case "back-role":
+        if (state.sel) {
+          state.sel.pendingRole = null;
+          render();
+        }
+        return;
+      case "select-existing": {
+        const sp = currentSpansList()[Number(btn.dataset.idx)];
+        if (!sp) return;
+        state.sel = { anchor: sp.start, start: sp.start, end: sp.end, pendingRole: null };
+        return render();
+      }
       case "tap-tok": {
         const idx = Number(btn.dataset.idx);
         if (!state.sel) {
-          state.sel = { anchor: idx, start: idx, end: idx };
+          state.sel = { anchor: idx, start: idx, end: idx, pendingRole: null };
           return render();
         }
         if (state.sel.start === idx && state.sel.end === idx) {
@@ -638,27 +754,34 @@
         state.sel = {
           anchor,
           start: Math.min(anchor, idx),
-          end: Math.max(anchor, idx)
+          end: Math.max(anchor, idx),
+          pendingRole: null
         };
         return render();
       }
-      case "apply-role": {
+      case "choose-role": {
         if (!state.sel) return;
         const { start, end } = state.sel;
         const role = btn.dataset.role;
+        if (StructureCore.needsForm(role, start, end)) {
+          state.sel = { ...state.sel, pendingRole: role };
+          return render();
+        }
         state.sel = null;
-        mutateCurrentSpans(list => StructureCore.addSpan(list, role, start, end));
+        mutateCurrentSpans(list => StructureCore.addSpan(list, role, start, end, ""));
         return render();
       }
-      case "remove-sel-spans": {
-        if (!state.sel) return;
-        const { start, end } = state.sel;
+      case "apply-form": {
+        if (!state.sel?.pendingRole) return;
+        const { start, end, pendingRole } = state.sel;
+        const form = btn.dataset.form;
         state.sel = null;
-        mutateCurrentSpans(list => list.filter(sp => !(sp.start === start && sp.end === end)));
+        mutateCurrentSpans(list => StructureCore.addSpan(list, pendingRole, start, end, form));
         return render();
       }
       case "remove-span": {
         const i = Number(btn.dataset.idx);
+        state.sel = null;
         mutateCurrentSpans(list => list.filter((_, idx) => idx !== i));
         return render();
       }

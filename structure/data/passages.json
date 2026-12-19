@@ -1,18 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "tracks": [
     {
       "id": "middle",
       "label": "중등",
       "badge": "중등 구문",
-      "desc": "문장 뼈대(S·Vi·Vt·O·IO·DO·SC·OC)와 부사( )·형용사구[ ] 묶기, 기초 준동사 형식을 지문으로 익힙니다.",
       "passages": [
         {
           "id": "m-p1",
           "num": 1,
           "title": "아침 도서관 루틴",
-          "focus": "1~3형식 뼈대(S·Vi·Vt·O) & 부사 ( ) 묶기",
-          "desc": "시간·장소·방법 부사구를 ( ) 괄호로 걷어내고 진짜 주어와 자동사·타동사를 찾아보세요.",
+          "focus": "1~3형식 뼈대 · 전치사구 · to부정사구",
           "sentences": [
             {
               "id": "m-p1-s1",
@@ -35,30 +33,35 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 1,
+                  "form": "부사구",
                   "text": "Every morning,"
                 },
                 {
                   "role": "S",
                   "start": 2,
                   "end": 2,
+                  "form": "",
                   "text": "Mina"
                 },
                 {
                   "role": "Vi",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "walks"
                 },
                 {
                   "role": "ADV",
                   "start": 4,
                   "end": 10,
+                  "form": "전치사구",
                   "text": "to the small library near her house."
                 },
                 {
                   "role": "ADJ",
                   "start": 8,
                   "end": 10,
+                  "form": "전치사구",
                   "text": "near her house."
                 }
               ],
@@ -66,10 +69,10 @@
               "chunksKo": [
                 "매일 아침 /",
                 "미나는 / 걸어간다 /",
-                "그녀의 집 근처 작은 도서관으로."
+                "집 근처 작은 도서관으로."
               ],
               "ko": "매일 아침 미나는 집 근처의 작은 도서관으로 걸어간다.",
-              "note": "walk는 목적어가 필요 없는 1형식 자동사(Vi)입니다. 문두 부사구(Every morning)와 장소 부사구(to the small library...)를 ( )로 묶으면 'Mina walks' 뼈대가 바로 보입니다."
+              "note": "walk는 1형식 자동사(Vi)입니다. to the small library...는 장소를 나타내는 부사 역할의 전치사구, near her house는 library를 꾸미는 형용사 역할의 전치사구입니다."
             },
             {
               "id": "m-p1-s2",
@@ -95,36 +98,42 @@
                   "role": "S",
                   "start": 0,
                   "end": 0,
+                  "form": "",
                   "text": "She"
                 },
                 {
                   "role": "ADV",
                   "start": 1,
                   "end": 1,
+                  "form": "",
                   "text": "always"
                 },
                 {
                   "role": "Vt",
                   "start": 2,
                   "end": 2,
+                  "form": "",
                   "text": "chooses"
                 },
                 {
                   "role": "O",
                   "start": 3,
                   "end": 8,
+                  "form": "명사구",
                   "text": "a quiet seat by the window"
                 },
                 {
                   "role": "ADJ",
                   "start": 6,
                   "end": 8,
+                  "form": "전치사구",
                   "text": "by the window"
                 },
                 {
                   "role": "ADV",
                   "start": 9,
                   "end": 13,
+                  "form": "to부정사구",
                   "text": "to read her favorite novels."
                 }
               ],
@@ -141,25 +150,27 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to read"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 4,
+                      "form": "명사구",
                       "text": "her favorite novels."
                     }
                   ],
-                  "note": "목적('~하기 위해')을 나타내는 부사적 to부정사 안에서 타동사 to read가 목적어 her favorite novels를 취하는 3형식 구조입니다."
+                  "note": "목적('~하기 위해')의 부사적 to부정사 안에서 to read(타동사) + her favorite novels(명사구 목적어)의 3형식입니다."
                 }
               ],
               "chunksKo": [
                 "그녀는 항상 / 고른다 /",
                 "창가의 조용한 자리를 /",
-                "가장 좋아하는 소설을 읽기 위해."
+                "좋아하는 소설을 읽기 위해."
               ],
               "ko": "그녀는 좋아하는 소설을 읽기 위해 항상 창가의 조용한 자리를 고른다.",
-              "note": "chooses(Vt)의 목적어는 'a quiet seat by the window'까지입니다. by the window는 앞의 seat를 꾸미는 형용사구[ ]이고, to read...는 목적을 나타내는 부사구( )입니다."
+              "note": "by the window는 seat를 꾸미는 형용사 역할의 전치사구이고, to read...는 목적을 나타내는 부사 역할의 to부정사구입니다."
             },
             {
               "id": "m-p1-s3",
@@ -182,24 +193,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 5,
+                  "form": "동명사구",
                   "text": "Reading English stories for twenty minutes"
                 },
                 {
                   "role": "Vt",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "helps"
                 },
                 {
                   "role": "O",
                   "start": 7,
                   "end": 8,
+                  "form": "명사구",
                   "text": "her vocabulary"
                 },
                 {
                   "role": "OC",
                   "start": 9,
                   "end": 10,
+                  "form": "원형부정사구",
                   "text": "grow steadily."
                 }
               ],
@@ -216,22 +231,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Reading"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "English stories"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 5,
+                      "form": "전치사구",
                       "text": "for twenty minutes"
                     }
                   ],
-                  "note": "동명사 주어구 내부에서 Reading(타동사) + English stories(목적어) + (for twenty minutes)(부사구)의 3형식 구조입니다."
+                  "note": "동명사 주어구 내부: Reading(vVt) + English stories(명사구 vO) + for twenty minutes(전치사구 부사)."
                 },
                 {
                   "id": "m-p1-s3-v2",
@@ -245,16 +263,18 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "grow"
                     },
                     {
                       "role": "ADV",
                       "start": 1,
                       "end": 1,
+                      "form": "",
                       "text": "steadily."
                     }
                   ],
-                  "note": "준사역동사 helps의 보어로 쓰인 원형부정사 grow(1형식 자동사) + 부사 steadily입니다."
+                  "note": "helps의 보어로 쓰인 원형부정사 grow(1형식 자동사) + 부사 steadily입니다."
                 }
               ],
               "chunksKo": [
@@ -262,7 +282,7 @@
                 "돕는다 / 그녀의 어휘력이 / 꾸준히 자라도록."
               ],
               "ko": "20분 동안 영어 이야기를 읽는 것은 그녀의 어휘력이 꾸준히 늘도록 돕는다.",
-              "note": "동명사구 전체(Reading ... minutes)가 긴 주어(S)이며, 본동사 helps(Vt)가 5형식(O + OC)을 이끕니다."
+              "note": "동명사구 전체가 주어(S), helps(Vt)가 5형식 동사로 O(명사구) + OC(원형부정사구)를 이끕니다."
             },
             {
               "id": "m-p1-s4",
@@ -288,36 +308,42 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 5,
+                  "form": "부사절",
                   "text": "When the bell rings at eight,"
                 },
                 {
                   "role": "S",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "she"
                 },
                 {
                   "role": "Vt",
                   "start": 7,
                   "end": 7,
+                  "form": "",
                   "text": "packs"
                 },
                 {
                   "role": "O",
                   "start": 8,
                   "end": 9,
+                  "form": "명사구",
                   "text": "her bag"
                 },
                 {
                   "role": "Vi",
                   "start": 11,
                   "end": 11,
+                  "form": "",
                   "text": "heads"
                 },
                 {
                   "role": "ADV",
                   "start": 12,
                   "end": 13,
+                  "form": "전치사구",
                   "text": "to school."
                 }
               ],
@@ -328,7 +354,7 @@
                 "그리고 향한다 / 학교로."
               ],
               "ko": "8시에 종이 울리면 그녀는 가방을 챙겨 학교로 향한다.",
-              "note": "문두 시간 부사절(When the bell rings at eight)을 ( )로 묶어내면 주절의 주어 she와 두 동사 packs(Vt)+her bag(O), heads(Vi)가 깔끔하게 드러납니다."
+              "note": "When절 전체가 시간을 나타내는 부사절이고, 주절은 packs(Vt)+her bag(명사구 O), heads(Vi)+to school(전치사구 부사)입니다."
             }
           ]
         },
@@ -336,8 +362,7 @@
           "id": "m-p2",
           "num": 2,
           "title": "과학 동아리 실험실",
-          "focus": "2형식(SC) · 4형식(IO/DO) · 5형식(OC) 구별",
-          "desc": "주격보어(SC), 간접·직접목적어(IO·DO), 목적격보어(OC)를 정확히 나누고 준동사 형식까지 살펴보세요.",
+          "focus": "2형식(SC) · 4형식(IO·DO) · 5형식(OC)",
           "sentences": [
             {
               "id": "m-p2-s1",
@@ -360,24 +385,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 3,
+                  "form": "명사구",
                   "text": "The new science lab"
                 },
                 {
                   "role": "Vi",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "looks"
                 },
                 {
                   "role": "SC",
                   "start": 5,
                   "end": 7,
+                  "form": "형용사구",
                   "text": "bright and spacious"
                 },
                 {
                   "role": "ADV",
                   "start": 8,
                   "end": 10,
+                  "form": "전치사구",
                   "text": "after the renovation."
                 }
               ],
@@ -388,7 +417,7 @@
                 "리모델링 후에."
               ],
               "ko": "새 과학 실험실은 리모델링 후에 밝고 넓어 보인다.",
-              "note": "감각동사 looks는 2형식 자동사(Vi)로 뒤에 형용사 주격보어(SC: bright and spacious)를 취합니다."
+              "note": "감각동사 looks(Vi) + bright and spacious(형용사구 SC)의 2형식 문장입니다."
             },
             {
               "id": "m-p2-s2",
@@ -414,36 +443,42 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 2,
+                  "form": "전치사구",
                   "text": "On Friday afternoon,"
                 },
                 {
                   "role": "S",
                   "start": 3,
                   "end": 4,
+                  "form": "명사구",
                   "text": "Mr. Kim"
                 },
                 {
                   "role": "Vt",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "gave"
                 },
                 {
                   "role": "IO",
                   "start": 6,
                   "end": 7,
+                  "form": "명사구",
                   "text": "each team"
                 },
                 {
                   "role": "DO",
                   "start": 8,
                   "end": 13,
+                  "form": "명사구",
                   "text": "a clear guide for the experiment."
                 },
                 {
                   "role": "ADJ",
                   "start": 11,
                   "end": 13,
+                  "form": "전치사구",
                   "text": "for the experiment."
                 }
               ],
@@ -454,7 +489,7 @@
                 "실험을 위한 명확한 안내서를."
               ],
               "ko": "금요일 오후에 김 선생님은 각 팀에게 실험을 위한 명확한 안내서를 주셨다.",
-              "note": "수여동사 gave(Vt) 뒤에 '~에게(IO: each team)'와 '~을(DO: a clear guide for the experiment)'이 나란히 오는 4형식 문장입니다."
+              "note": "gave(Vt) + IO(each team) + DO(a clear guide for the experiment)의 4형식입니다."
             },
             {
               "id": "m-p2-s3",
@@ -479,30 +514,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 0,
+                  "form": "",
                   "text": "He"
                 },
                 {
                   "role": "Vt",
                   "start": 1,
                   "end": 1,
+                  "form": "",
                   "text": "asked"
                 },
                 {
                   "role": "O",
                   "start": 2,
                   "end": 3,
+                  "form": "명사구",
                   "text": "the students"
                 },
                 {
                   "role": "OC",
                   "start": 4,
                   "end": 12,
+                  "form": "to부정사구",
                   "text": "to keep their safety glasses on during the test."
                 },
                 {
                   "role": "ADV",
                   "start": 10,
                   "end": 12,
+                  "form": "전치사구",
                   "text": "during the test."
                 }
               ],
@@ -519,28 +559,32 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to keep"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 4,
+                      "form": "명사구",
                       "text": "their safety glasses"
                     },
                     {
                       "role": "vOC",
                       "start": 5,
                       "end": 5,
+                      "form": "",
                       "text": "on"
                     },
                     {
                       "role": "ADV",
                       "start": 6,
                       "end": 8,
+                      "form": "전치사구",
                       "text": "during the test."
                     }
                   ],
-                  "note": "to부정사 내부가 'to keep(vVt) + their safety glasses(vO) + on(vOC, 착용한 상태)'의 5형식 구조입니다."
+                  "note": "to부정사 내부: to keep(vVt) + their safety glasses(vO) + on(vOC)의 5형식입니다."
                 }
               ],
               "chunksKo": [
@@ -548,7 +592,7 @@
                 "시험 동안 보안경을 계속 쓰고 있으라고."
               ],
               "ko": "그는 학생들에게 실험 동안 보안경을 계속 쓰고 있으라고 요청했다.",
-              "note": "본문장은 ask(Vt) + O(the students) + OC(to keep...)의 5형식이며, 그 안의 to keep도 자체적으로 5형식(keep O on)을 품고 있습니다."
+              "note": "ask(Vt) + O(명사구) + OC(to부정사구)의 5형식 문장입니다."
             },
             {
               "id": "m-p2-s4",
@@ -569,24 +613,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 2,
+                  "form": "명사구",
                   "text": "This hands-on project"
                 },
                 {
                   "role": "Vt",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "made"
                 },
                 {
                   "role": "O",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "everyone"
                 },
                 {
                   "role": "OC",
                   "start": 5,
                   "end": 8,
+                  "form": "형용사구",
                   "text": "curious about everyday chemistry."
                 }
               ],
@@ -596,7 +644,7 @@
                 "모두를 / 일상 화학에 호기심 갖도록."
               ],
               "ko": "이 체험 프로젝트는 모두가 일상 화학에 호기심을 갖게 만들었다.",
-              "note": "made(Vt) + O(everyone) + OC(curious about everyday chemistry): 형용사구가 목적어 everyone의 상태를 설명하는 5형식입니다."
+              "note": "made(Vt) + O(everyone) + OC(curious about everyday chemistry, 형용사구)의 5형식입니다."
             }
           ]
         },
@@ -604,8 +652,7 @@
           "id": "m-p3",
           "num": 3,
           "title": "동네 유기견 보호소",
-          "focus": "긴 주어 속 형용사구·절 [ ] 묶기",
-          "desc": "주어 뒤에 붙은 전명구와 관계대명사절을 [ ]로 묶어 '어디까지가 주어인지' 정확히 잡아보세요.",
+          "focus": "관계사절 · 분사구 · to부정사 주어",
           "sentences": [
             {
               "id": "m-p3-s1",
@@ -631,30 +678,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 7,
+                  "form": "명사구",
                   "text": "The volunteers who visit the shelter on weekends"
                 },
                 {
                   "role": "ADJ",
                   "start": 2,
                   "end": 7,
+                  "form": "관계사절",
                   "text": "who visit the shelter on weekends"
                 },
                 {
                   "role": "Vt",
                   "start": 8,
                   "end": 8,
+                  "form": "",
                   "text": "bring"
                 },
                 {
                   "role": "O",
                   "start": 9,
                   "end": 10,
+                  "form": "명사구",
                   "text": "warm blankets"
                 },
                 {
                   "role": "ADV",
                   "start": 11,
                   "end": 13,
+                  "form": "전치사구",
                   "text": "for the puppies."
                 }
               ],
@@ -664,7 +716,7 @@
                 "가져온다 / 따뜻한 담요를 / 강아지들을 위해."
               ],
               "ko": "주말에 보호소를 방문하는 자원봉사자들은 강아지들을 위해 따뜻한 담요를 가져온다.",
-              "note": "관계대명사절 [who visit the shelter on weekends]가 앞의 The volunteers를 꾸며 전체가 긴 주어(S)가 되며, 본동사는 bring(Vt)입니다."
+              "note": "관계사절 [who visit the shelter on weekends]가 The volunteers를 수식해 긴 명사구 주어(S)를 이룹니다."
             },
             {
               "id": "m-p3-s2",
@@ -688,30 +740,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 7,
+                  "form": "명사구",
                   "text": "A small brown dog sitting near the gate"
                 },
                 {
                   "role": "ADJ",
                   "start": 4,
                   "end": 7,
+                  "form": "분사구",
                   "text": "sitting near the gate"
                 },
                 {
                   "role": "Vt",
                   "start": 8,
                   "end": 8,
+                  "form": "",
                   "text": "wags"
                 },
                 {
                   "role": "O",
                   "start": 9,
                   "end": 10,
+                  "form": "명사구",
                   "text": "its tail"
                 },
                 {
                   "role": "ADV",
                   "start": 11,
                   "end": 11,
+                  "form": "",
                   "text": "happily."
                 }
               ],
@@ -728,16 +785,18 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "sitting"
                     },
                     {
                       "role": "ADV",
                       "start": 1,
                       "end": 3,
+                      "form": "전치사구",
                       "text": "near the gate"
                     }
                   ],
-                  "note": "현재분사 sitting(1형식 자동사) + 장소 부사구 (near the gate)가 앞 명사 dog를 수식합니다."
+                  "note": "현재분사 sitting(1형식 자동사) + 전치사구 부사(near the gate)가 앞 명사 dog를 수식합니다."
                 }
               ],
               "chunksKo": [
@@ -745,7 +804,7 @@
                 "흔든다 / 꼬리를 / 행복하게."
               ],
               "ko": "문 근처에 앉아 있는 작은 갈색 개가 꼬리를 행복하게 흔든다.",
-              "note": "분사구 [sitting near the gate]는 동사가 아니라 dog를 꾸미는 형용사구입니다. 진짜 동사는 wags(Vt)입니다."
+              "note": "분사구 [sitting near the gate]가 dog를 꾸미는 형용사구이고 본동사는 wags(Vt)입니다."
             },
             {
               "id": "m-p3-s3",
@@ -770,24 +829,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 1,
+                  "form": "명사구",
                   "text": "The staff"
                 },
                 {
                   "role": "Vt",
                   "start": 2,
                   "end": 2,
+                  "form": "",
                   "text": "showed"
                 },
                 {
                   "role": "IO",
                   "start": 3,
                   "end": 5,
+                  "form": "명사구",
                   "text": "the new visitors"
                 },
                 {
                   "role": "DO",
                   "start": 6,
                   "end": 12,
+                  "form": "to부정사구",
                   "text": "how to feed the young animals safely."
                 }
               ],
@@ -804,22 +867,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to feed"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 4,
+                      "form": "명사구",
                       "text": "the young animals"
                     },
                     {
                       "role": "ADV",
                       "start": 5,
                       "end": 5,
+                      "form": "",
                       "text": "safely."
                     }
                   ],
-                  "note": "how + to부정사 안에서 to feed(vVt) + the young animals(vO) + safely(부사)의 3형식 구조입니다."
+                  "note": "to feed(vVt) + the young animals(명사구 vO) + safely(부사)의 3형식입니다."
                 }
               ],
               "chunksKo": [
@@ -827,7 +893,7 @@
                 "어린 동물들에게 안전하게 먹이 주는 법을."
               ],
               "ko": "직원들은 새 방문객들에게 어린 동물들에게 안전하게 먹이 주는 법을 보여주었다.",
-              "note": "showed(Vt) + IO(the new visitors) + DO(how to feed...)의 4형식 문장입니다."
+              "note": "showed(Vt) + IO(명사구) + DO(how + to부정사구)의 4형식입니다."
             },
             {
               "id": "m-p3-s4",
@@ -852,18 +918,21 @@
                   "role": "S",
                   "start": 0,
                   "end": 8,
+                  "form": "to부정사구",
                   "text": "To find a loving home for every rescued pet"
                 },
                 {
                   "role": "Vi",
                   "start": 9,
                   "end": 9,
+                  "form": "",
                   "text": "is"
                 },
                 {
                   "role": "SC",
                   "start": 10,
                   "end": 12,
+                  "form": "명사구",
                   "text": "their biggest goal."
                 }
               ],
@@ -880,22 +949,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "To find"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 4,
+                      "form": "명사구",
                       "text": "a loving home"
                     },
                     {
                       "role": "ADV",
                       "start": 5,
                       "end": 8,
+                      "form": "전치사구",
                       "text": "for every rescued pet"
                     }
                   ],
-                  "note": "주어 역할을 하는 to부정사구 내부가 To find(vVt) + a loving home(vO) + (for every rescued pet)(부사구)의 3형식입니다."
+                  "note": "to부정사 주어 내부: To find(vVt) + a loving home(vO) + for every rescued pet(전치사구 부사)."
                 }
               ],
               "chunksKo": [
@@ -903,7 +975,7 @@
                 "이다 / 그들의 가장 큰 목표."
               ],
               "ko": "구조된 모든 반려동물에게 사랑 가득한 집을 찾아주는 것이 그들의 가장 큰 목표이다.",
-              "note": "To find부터 pet까지 전체가 to부정사 주어(S)이고, 본동사는 is(Vi), 보어는 their biggest goal(SC)인 2형식입니다."
+              "note": "To find... 전체가 to부정사구 주어(S), is(Vi) + their biggest goal(명사구 SC)의 2형식입니다."
             }
           ]
         },
@@ -911,8 +983,7 @@
           "id": "m-p4",
           "num": 4,
           "title": "지구를 지키는 작은 습관",
-          "focus": "중등 종합 구문 분석 (1~5형식 + 준동사)",
-          "desc": "문단 전체에서 핵심 뼈대와 부사·형용사 수식어, 준동사 내부 형식을 종합 점검해 보세요.",
+          "focus": "중등 종합 (전치사구 · 동명사구 · 부사절)",
           "sentences": [
             {
               "id": "m-p4-s1",
@@ -935,30 +1006,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 4,
+                  "form": "명사구",
                   "text": "Many students at our school"
                 },
                 {
                   "role": "ADJ",
                   "start": 2,
                   "end": 4,
+                  "form": "전치사구",
                   "text": "at our school"
                 },
                 {
                   "role": "Vt",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "carry"
                 },
                 {
                   "role": "O",
                   "start": 6,
                   "end": 7,
+                  "form": "명사구",
                   "text": "reusable tumblers"
                 },
                 {
                   "role": "ADV",
                   "start": 8,
                   "end": 10,
+                  "form": "전치사구",
                   "text": "in their backpacks."
                 }
               ],
@@ -968,7 +1044,7 @@
                 "가지고 다닌다 / 다회용 텀블러를 / 가방 속에."
               ],
               "ko": "우리 학교의 많은 학생들은 가방 속에 다회용 텀블러를 가지고 다닌다.",
-              "note": "주어 Many students 뒤의 [at our school]은 명사를 꾸미는 형용사구이고, 끝의 (in their backpacks)는 장소를 나타내는 부사구입니다."
+              "note": "at our school은 형용사 역할 전치사구, in their backpacks는 부사 역할 전치사구입니다."
             },
             {
               "id": "m-p4-s2",
@@ -989,24 +1065,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 4,
+                  "form": "동명사구",
                   "text": "Using a tumbler every day"
                 },
                 {
                   "role": "Vt",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "reduces"
                 },
                 {
                   "role": "O",
                   "start": 6,
                   "end": 7,
+                  "form": "명사구",
                   "text": "plastic waste"
                 },
                 {
                   "role": "ADV",
                   "start": 8,
                   "end": 8,
+                  "form": "",
                   "text": "significantly."
                 }
               ],
@@ -1023,22 +1103,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Using"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "a tumbler"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 4,
+                      "form": "부사구",
                       "text": "every day"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 Using(vVt) + a tumbler(vO) + (every day)(부사)의 3형식입니다."
+                  "note": "Using(vVt) + a tumbler(명사구 vO) + every day(부사구)의 3형식입니다."
                 }
               ],
               "chunksKo": [
@@ -1046,7 +1129,7 @@
                 "줄인다 / 플라스틱 쓰레기를 / 크게."
               ],
               "ko": "매일 텀블러를 사용하는 것은 플라스틱 쓰레기를 크게 줄인다.",
-              "note": "동명사 주어(Using a tumbler every day)는 단수 취급하므로 본동사가 reduces(Vt)입니다."
+              "note": "동명사구 주어는 단수 취급해 본동사 reduces(Vt)와 호응합니다."
             },
             {
               "id": "m-p4-s3",
@@ -1070,30 +1153,35 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 1,
+                  "form": "부사구",
                   "text": "Last month,"
                 },
                 {
                   "role": "S",
                   "start": 2,
                   "end": 4,
+                  "form": "명사구",
                   "text": "the student council"
                 },
                 {
                   "role": "Vt",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "encouraged"
                 },
                 {
                   "role": "O",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "classmates"
                 },
                 {
                   "role": "OC",
                   "start": 7,
                   "end": 11,
+                  "form": "to부정사구",
                   "text": "to join the zero-waste challenge."
                 }
               ],
@@ -1110,16 +1198,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to join"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 4,
+                      "form": "명사구",
                       "text": "the zero-waste challenge."
                     }
                   ],
-                  "note": "목적격 보어 to join(vVt) + the zero-waste challenge(vO)의 3형식 준동사구입니다."
+                  "note": "to join(vVt) + the zero-waste challenge(명사구 vO)의 3형식입니다."
                 }
               ],
               "chunksKo": [
@@ -1127,7 +1217,7 @@
                 "제로 웨이스트 챌린지에 참여하도록."
               ],
               "ko": "지난달에 학생회는 급우들에게 제로 웨이스트 챌린지에 참여하도록 격려했다.",
-              "note": "문두 시간 부사구 (Last month)를 묶고 나면 S + Vt(encouraged) + O(classmates) + OC(to join...)의 5형식이 보입니다."
+              "note": "Last month(부사구) 뒤로 S + encouraged(Vt) + O + OC(to부정사구) 5형식입니다."
             },
             {
               "id": "m-p4-s4",
@@ -1151,24 +1241,28 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 5,
+                  "form": "부사절",
                   "text": "Because small actions add up quickly,"
                 },
                 {
                   "role": "S",
                   "start": 6,
                   "end": 7,
+                  "form": "명사구",
                   "text": "our campus"
                 },
                 {
                   "role": "Vi",
                   "start": 8,
                   "end": 9,
+                  "form": "",
                   "text": "has become"
                 },
                 {
                   "role": "SC",
                   "start": 10,
                   "end": 11,
+                  "form": "형용사구",
                   "text": "much cleaner."
                 }
               ],
@@ -1178,7 +1272,7 @@
                 "우리 학교는 / 되었다 / 훨씬 더 깨끗하게."
               ],
               "ko": "작은 행동들이 빠르게 쌓이기 때문에 우리 학교는 훨씬 더 깨끗해졌다.",
-              "note": "이유 부사절 (Because ...)을 묶고 나면 주절은 S(our campus) + Vi(has become) + SC(much cleaner)의 2형식입니다."
+              "note": "Because절(부사절) 뒤로 S(명사구) + has become(Vi) + SC(형용사구)의 2형식입니다."
             }
           ]
         }
@@ -1188,14 +1282,12 @@
       "id": "high",
       "label": "고등",
       "badge": "고등 구문",
-      "desc": "긴 후치수식 주어, 문두 부사구·분사구문, 가목적어와 준동사 내부 1~5형식까지 수능·내신 지문으로 해부합니다.",
       "passages": [
         {
           "id": "h-p1",
           "num": 1,
           "title": "디지털 집중력과 알림의 역설",
-          "focus": "긴 후치수식 주어 & 문두 부사구 걷어내기",
-          "desc": "수식어구 때문에 주어와 본동사가 멀리 떨어진 고등 지문에서 정확한 S의 끝과 본동사를 찾아보세요.",
+          "focus": "긴 후치수식 주어 · 명사절 · 분사구",
           "sentences": [
             {
               "id": "h-p1-s1",
@@ -1224,30 +1316,35 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 5,
+                  "form": "전치사구",
                   "text": "In an era of constant connectivity,"
                 },
                 {
                   "role": "S",
                   "start": 6,
                   "end": 13,
+                  "form": "명사구",
                   "text": "the habit of checking notifications every few minutes"
                 },
                 {
                   "role": "ADJ",
                   "start": 8,
                   "end": 13,
+                  "form": "전치사구",
                   "text": "of checking notifications every few minutes"
                 },
                 {
                   "role": "Vt",
                   "start": 14,
                   "end": 14,
+                  "form": "",
                   "text": "weakens"
                 },
                 {
                   "role": "O",
                   "start": 15,
                   "end": 16,
+                  "form": "명사구",
                   "text": "deep concentration."
                 }
               ],
@@ -1264,22 +1361,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "checking"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 1,
+                      "form": "",
                       "text": "notifications"
                     },
                     {
                       "role": "ADV",
                       "start": 2,
                       "end": 4,
+                      "form": "부사구",
                       "text": "every few minutes"
                     }
                   ],
-                  "note": "전치사 of 뒤의 동명사구가 checking(vVt) + notifications(vO) + (every few minutes)(부사)의 3형식입니다."
+                  "note": "전치사 of 뒤 동명사구: checking(vVt) + notifications(vO) + every few minutes(부사구)."
                 }
               ],
               "chunksKo": [
@@ -1288,7 +1388,7 @@
                 "약화시킨다 / 깊은 집중력을."
               ],
               "ko": "끊임없는 연결의 시대에 몇 분마다 알림을 확인하는 습관은 깊은 집중력을 약화시킨다.",
-              "note": "문두 부사구 (In an era...)를 묶고, 주어핵 the habit 뒤의 [of checking ... minutes]까지가 주어(S)입니다. 그래서 단수 동사 weakens(Vt)가 이어집니다."
+              "note": "문두 전치사구(부사)를 걷어내면, 전치사구(형용사)가 붙은 긴 명사구 주어(the habit...) + weakens(Vt)가 보입니다."
             },
             {
               "id": "h-p1-s2",
@@ -1312,24 +1412,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 3,
+                  "form": "명사구",
                   "text": "Researchers studying workplace productivity"
                 },
                 {
                   "role": "ADJ",
                   "start": 1,
                   "end": 3,
+                  "form": "분사구",
                   "text": "studying workplace productivity"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "found"
                 },
                 {
                   "role": "O",
                   "start": 5,
                   "end": 11,
+                  "form": "명사절",
                   "text": "that brief interruptions delay task recovery significantly."
                 }
               ],
@@ -1346,16 +1450,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "studying"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "workplace productivity"
                     }
                   ],
-                  "note": "앞의 Researchers를 꾸미는 현재분사구로 studying(vVt) + workplace productivity(vO)의 3형식입니다."
+                  "note": "Researchers를 꾸미는 현재분사구: studying(vVt) + workplace productivity(명사구 vO)."
                 }
               ],
               "chunksKo": [
@@ -1363,7 +1469,7 @@
                 "발견했다 / 짧은 방해가 업무 회복을 크게 지연시킨다는 것을."
               ],
               "ko": "직장 생산성을 연구하는 연구자들은 짧은 방해가 업무 회복을 크게 지연시킨다는 것을 발견했다.",
-              "note": "[studying workplace productivity]를 형용사구로 묶으면 본동사가 found(Vt)이고, that절 전체가 목적어(O)인 3형식입니다."
+              "note": "분사구[studying...]가 붙은 주어 + found(Vt) + that 명사절 목적어(O)의 3형식입니다."
             },
             {
               "id": "h-p1-s3",
@@ -1388,24 +1494,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 3,
+                  "form": "동명사구",
                   "text": "Turning off nonessential alerts"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "allows"
                 },
                 {
                   "role": "O",
                   "start": 5,
                   "end": 6,
+                  "form": "명사구",
                   "text": "knowledge workers"
                 },
                 {
                   "role": "OC",
                   "start": 7,
                   "end": 12,
+                  "form": "to부정사구",
                   "text": "to remain focused for longer stretches."
                 }
               ],
@@ -1422,16 +1532,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "Turning off"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 3,
+                      "form": "명사구",
                       "text": "nonessential alerts"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 Turning off(vVt) + nonessential alerts(vO)의 3형식입니다."
+                  "note": "동명사 주어 내부: Turning off(vVt) + nonessential alerts(명사구 vO)의 3형식."
                 },
                 {
                   "id": "h-p1-s3-v2",
@@ -1445,22 +1557,25 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to remain"
                     },
                     {
                       "role": "vSC",
                       "start": 2,
                       "end": 2,
+                      "form": "",
                       "text": "focused"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 5,
+                      "form": "전치사구",
                       "text": "for longer stretches."
                     }
                   ],
-                  "note": "remain은 2형식 자동사이므로 to remain(vVi) + focused(vSC) + (for longer stretches)(부사구) 구조입니다."
+                  "note": "remain은 2형식 자동사: to remain(vVi) + focused(vSC) + for longer stretches(전치사구 부사)."
                 }
               ],
               "chunksKo": [
@@ -1468,7 +1583,7 @@
                 "허용한다 / 지식 노동자들이 / 더 긴 시간 동안 집중된 상태를 유지하도록."
               ],
               "ko": "필수적이지 않은 알림을 끄는 것은 지식 노동자들이 더 긴 시간 동안 집중된 상태를 유지할 수 있게 해 준다.",
-              "note": "주어(동명사 3형식) + allows(Vt) + O + OC(to부정사 2형식)가 결합된 대표 고등 구문입니다."
+              "note": "동명사구 주어(3형식) + allows(Vt) + O + OC(to부정사구, 2형식) 구조입니다."
             },
             {
               "id": "h-p1-s4",
@@ -1491,36 +1606,42 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 0,
+                  "form": "",
                   "text": "Consequently,"
                 },
                 {
                   "role": "S",
                   "start": 1,
                   "end": 4,
+                  "form": "명사구",
                   "text": "deliberate boundaries around technology"
                 },
                 {
                   "role": "ADJ",
                   "start": 3,
                   "end": 4,
+                  "form": "전치사구",
                   "text": "around technology"
                 },
                 {
                   "role": "Vi",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "become"
                 },
                 {
                   "role": "ADV",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "often"
                 },
                 {
                   "role": "SC",
                   "start": 7,
                   "end": 10,
+                  "form": "형용사구",
                   "text": "essential for creative insight."
                 }
               ],
@@ -1530,7 +1651,7 @@
                 "종종 된다 / 창의적 통찰에 필수적인 것이."
               ],
               "ko": "결과적으로 기술을 둘러싼 의도적인 경계는 종종 창의적 통찰에 필수적이 된다.",
-              "note": "연결부사 (Consequently)와 빈도부사 (often)를 걷어내면 S + become(Vi) + SC(essential...) 2형식이 명확히 보입니다."
+              "note": "Consequently, often(부사)을 빼고 보면 S(명사구) + become(Vi) + SC(형용사구) 2형식입니다."
             }
           ]
         },
@@ -1538,8 +1659,7 @@
           "id": "h-p2",
           "num": 2,
           "title": "도시 숲과 열섬 완화",
-          "focus": "4·5형식 고급 구문 & 가목적어·준동사 내부 형식",
-          "desc": "긴 목적어와 보어, 수여동사, 준동사 안의 4·5형식 구조를 정확히 분석해 보세요.",
+          "focus": "4·5형식 고급 구문 · 가목적어 it",
           "sentences": [
             {
               "id": "h-p2-s1",
@@ -1563,30 +1683,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 1,
+                  "form": "명사구",
                   "text": "Urban planners"
                 },
                 {
                   "role": "ADV",
                   "start": 2,
                   "end": 2,
+                  "form": "",
                   "text": "increasingly"
                 },
                 {
                   "role": "Vt",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "consider"
                 },
                 {
                   "role": "O",
                   "start": 4,
                   "end": 5,
+                  "form": "명사구",
                   "text": "green corridors"
                 },
                 {
                   "role": "OC",
                   "start": 6,
                   "end": 11,
+                  "form": "형용사구",
                   "text": "vital for cooling densely populated cities."
                 }
               ],
@@ -1603,16 +1728,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "cooling"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 3,
+                      "form": "명사구",
                       "text": "densely populated cities."
                     }
                   ],
-                  "note": "전치사 for 뒤의 동명사구로 cooling(vVt) + densely populated cities(vO)의 3형식입니다."
+                  "note": "전치사 for 뒤 동명사구: cooling(vVt) + densely populated cities(명사구 vO)."
                 }
               ],
               "chunksKo": [
@@ -1620,7 +1747,7 @@
                 "인구 밀집 도시를 식히는 데 필수적이라고."
               ],
               "ko": "도시 계획가들은 녹지 회랑을 인구 밀집 도시의 열기를 식히는 데 필수적이라고 점점 더 여긴다.",
-              "note": "consider(Vt) + O(green corridors) + OC(vital...)의 5형식 문장입니다. 부사 increasingly를 괄호로 묶으면 핵심 구조가 깔끔해집니다."
+              "note": "consider(Vt) + O(명사구) + OC(형용사구)의 5형식 문장입니다."
             },
             {
               "id": "h-p2-s2",
@@ -1647,30 +1774,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 5,
+                  "form": "동명사구",
                   "text": "Planting native trees along busy avenues"
                 },
                 {
                   "role": "Vt",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "offers"
                 },
                 {
                   "role": "IO",
                   "start": 7,
                   "end": 8,
+                  "form": "명사구",
                   "text": "local residents"
                 },
                 {
                   "role": "DO",
                   "start": 9,
                   "end": 10,
+                  "form": "명사구",
                   "text": "measurable relief"
                 },
                 {
                   "role": "ADV",
                   "start": 11,
                   "end": 14,
+                  "form": "전치사구",
                   "text": "during summer heat waves."
                 }
               ],
@@ -1687,22 +1819,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Planting"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "native trees"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 5,
+                      "form": "전치사구",
                       "text": "along busy avenues"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 Planting(vVt) + native trees(vO) + (along busy avenues)(장소 부사구)의 3형식입니다."
+                  "note": "Planting(vVt) + native trees(vO) + along busy avenues(전치사구 부사)의 3형식."
                 }
               ],
               "chunksKo": [
@@ -1710,7 +1845,7 @@
                 "제공한다 / 지역 주민들에게 / 체감할 만한 완화를 / 여름 폭염 동안."
               ],
               "ko": "번화한 대로변에 토종 나무를 심는 것은 여름 폭염 동안 지역 주민들에게 체감할 만한 더위 완화를 제공한다.",
-              "note": "offers(Vt) + IO(local residents) + DO(measurable relief)의 4형식이며, 끝의 (during summer heat waves)는 시간 부사구입니다."
+              "note": "동명사구 주어 + offers(Vt) + IO + DO의 4형식이며, during...은 시간 전치사구(부사)입니다."
             },
             {
               "id": "h-p2-s3",
@@ -1736,36 +1871,42 @@
                   "role": "S",
                   "start": 0,
                   "end": 2,
+                  "form": "명사구",
                   "text": "These shaded pathways"
                 },
                 {
                   "role": "ADV",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "also"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "make"
                 },
                 {
                   "role": "O",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "it"
                 },
                 {
                   "role": "OC",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "easier"
                 },
                 {
                   "role": "O",
                   "start": 7,
                   "end": 13,
+                  "form": "to부정사구",
                   "text": "for pedestrians to walk comfortably between neighborhoods."
                 }
               ],
@@ -1782,30 +1923,33 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to walk"
                     },
                     {
                       "role": "ADV",
                       "start": 2,
                       "end": 2,
+                      "form": "",
                       "text": "comfortably"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 4,
+                      "form": "전치사구",
                       "text": "between neighborhoods."
                     }
                   ],
-                  "note": "진목적어 to부정사구 내부가 to walk(vVi, 1형식) + comfortably(부사) + between neighborhoods(장소 부사구)입니다."
+                  "note": "진목적어 to부정사구 내부: to walk(vVi, 1형식) + comfortably(부사) + between neighborhoods(전치사구 부사)."
                 }
               ],
               "chunksKo": [
-                "이 그늘진 보행로들은 또한 / 만든다 / 그것을(진목적어) / 더 쉽게 /",
+                "이 그늘진 보행로들은 또한 / 만든다 / 그것을 / 더 쉽게 /",
                 "보행자들이 동네 사이를 편하게 걷는 것을."
               ],
               "ko": "이 그늘진 보행로들은 또한 보행자들이 동네 사이를 편하게 걷는 것을 더 쉽게 만든다.",
-              "note": "가목적어 it(O) + easier(OC) + 진목적어(for pedestrians to walk...)의 대표 고등 5형식 구문입니다."
+              "note": "가목적어 it(O) + easier(OC) + 진목적어(for pedestrians to walk..., to부정사구) 5형식입니다."
             },
             {
               "id": "h-p2-s4",
@@ -1831,36 +1975,42 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 2,
+                  "form": "전치사구",
                   "text": "Beyond lowering temperatures,"
                 },
                 {
                   "role": "S",
                   "start": 3,
                   "end": 5,
+                  "form": "명사구",
                   "text": "small pocket parks"
                 },
                 {
                   "role": "Vt",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "keep"
                 },
                 {
                   "role": "O",
                   "start": 7,
                   "end": 8,
+                  "form": "명사구",
                   "text": "urban neighborhoods"
                 },
                 {
                   "role": "OC",
                   "start": 9,
                   "end": 10,
+                  "form": "형용사구",
                   "text": "socially vibrant"
                 },
                 {
                   "role": "ADV",
                   "start": 11,
                   "end": 13,
+                  "form": "전치사구",
                   "text": "throughout the year."
                 }
               ],
@@ -1877,16 +2027,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "lowering"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 1,
+                      "form": "",
                       "text": "temperatures,"
                     }
                   ],
-                  "note": "전치사 Beyond 뒤의 동명사구로 lowering(vVt) + temperatures(vO)의 3형식입니다."
+                  "note": "전치사 Beyond 뒤 동명사구: lowering(vVt) + temperatures(vO)의 3형식."
                 }
               ],
               "chunksKo": [
@@ -1895,7 +2047,7 @@
                 "사회적으로 활기차게 / 일 년 내내."
               ],
               "ko": "기온을 낮추는 것을 넘어, 작은 쌈지 공원들은 일 년 내내 도시 동네를 사회적으로 활기차게 유지한다.",
-              "note": "문두 부사구 (Beyond lowering temperatures)와 문말 부사구 (throughout the year)를 묶으면 keep + O + OC(socially vibrant) 5형식 뼈대가 드러납니다."
+              "note": "양쪽 전치사구(부사)를 걷어내면 keep + O(명사구) + OC(형용사구) 5형식이 보입니다."
             }
           ]
         },
@@ -1903,8 +2055,7 @@
           "id": "h-p3",
           "num": 3,
           "title": "협력적 문제 해결의 힘",
-          "focus": "준동사의 1~5형식 집중 해부",
-          "desc": "문장 속 to부정사·동명사·분사구문이 각각 2·3·4·5형식을 품고 있는 고등 핵심 구조를 연습하세요.",
+          "focus": "준동사 1~5형식 · 분사구문",
           "sentences": [
             {
               "id": "h-p3-s1",
@@ -1928,24 +2079,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 3,
+                  "form": "동명사구",
                   "text": "Working together across disciplines"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "enables"
                 },
                 {
                   "role": "O",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "teams"
                 },
                 {
                   "role": "OC",
                   "start": 6,
                   "end": 11,
+                  "form": "to부정사구",
                   "text": "to solve complex problems more creatively."
                 }
               ],
@@ -1962,22 +2117,25 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Working"
                     },
                     {
                       "role": "ADV",
                       "start": 1,
                       "end": 1,
+                      "form": "",
                       "text": "together"
                     },
                     {
                       "role": "ADV",
                       "start": 2,
                       "end": 3,
+                      "form": "전치사구",
                       "text": "across disciplines"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 Working(vVi, 1형식) + together(부사) + across disciplines(부사구)입니다."
+                  "note": "Working(vVi, 1형식) + together(부사) + across disciplines(전치사구 부사)."
                 },
                 {
                   "id": "h-p3-s1-v2",
@@ -1991,22 +2149,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to solve"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 3,
+                      "form": "명사구",
                       "text": "complex problems"
                     },
                     {
                       "role": "ADV",
                       "start": 4,
                       "end": 5,
+                      "form": "부사구",
                       "text": "more creatively."
                     }
                   ],
-                  "note": "목적격 보어 내부가 to solve(vVt) + complex problems(vO) + more creatively(부사)의 3형식입니다."
+                  "note": "to solve(vVt) + complex problems(명사구 vO) + more creatively(부사구)의 3형식."
                 }
               ],
               "chunksKo": [
@@ -2014,7 +2175,7 @@
                 "가능하게 한다 / 팀들이 / 복잡한 문제를 더 창의적으로 해결하도록."
               ],
               "ko": "학문 분야를 넘어 함께 일하는 것은 팀들이 복잡한 문제를 더 창의적으로 해결할 수 있게 해 준다.",
-              "note": "본문장은 5형식(enables + O + OC)이고, 주어(1형식 동명사)와 보어(3형식 to부정사)가 각각 내부 형식을 가집니다."
+              "note": "동명사구 주어(1형식) + enables(Vt) + O + OC(to부정사구, 3형식)의 5형식입니다."
             },
             {
               "id": "h-p3-s2",
@@ -2040,30 +2201,35 @@
                   "role": "S",
                   "start": 0,
                   "end": 3,
+                  "form": "동명사구",
                   "text": "Sharing honest feedback early"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "gives"
                 },
                 {
                   "role": "IO",
                   "start": 5,
                   "end": 6,
+                  "form": "명사구",
                   "text": "every member"
                 },
                 {
                   "role": "DO",
                   "start": 7,
                   "end": 13,
+                  "form": "명사구",
                   "text": "a fair chance to refine rough ideas."
                 },
                 {
                   "role": "ADJ",
                   "start": 10,
                   "end": 13,
+                  "form": "to부정사구",
                   "text": "to refine rough ideas."
                 }
               ],
@@ -2080,22 +2246,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Sharing"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "honest feedback"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 3,
+                      "form": "",
                       "text": "early"
                     }
                   ],
-                  "note": "동명사 주어 내부가 Sharing(vVt) + honest feedback(vO) + early(부사)의 3형식입니다."
+                  "note": "Sharing(vVt) + honest feedback(명사구 vO) + early(부사)의 3형식."
                 },
                 {
                   "id": "h-p3-s2-v2",
@@ -2109,16 +2278,18 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to refine"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 3,
+                      "form": "명사구",
                       "text": "rough ideas."
                     }
                   ],
-                  "note": "chance를 꾸미는 형용사적 to부정사구 안에서 to refine(vVt) + rough ideas(vO)의 3형식입니다."
+                  "note": "chance를 꾸미는 형용사적 to부정사구: to refine(vVt) + rough ideas(명사구 vO)."
                 }
               ],
               "chunksKo": [
@@ -2127,7 +2298,7 @@
                 "거친 아이디어를 다듬을 공정한 기회를."
               ],
               "ko": "솔직한 피드백을 일찍 공유하는 것은 모든 구성원에게 거친 아이디어를 다듬을 공정한 기회를 준다.",
-              "note": "본문장은 4형식(gives + IO + DO)이며, DO 안의 [to refine rough ideas]가 chance를 수식하는 형용사적 to부정사구입니다."
+              "note": "4형식(gives + IO + DO)이며, to refine rough ideas는 chance를 꾸미는 형용사 역할 to부정사구입니다."
             },
             {
               "id": "h-p3-s3",
@@ -2151,30 +2322,35 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 5,
+                  "form": "분사구문",
                   "text": "Having seen their suggestions taken seriously,"
                 },
                 {
                   "role": "S",
                   "start": 6,
                   "end": 7,
+                  "form": "명사구",
                   "text": "quiet participants"
                 },
                 {
                   "role": "ADV",
                   "start": 8,
                   "end": 8,
+                  "form": "",
                   "text": "often"
                 },
                 {
                   "role": "Vi",
                   "start": 9,
                   "end": 9,
+                  "form": "",
                   "text": "become"
                 },
                 {
                   "role": "SC",
                   "start": 10,
                   "end": 11,
+                  "form": "명사구",
                   "text": "active contributors."
                 }
               ],
@@ -2191,22 +2367,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "Having seen"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 3,
+                      "form": "명사구",
                       "text": "their suggestions"
                     },
                     {
                       "role": "vOC",
                       "start": 4,
                       "end": 5,
+                      "form": "분사구",
                       "text": "taken seriously,"
                     }
                   ],
-                  "note": "완료 분사구문 내부가 지각동사 Having seen(vVt) + their suggestions(vO) + taken seriously(수동 p.p. 보어 vOC)의 5형식입니다!"
+                  "note": "완료 분사구문 내부: Having seen(vVt) + their suggestions(vO) + taken seriously(수동 분사구 vOC)의 5형식!"
                 }
               ],
               "chunksKo": [
@@ -2214,7 +2393,7 @@
                 "조용한 참여자들은 종종 / 된다 / 적극적인 기여자가."
               ],
               "ko": "자신들의 제안이 진지하게 받아들여지는 것을 본 후, 조용한 참여자들은 종종 적극적인 기여자가 된다.",
-              "note": "문두 분사구문 전체가 부사구( )이고, 주절은 S + become(Vi) + SC(active contributors)의 2형식입니다."
+              "note": "문두 분사구문(부사)을 걷어내면 S + become(Vi) + SC(명사구) 2형식입니다."
             },
             {
               "id": "h-p3-s4",
@@ -2238,18 +2417,21 @@
                   "role": "S",
                   "start": 0,
                   "end": 2,
+                  "form": "명사구",
                   "text": "A skilled leader"
                 },
                 {
                   "role": "Vt",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "tries"
                 },
                 {
                   "role": "O",
                   "start": 4,
                   "end": 11,
+                  "form": "to부정사구",
                   "text": "to make everyone feel valued during difficult discussions."
                 }
               ],
@@ -2266,28 +2448,32 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 1,
+                      "form": "",
                       "text": "to make"
                     },
                     {
                       "role": "vO",
                       "start": 2,
                       "end": 2,
+                      "form": "",
                       "text": "everyone"
                     },
                     {
                       "role": "vOC",
                       "start": 3,
                       "end": 4,
+                      "form": "원형부정사구",
                       "text": "feel valued"
                     },
                     {
                       "role": "ADV",
                       "start": 5,
                       "end": 7,
+                      "form": "전치사구",
                       "text": "during difficult discussions."
                     }
                   ],
-                  "note": "목적어 to부정사구 내부가 사역동사 to make(vVt) + everyone(vO) + feel valued(vOC) + (부사구)의 5형식 구조입니다."
+                  "note": "to make(vVt) + everyone(vO) + feel valued(원형부정사구 vOC) + 전치사구 부사의 5형식."
                 }
               ],
               "chunksKo": [
@@ -2295,7 +2481,7 @@
                 "어려운 토론 동안 모두가 존중받는다고 느끼게 만들려고."
               ],
               "ko": "노련한 리더는 어려운 토론 동안 모두가 존중받는다고 느끼게 하려고 노력한다.",
-              "note": "본동사 tries(Vt)의 목적어가 to make... 전체이며, 그 안에서 5형식(make + O + feel valued)이 다시 작동합니다."
+              "note": "tries(Vt)의 목적어가 to부정사구이며, 그 내부가 다시 5형식입니다."
             }
           ]
         },
@@ -2303,8 +2489,7 @@
           "id": "h-p4",
           "num": 4,
           "title": "수능 실전 · 기억과 맥락의 과학",
-          "focus": "수능 장문 종합 분석 (관계절 · 삽입부사 · 준동사)",
-          "desc": "수능 지문 수준의 복합 문장에서 괄호(부사)·대괄호(형용사절)·본동사·준동사 내부 형식을 종합 분석하세요.",
+          "focus": "관계사절 · 부사절 · 5형식 준동사",
           "sentences": [
             {
               "id": "h-p4-s1",
@@ -2329,36 +2514,42 @@
                   "role": "S",
                   "start": 0,
                   "end": 6,
+                  "form": "명사구",
                   "text": "Memories that we retrieve in unfamiliar environments"
                 },
                 {
                   "role": "ADJ",
                   "start": 1,
                   "end": 6,
+                  "form": "관계사절",
                   "text": "that we retrieve in unfamiliar environments"
                 },
                 {
                   "role": "ADV",
                   "start": 7,
                   "end": 7,
+                  "form": "",
                   "text": "frequently"
                 },
                 {
                   "role": "Vi",
                   "start": 8,
                   "end": 8,
+                  "form": "",
                   "text": "seem"
                 },
                 {
                   "role": "SC",
                   "start": 9,
                   "end": 10,
+                  "form": "형용사구",
                   "text": "less vivid"
                 },
                 {
                   "role": "ADV",
                   "start": 11,
                   "end": 12,
+                  "form": "부사구",
                   "text": "than expected."
                 }
               ],
@@ -2368,7 +2559,7 @@
                 "자주 보인다 / 덜 생생하게 / 예상보다."
               ],
               "ko": "우리가 낯선 환경에서 떠올리는 기억들은 자주 예상보다 덜 생생해 보인다.",
-              "note": "관계절 [that we retrieve in unfamiliar environments]가 Memories를 수식해 긴 주어(S)를 이루고, 본동사는 seem(Vi, 2형식) + SC(less vivid)입니다."
+              "note": "관계사절[that we retrieve...]이 붙은 명사구 주어 + seem(Vi) + less vivid(형용사구 SC) 2형식입니다."
             },
             {
               "id": "h-p4-s2",
@@ -2399,30 +2590,35 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 9,
+                  "form": "부사절",
                   "text": "Because the human brain links sensory details with stored facts,"
                 },
                 {
                   "role": "S",
                   "start": 10,
                   "end": 14,
+                  "form": "동명사구",
                   "text": "returning to an old place"
                 },
                 {
                   "role": "ADV",
                   "start": 15,
                   "end": 15,
+                  "form": "",
                   "text": "often"
                 },
                 {
                   "role": "Vt",
                   "start": 16,
                   "end": 16,
+                  "form": "",
                   "text": "triggers"
                 },
                 {
                   "role": "O",
                   "start": 17,
                   "end": 18,
+                  "form": "명사구",
                   "text": "forgotten emotions."
                 }
               ],
@@ -2439,16 +2635,18 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "returning"
                     },
                     {
                       "role": "ADV",
                       "start": 1,
                       "end": 4,
+                      "form": "전치사구",
                       "text": "to an old place"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 returning(vVi, 1형식) + (to an old place)(장소 부사구)입니다."
+                  "note": "returning(vVi, 1형식) + to an old place(전치사구 부사)."
                 }
               ],
               "chunksKo": [
@@ -2456,7 +2654,7 @@
                 "오래된 장소로 돌아가는 것은 종종 / 촉발한다 / 잊힌 감정을."
               ],
               "ko": "인간의 뇌는 감각적 세부 사항을 저장된 사실과 연결하기 때문에, 오래된 장소로 돌아가는 것은 종종 잊힌 감정을 불러일으킨다.",
-              "note": "긴 부사절(Because ...)을 괄호로 묶으면 주절은 S(returning to an old place) + triggers(Vt) + O(forgotten emotions)의 3형식입니다."
+              "note": "Because 부사절 뒤로 동명사구 주어 + triggers(Vt) + 명사구 목적어의 3형식입니다."
             },
             {
               "id": "h-p4-s3",
@@ -2481,36 +2679,42 @@
                   "role": "ADV",
                   "start": 0,
                   "end": 2,
+                  "form": "전치사구",
                   "text": "In laboratory tests,"
                 },
                 {
                   "role": "S",
                   "start": 3,
                   "end": 3,
+                  "form": "",
                   "text": "psychologists"
                 },
                 {
                   "role": "Vt",
                   "start": 4,
                   "end": 4,
+                  "form": "",
                   "text": "showed"
                 },
                 {
                   "role": "IO",
                   "start": 5,
                   "end": 5,
+                  "form": "",
                   "text": "volunteers"
                 },
                 {
                   "role": "DO",
                   "start": 6,
                   "end": 12,
+                  "form": "명사구",
                   "text": "lists of words written on colored cards."
                 },
                 {
                   "role": "ADJ",
                   "start": 9,
                   "end": 12,
+                  "form": "분사구",
                   "text": "written on colored cards."
                 }
               ],
@@ -2527,16 +2731,18 @@
                       "role": "vVi",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "written"
                     },
                     {
                       "role": "ADV",
                       "start": 1,
                       "end": 3,
+                      "form": "전치사구",
                       "text": "on colored cards."
                     }
                   ],
-                  "note": "과거분사 written(수동 의미) + 장소 부사구 (on colored cards)가 앞 명사 words를 수식합니다."
+                  "note": "과거분사 written(수동) + 전치사구 부사(on colored cards)가 앞 명사 words를 수식합니다."
                 }
               ],
               "chunksKo": [
@@ -2544,7 +2750,7 @@
                 "색깔 있는 카드에 적힌 단어 목록을."
               ],
               "ko": "실험실 테스트에서 심리학자들은 자원자들에게 색깔 있는 카드에 적힌 단어 목록을 보여주었다.",
-              "note": "문두 부사구 (In laboratory tests) 뒤로 showed(Vt) + IO(volunteers) + DO(lists of words written...)의 4형식 구조가 이어집니다."
+              "note": "문두 전치사구(부사) 뒤로 showed(Vt) + IO + DO(명사구, 내부에 과거분사구 수식) 4형식입니다."
             },
             {
               "id": "h-p4-s4",
@@ -2572,24 +2778,28 @@
                   "role": "S",
                   "start": 0,
                   "end": 5,
+                  "form": "동명사구",
                   "text": "Reviewing key concepts in varied contexts"
                 },
                 {
                   "role": "Vt",
                   "start": 6,
                   "end": 6,
+                  "form": "",
                   "text": "helps"
                 },
                 {
                   "role": "O",
                   "start": 7,
                   "end": 7,
+                  "form": "",
                   "text": "learners"
                 },
                 {
                   "role": "OC",
                   "start": 8,
                   "end": 15,
+                  "form": "원형부정사구",
                   "text": "keep newly acquired knowledge accessible during real exams."
                 }
               ],
@@ -2606,22 +2816,25 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "Reviewing"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 2,
+                      "form": "명사구",
                       "text": "key concepts"
                     },
                     {
                       "role": "ADV",
                       "start": 3,
                       "end": 5,
+                      "form": "전치사구",
                       "text": "in varied contexts"
                     }
                   ],
-                  "note": "동명사 주어구 내부가 Reviewing(vVt) + key concepts(vO) + (in varied contexts)(부사구)의 3형식입니다."
+                  "note": "Reviewing(vVt) + key concepts(명사구 vO) + in varied contexts(전치사구 부사) 3형식."
                 },
                 {
                   "id": "h-p4-s4-v2",
@@ -2635,28 +2848,32 @@
                       "role": "vVt",
                       "start": 0,
                       "end": 0,
+                      "form": "",
                       "text": "keep"
                     },
                     {
                       "role": "vO",
                       "start": 1,
                       "end": 3,
+                      "form": "명사구",
                       "text": "newly acquired knowledge"
                     },
                     {
                       "role": "vOC",
                       "start": 4,
                       "end": 4,
+                      "form": "",
                       "text": "accessible"
                     },
                     {
                       "role": "ADV",
                       "start": 5,
                       "end": 7,
+                      "form": "전치사구",
                       "text": "during real exams."
                     }
                   ],
-                  "note": "보어 원형부정사 내부가 keep(vVt) + newly acquired knowledge(vO) + accessible(vOC) + (during real exams)(부사구)의 5형식입니다!"
+                  "note": "keep(vVt) + newly acquired knowledge(명사구 vO) + accessible(vOC) + 전치사구 부사의 5형식!"
                 }
               ],
               "chunksKo": [
@@ -2664,7 +2881,7 @@
                 "돕는다 / 학습자들이 / 실제 시험 동안 새로 습득한 지식을 활용 가능한 상태로 유지하도록."
               ],
               "ko": "다양한 맥락에서 핵심 개념을 복습하는 것은 학습자들이 실제 시험 동안 새로 습득한 지식을 활용 가능한 상태로 유지하도록 돕는다.",
-              "note": "3형식 동명사 주어 + 5형식 본동사(helps) + 5형식 원형부정사 보어(keep O accessible)가 한 문장에 결합된 수능형 정점 문장입니다."
+              "note": "동명사구 주어(3형식) + helps(Vt) + O + 원형부정사구 OC(5형식)가 결합된 수능형 문장입니다."
             }
           ]
         }

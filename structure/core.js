@@ -1,30 +1,64 @@
 const StructureCore = (() => {
   const STAGE1_ROLES = [
-    { id: "S",   short: "S",   label: "주어",       group: "core" },
-    { id: "Vi",  short: "Vi",  label: "자동사",     group: "core" },
-    { id: "Vt",  short: "Vt",  label: "타동사",     group: "core" },
-    { id: "O",   short: "O",   label: "목적어",     group: "core" },
-    { id: "IO",  short: "IO",  label: "간접목적어", group: "core" },
-    { id: "DO",  short: "DO",  label: "직접목적어", group: "core" },
-    { id: "SC",  short: "SC",  label: "주격보어",   group: "core" },
-    { id: "OC",  short: "OC",  label: "목적격보어", group: "core" },
-    { id: "ADV", short: "( )", label: "부사 묶기",  group: "mod"  },
-    { id: "ADJ", short: "[ ]", label: "형용사구·절", group: "mod"  }
+    { id: "S",   short: "S",   label: "주어",       group: "core", family: "subj" },
+    { id: "Vi",  short: "Vi",  label: "자동사",     group: "core", family: "verb" },
+    { id: "Vt",  short: "Vt",  label: "타동사",     group: "core", family: "verb" },
+    { id: "O",   short: "O",   label: "목적어",     group: "core", family: "comp" },
+    { id: "IO",  short: "IO",  label: "간접목적어", group: "core", family: "comp" },
+    { id: "DO",  short: "DO",  label: "직접목적어", group: "core", family: "comp" },
+    { id: "SC",  short: "SC",  label: "주격보어",   group: "core", family: "comp" },
+    { id: "OC",  short: "OC",  label: "목적격보어", group: "core", family: "comp" },
+    { id: "ADV", short: "( )", label: "부사",       group: "mod",  family: "adv"  },
+    { id: "ADJ", short: "[ ]", label: "형용사",     group: "mod",  family: "adj"  }
   ];
 
   const STAGE2_ROLES = [
-    { id: "vVi", short: "vVi", label: "준·자동사",     group: "core" },
-    { id: "vVt", short: "vVt", label: "준·타동사",     group: "core" },
-    { id: "vO",  short: "vO",  label: "준·목적어",     group: "core" },
-    { id: "vIO", short: "vIO", label: "준·간목",       group: "core" },
-    { id: "vDO", short: "vDO", label: "준·직목",       group: "core" },
-    { id: "vSC", short: "vSC", label: "준·주격보어",   group: "core" },
-    { id: "vOC", short: "vOC", label: "준·목적격보어", group: "core" },
-    { id: "ADV", short: "( )", label: "부사 묶기",     group: "mod"  },
-    { id: "ADJ", short: "[ ]", label: "형용사구·절",   group: "mod"  }
+    { id: "vVi", short: "vVi", label: "준·자동사",     group: "core", family: "verb" },
+    { id: "vVt", short: "vVt", label: "준·타동사",     group: "core", family: "verb" },
+    { id: "vO",  short: "vO",  label: "준·목적어",     group: "core", family: "comp" },
+    { id: "vIO", short: "vIO", label: "준·간목",       group: "core", family: "comp" },
+    { id: "vDO", short: "vDO", label: "준·직목",       group: "core", family: "comp" },
+    { id: "vSC", short: "vSC", label: "준·주격보어",   group: "core", family: "comp" },
+    { id: "vOC", short: "vOC", label: "준·목적격보어", group: "core", family: "comp" },
+    { id: "ADV", short: "( )", label: "부사",          group: "mod",  family: "adv"  },
+    { id: "ADJ", short: "[ ]", label: "형용사",        group: "mod",  family: "adj"  }
   ];
 
+  const VERB_ROLES = new Set(["Vi", "Vt", "vVi", "vVt"]);
+
+  const FORM_OPTIONS = {
+    S:   ["명사구", "to부정사구", "동명사구", "명사절"],
+    O:   ["명사구", "to부정사구", "동명사구", "명사절"],
+    IO:  ["명사구", "to부정사구", "동명사구", "명사절"],
+    DO:  ["명사구", "to부정사구", "동명사구", "명사절"],
+    SC:  ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"],
+    OC:  ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"],
+    ADV: ["전치사구", "부사구", "to부정사구", "분사구문", "부사절"],
+    ADJ: ["전치사구", "형용사구", "to부정사구", "분사구", "관계사절"],
+    vO:  ["명사구", "to부정사구", "동명사구", "명사절"],
+    vIO: ["명사구", "to부정사구", "동명사구", "명사절"],
+    vDO: ["명사구", "to부정사구", "동명사구", "명사절"],
+    vSC: ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"],
+    vOC: ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"]
+  };
+
   const ROLE_MAP = Object.fromEntries([...STAGE1_ROLES, ...STAGE2_ROLES].map(r => [r.id, r]));
+
+  function needsForm(role, a, b) {
+    const start = Math.min(Number(a), Number(b));
+    const end = Math.max(Number(a), Number(b));
+    return end > start && !VERB_ROLES.has(role) && Array.isArray(FORM_OPTIONS[role]);
+  }
+
+  function formOptionsFor(role) {
+    return FORM_OPTIONS[role] || [];
+  }
+
+  function formatSpanLabel(sp) {
+    const info = ROLE_MAP[sp.role] || { short: sp.role, label: sp.role };
+    const head = (sp.role === "ADV" || sp.role === "ADJ") ? `${info.short} ${info.label}` : info.short;
+    return sp.form ? `${head} · ${sp.form}` : head;
+  }
 
   function tokenize(text) {
     return String(text || "").trim().split(/\s+/).filter(Boolean);
@@ -47,22 +81,26 @@ const StructureCore = (() => {
     return out;
   }
 
-  function normalizeSpan(role, a, b) {
+  function normalizeSpan(role, a, b, form = "") {
     const start = Math.min(Number(a), Number(b));
     const end = Math.max(Number(a), Number(b));
-    return { role, start, end };
+    return { role, start, end, form: needsForm(role, start, end) ? String(form || "") : "" };
   }
 
-  function sameSpan(x, y) {
+  function sameKey(x, y) {
     return x.role === y.role && x.start === y.start && x.end === y.end;
   }
 
-  function addSpan(list, role, a, b) {
-    const next = normalizeSpan(role, a, b);
+  function addSpan(list, role, a, b, form = "") {
+    const next = normalizeSpan(role, a, b, form);
     const copy = (list || []).slice();
-    const dupIdx = copy.findIndex(sp => sameSpan(sp, next));
+    const dupIdx = copy.findIndex(sp => sameKey(sp, next));
     if (dupIdx >= 0) {
-      copy.splice(dupIdx, 1);
+      if ((copy[dupIdx].form || "") === next.form) {
+        copy.splice(dupIdx, 1);
+        return copy;
+      }
+      copy[dupIdx] = next;
       return copy;
     }
     const isMod = role === "ADV" || role === "ADJ";
@@ -79,19 +117,26 @@ const StructureCore = (() => {
   }
 
   function gradeSpans(expectedSpans, userSpans) {
-    const exp = (expectedSpans || []).map(s => ({ role: s.role, start: s.start, end: s.end, text: s.text }));
-    const usr = (userSpans || []).map(s => ({ role: s.role, start: s.start, end: s.end }));
+    const exp = (expectedSpans || []).map(s => ({
+      role: s.role, start: s.start, end: s.end, form: s.form || "", text: s.text
+    }));
+    const usr = (userSpans || []).map(s => ({
+      role: s.role, start: s.start, end: s.end, form: s.form || ""
+    }));
 
     const matched = [];
+    const formMismatch = [];
     const missed = [];
     const extra = [];
     const usedUser = new Set();
 
     for (const e of exp) {
-      const idx = usr.findIndex((u, i) => !usedUser.has(i) && sameSpan(e, u));
+      const idx = usr.findIndex((u, i) => !usedUser.has(i) && sameKey(e, u));
       if (idx >= 0) {
         usedUser.add(idx);
-        matched.push(e);
+        const u = usr[idx];
+        if (!e.form || u.form === e.form) matched.push(e);
+        else formMismatch.push({ expected: e, gotForm: u.form || "미선택" });
       } else {
         missed.push(e);
       }
@@ -102,9 +147,9 @@ const StructureCore = (() => {
 
     const total = exp.length;
     const score = matched.length;
-    const exact = missed.length === 0 && extra.length === 0;
+    const exact = missed.length === 0 && formMismatch.length === 0 && extra.length === 0;
     const accuracy = total ? Math.round((score / total) * 100) : 100;
-    return { exact, score, total, accuracy, matched, missed, extra };
+    return { exact, score, total, accuracy, matched, formMismatch, missed, extra };
   }
 
   function spanText(tokens, sp) {
@@ -116,18 +161,23 @@ const StructureCore = (() => {
       const core = (spans || []).find(sp => sp.role !== "ADV" && sp.role !== "ADJ" && idx >= sp.start && idx <= sp.end) || null;
       const adv = (spans || []).find(sp => sp.role === "ADV" && idx >= sp.start && idx <= sp.end) || null;
       const adj = (spans || []).find(sp => sp.role === "ADJ" && idx >= sp.start && idx <= sp.end) || null;
+      const family = core ? (ROLE_MAP[core.role]?.family || "") : "";
       return {
         idx,
         word,
         coreRole: core ? core.role : "",
+        coreFamily: family,
+        coreLabel: core ? formatSpanLabel(core) : "",
         coreStart: !!core && core.start === idx,
         coreEnd: !!core && core.end === idx,
         inAdv: !!adv,
         advStart: !!adv && adv.start === idx,
         advEnd: !!adv && adv.end === idx,
+        advLabel: adv && !core && adv.start === idx ? (adv.form || "부사") : "",
         inAdj: !!adj,
         adjStart: !!adj && adj.start === idx,
-        adjEnd: !!adj && adj.end === idx
+        adjEnd: !!adj && adj.end === idx,
+        adjLabel: adj && !core && !adv && adj.start === idx ? (adj.form || "형용사") : ""
       };
     });
   }
@@ -158,6 +208,10 @@ const StructureCore = (() => {
     STAGE1_ROLES,
     STAGE2_ROLES,
     ROLE_MAP,
+    FORM_OPTIONS,
+    needsForm,
+    formOptionsFor,
+    formatSpanLabel,
     tokenize,
     splitSentences,
     normalizeSpan,
