@@ -33,8 +33,8 @@ const StructureCore = (() => {
     DO:  ["명사구", "to부정사구", "동명사구", "명사절"],
     SC:  ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"],
     OC:  ["명사구", "형용사구", "to부정사구", "동명사구", "분사구", "원형부정사구", "명사절"],
-    ADV: ["전치사구", "부사구", "to부정사구", "분사구문", "부사절"],
-    ADJ: ["전치사구", "형용사구", "to부정사구", "분사구", "관계사절"],
+    ADV: ["부사구", "전치사구", "to부정사구", "분사구문", "부사절"],
+    ADJ: ["형용사구", "전치사구", "to부정사구", "분사구", "관계사절"],
     vO:  ["명사구", "to부정사구", "동명사구", "명사절"],
     vIO: ["명사구", "to부정사구", "동명사구", "명사절"],
     vDO: ["명사구", "to부정사구", "동명사구", "명사절"],
@@ -50,8 +50,57 @@ const StructureCore = (() => {
     return end > start && !VERB_ROLES.has(role) && Array.isArray(FORM_OPTIONS[role]);
   }
 
+  const FORM_LABELS = {
+    noun: {
+      "명사구": "일반 명사구",
+      "to부정사구": "to부정사(명사구)",
+      "동명사구": "동명사(명사구)",
+      "원형부정사구": "원형부정사(명사구)",
+      "명사절": "명사절"
+    },
+    comp: {
+      "명사구": "일반 명사구",
+      "형용사구": "일반 형용사구",
+      "to부정사구": "to부정사구",
+      "동명사구": "동명사(명사구)",
+      "분사구": "분사(형용사구)",
+      "원형부정사구": "원형부정사구",
+      "명사절": "명사절"
+    },
+    adj: {
+      "형용사구": "일반 형용사구",
+      "전치사구": "전치사구(형용사)",
+      "to부정사구": "to부정사(형용사)",
+      "분사구": "분사(형용사)",
+      "관계사절": "관계사절(형용사절)"
+    },
+    adv: {
+      "부사구": "일반 부사구",
+      "전치사구": "전치사구(부사)",
+      "to부정사구": "to부정사(부사)",
+      "분사구문": "분사구문(부사)",
+      "부사절": "부사절"
+    }
+  };
+
+  function formGroupFor(role) {
+    if (role === "ADJ") return "adj";
+    if (role === "ADV") return "adv";
+    if (role === "SC" || role === "OC" || role === "vSC" || role === "vOC") return "comp";
+    return "noun";
+  }
+
+  function formDisplayLabel(role, form) {
+    if (!form) return "";
+    return FORM_LABELS[formGroupFor(role)]?.[form] || form;
+  }
+
   function formOptionsFor(role) {
     return FORM_OPTIONS[role] || [];
+  }
+
+  function formChoicesFor(role) {
+    return formOptionsFor(role).map(f => formDisplayLabel(role, f));
   }
 
   function formatSpanLabel(sp) {
@@ -197,16 +246,17 @@ const StructureCore = (() => {
         okMsg: `주어(S)는 "${subj.text}"입니다.`
       });
       if (subj.form) {
+        const subjAns = formDisplayLabel("S", subj.form);
         qs.push({
           id: `${sent.id}-q-subj-form`,
           kind: "pick-choice",
           tag: "주어 형태",
           prompt: `"${subj.text}"는 어떤 형태인가요?`,
           focus: { start: subj.start, end: subj.end },
-          options: formOptionsFor("S"),
-          answer: subj.form,
+          options: formChoicesFor("S"),
+          answer: subjAns,
           revealSpan: subj,
-          okMsg: `주어 "${subj.text}"는 ${subj.form}입니다.`
+          okMsg: `주어 "${subj.text}"는 ${subjAns}입니다.`
         });
       }
     }
@@ -271,16 +321,17 @@ const StructureCore = (() => {
         okMsg: `${label}는 "${sp.text}"입니다.`
       });
       if (askCompForm(sp) && qs.length < 6) {
+        const compAns = formDisplayLabel(sp.role, sp.form);
         qs.push({
           id: `${sent.id}-q-comp-form-${sp.role}-${sp.start}`,
           kind: "pick-choice",
           tag: `${info.label} 형태`,
           prompt: `"${sp.text}"는 어떤 형태인가요?`,
           focus: { start: sp.start, end: sp.end },
-          options: formOptionsFor(sp.role),
-          answer: sp.form,
+          options: formChoicesFor(sp.role),
+          answer: compAns,
           revealSpan: sp,
-          okMsg: `"${sp.text}"는 ${sp.form}입니다.`
+          okMsg: `"${sp.text}"는 ${compAns}입니다.`
         });
       }
     }
@@ -304,16 +355,17 @@ const StructureCore = (() => {
           okMsg: `"${chosenMod.text}"는 "${targetWord}"를 수식하는 형용사구/절입니다.`
         });
         if (chosenMod.form && qs.length <= 5) {
+          const adjAns = formDisplayLabel("ADJ", chosenMod.form);
           qs.push({
             id: `${sent.id}-q-mod-form-${chosenMod.start}`,
             kind: "pick-choice",
             tag: "형용사구/절 형태",
             prompt: `"${chosenMod.text}"는 어떤 형태인가요?`,
             focus: { start: chosenMod.start, end: chosenMod.end },
-            options: formOptionsFor("ADJ"),
-            answer: chosenMod.form,
+            options: formChoicesFor("ADJ"),
+            answer: adjAns,
             revealSpan: chosenMod,
-            okMsg: `"${chosenMod.text}"는 ${chosenMod.form}입니다.`
+            okMsg: `"${chosenMod.text}"는 ${adjAns}입니다.`
           });
         }
       } else {
@@ -432,6 +484,8 @@ const StructureCore = (() => {
     FORM_OPTIONS,
     needsForm,
     formOptionsFor,
+    formDisplayLabel,
+    formChoicesFor,
     formatSpanLabel,
     tokenize,
     splitSentences,

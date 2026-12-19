@@ -665,7 +665,7 @@
           </div>
           <div class="palette-row">
             <span class="palette-label">구/절 선택</span>
-            ${forms.map(f => `<button type="button" class="form-btn" data-act="free-apply-form" data-form="${esc(f)}">${esc(f)}</button>`).join("")}
+            ${forms.map(f => `<button type="button" class="form-btn" data-act="free-apply-form" data-form="${esc(f)}">${esc(StructureCore.formDisplayLabel(pendingRole, f))}</button>`).join("")}
           </div>
         </div>
       `;
