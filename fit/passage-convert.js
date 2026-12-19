@@ -441,12 +441,14 @@ const SchoolConvert = (() => {
   function parseSinglePassage(src, opts = {}) {
     const baseDict = opts.baseDict || {};
     const baseDoc = opts.baseDoc || null;
+    const forceTrack = opts.forceTrack === "original" || opts.forceTrack === "variant" ? opts.forceTrack : "";
+    const metaOverride = opts.metaOverride || null;
 
     // Drop any conversational intro before the first section/track marker
     const firstHeader = src.search(/(?:^|\n)\s*(?:\[(?:기본\s*정보|정보|메타|단어(?:\s*사전)?|어휘|원문|변형|쉬운\s*설명|핵심|전개|문장|내용|어법|서술형|1\s*세트|2\s*세트)\s*\]|={2,}\s*(?:원문|변형)\s*={2,})/);
     const clean = firstHeader >= 0 ? src.slice(firstHeader).trim() : src.trim();
 
-    let track = "original";
+    let track = forceTrack || "original";
     let currentSection = null;
     const topSections = { meta: [], words: [] };
     const tracks = { original: {}, variant: {} };
@@ -471,7 +473,7 @@ const SchoolConvert = (() => {
       const trackMatch = trimmed.match(/^(?:={2,}\s*(원문|변형)(?:\s*과정)?\s*={2,}|\[(원문|변형)(?:\s*과정)?\]|#\s*(원문|변형)(?:\s*과정)?)$/);
       if (trackMatch) {
         const name = trackMatch[1] || trackMatch[2] || trackMatch[3];
-        track = name === "변형" ? "variant" : "original";
+        track = forceTrack || (name === "변형" ? "variant" : "original");
         if (track === "variant") sawVariant = true;
         else sawOriginal = true;
         currentSection = null;
@@ -524,14 +526,24 @@ const SchoolConvert = (() => {
           for (const q of set) if (q.stem) q.stem = expandFull(q.stem);
         }
       }
-      // Check if any 1세트/2세트 question truncated the full passage
-      if (fullPassage.length >= 120 && Array.isArray(t.sets)) {
-        const label = trackName === "variant" ? "변형" : "원문";
+      // Check if any 1세트/2세트 or STEP 2 passage question truncated the full passage
+      const label = trackName === "variant" ? "변형" : "원문";
+      const fullChars = (fullPassage.match(/[A-Za-z]+/g) || []).join(" ").length;
+      if (fullChars >= 120 && Array.isArray(t.content)) {
+        t.content.forEach((q, qi) => {
+          const enChars = (String(q.stem || "").match(/[A-Za-z]+/g) || []).join(" ").length;
+          if (trackName === "variant" && qi < 2 && enChars < 40) {
+            warnings.push(`변형 내용 ${qi + 1}번(${q.title})  변형 지문 본문이 비어 있어요.`);
+          } else if (qi >= 2 && !q.pairs?.length && enChars > 0 && enChars < fullChars * 0.65) {
+            warnings.push(`${label} 내용 ${qi + 1}번(${q.title})  지문이 전체 지문보다 짧아요(일부 발췌 여부 확인).`);
+          }
+        });
+      }
+      if (fullChars >= 120 && Array.isArray(t.sets)) {
         t.sets.forEach((set, si) => {
           (set || []).forEach((q, qi) => {
             if (q.pairs?.length) return;
             const enChars = (String(q.stem || "").match(/[A-Za-z]+/g) || []).join(" ").length;
-            const fullChars = (fullPassage.match(/[A-Za-z]+/g) || []).join(" ").length;
             if (fullChars > 0 && enChars < fullChars * 0.72) {
               warnings.push(`${label} ${si + 1}세트 ${qi + 1}번(${q.title})  지문이 전체 지문보다 짧아요(일부 발췌 여부 확인).`);
             }
@@ -630,32 +642,43 @@ const SchoolConvert = (() => {
       }
     }
 
+    // Merge slot metadata override if editing inside a specific 단락 slot
+    const finalMeta = {
+      category: metaOverride?.category ?? meta.category ?? "",
+      book: metaOverride?.book ?? meta.book ?? "",
+      unit: metaOverride?.unit ?? meta.unit ?? "",
+      label: metaOverride?.label ?? meta.label ?? "",
+      title: (meta.title && meta.title.trim()) || (metaOverride?.title && metaOverride.title.trim()) || (baseDoc?.title || "")
+    };
+
     // Patch mode when editing an existing document and only partial sections / variant are provided
     const isPartialEdit = !!baseDoc && (
+      forceTrack === "variant" ||
       (!originalBuilt && !!variantBuilt) ||
-      (originalBuilt && Object.keys(originalBuilt).length < 8 && !meta.category && !meta.book) ||
+      (originalBuilt && Object.keys(originalBuilt).length < 8 && !meta.category && !meta.book && !metaOverride) ||
       (!originalBuilt && !variantBuilt && Object.keys(words).length > 0)
     );
 
     if (isPartialEdit) {
-      const patch = { format: "FIT-patch-1", title: meta.title || baseDoc.title };
+      const patch = { format: "FIT-patch-1", title: baseDoc.title };
       if (Object.keys(words).length) patch.words = words;
-      if (originalBuilt && Object.keys(originalBuilt).length) patch.original = originalBuilt;
-      if (variantBuilt && Object.keys(variantBuilt).length) patch.variant = variantBuilt;
+      if (forceTrack !== "variant" && originalBuilt && Object.keys(originalBuilt).length) patch.original = originalBuilt;
+      if (forceTrack !== "original" && variantBuilt && Object.keys(variantBuilt).length) patch.variant = variantBuilt;
       return { doc: patch, autoWords, warnings };
     }
 
     const doc = {
       format: "FIT-1",
-      category: meta.category || "",
-      book: meta.book || "",
-      unit: meta.unit || "",
-      label: meta.label || "",
-      title: meta.title || "",
-      words,
+      category: finalMeta.category,
+      book: finalMeta.book,
+      unit: finalMeta.unit,
+      label: finalMeta.label,
+      title: finalMeta.title,
+      words: baseDoc?.words && forceTrack === "original" ? { ...baseDoc.words, ...words } : words,
       original: originalBuilt || {}
     };
     if (variantBuilt && Object.keys(variantBuilt).length) doc.variant = variantBuilt;
+    else if (forceTrack === "original" && baseDoc?.variant) doc.variant = baseDoc.variant;
     return { doc, autoWords, warnings };
   }
 
@@ -679,34 +702,47 @@ const SchoolConvert = (() => {
     return { docs, autoWords: [...new Set(autoWords)], warnings };
   }
 
-  function aiPrompt() {
-    return `아래 간편 양식에 맞춰 FIT 내신 학습 지문 자료를 작성해 줘.
-JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 하나의 답변 안에 **=== 원문 ===과 === 변형 ===을 둘 다 처음부터 끝까지 전부 완성해서** 출력해 줘.
-(원문만 쓰고 멈추거나 변형을 생략하지 말 것! 반드시 한 번의 출력에 원문 + 변형을 모두 끝낼 것.)
+  function originalPrompt(meta = {}) {
+    const cat = meta.category || "[교과서 / 부교재 / 모의고사 / 외부지문 / 기타 중 하나]";
+    const book = meta.book || "[교재명 또는 시험명]";
+    const unit = meta.unit != null ? meta.unit : "[없으면 비워둠]";
+    const label = meta.label || "[예: 단락 1 / 31번]";
+    const title = meta.title || "[짧은 한국어 제목 작성]";
+    return `아래 간편 양식에 맞춰 FIT 내신 학습 **원문 과정(=== 원문 ===) 전체**를 작성해 줘.
+JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 텍스트만 출력해 줘. (변형은 별도로 요청할 테니 원문 과정의 완성도를 최고 수준으로 채워 줘.)
 
 [필수 규칙]
-1. 원문 보존: === 원문 ===의 영어 문장 철자와 순서를 한 글자도 바꾸거나 빼지 말 것.
-2. 변형 과정(=== 변형 ===) 필수 포함: 원문과 같은 주제/논리를 유지하되 문장 구조/어휘/예시를 다르게 새로 쓴 변형 지문으로, [쉬운설명]~[2세트] 8개 섹션을 원문과 똑같이 빠짐없이 작성할 것.
-3. 1세트/2세트 지문 통째 유지 (매우 중요!):
-   - 1세트/2세트의 **모든 문항**은 지문을 절대 자르거나 일부만 발췌하지 말고 **지문 전체를 통째로** 넣을 것!
-   - 지문 수정이 없는 문항(주제, 제목, 요지, 내용 불일치 등)은 지문 자리에 \`{{전체지문}}\` 한 줄만 쓰면 전체 지문이 자동 삽입되므로 토큰을 아낄 수 있음.
-   - 어법(①~⑤ 표시), 빈칸 추론(________), 문장 삽입, 무관한 문장 문항도 **반드시 전체 지문을 한 문장도 빠뜨리지 않고 통째로** 쓰고 해당 위치에만 기호를 넣을 것.
-   - 각 보기는 한 줄에 하나씩 쓰고 정답 줄 맨 앞에 * 표시 (4~5지선다).
-4. 직역/의역: 어구 사이를 " / "로 구분.
-5. 어법: 각 문장 순서대로 1문항씩. 문장 안에 [오답 / *정답] 형식으로 표시 (정답에 * 필수, 정답 대입 시 원문/변형 문장과 정확히 일치해야 함).
-6. 서술형: 블록 사이를 " | "로 구분. 어형 변화는 [원형: 오답 / *정답] 형식 (쉼표/마침표는 괄호 안에 포함하거나 바로 뒤에 붙임).
-7. 내용: 원문/변형 각각 최소 8문항 (빈칸, O/X, 순서 배열, 문장 삽입, 무관한 문장, 영어 빈칸, 어휘, 주제/요약 순).
-   - 선택형: "질문: 항목 | 보기1 / *정답 / 보기3" (O/X는 "*O / X [고정]")
-   - 순서 배열: "순서: B / C / A" (본문에 (A), (B), (C) 표시)
-8. 단어: 숙어(띄어쓰기 포함)는 쓰지 말고 **한 단어씩**, 원문과 변형 본문에 실제 쓰인 **소문자 활용형 그대로** "단어: 품사 | 뜻" 형식으로 작성 (기초 기능어와 단순 활용형은 자동 보완됨).
+1. 원문 보존: 영어 원문의 철자와 문장 순서를 한 글자도 바꾸거나 빼지 말 것.
+2. 지문 통째 유지 (매우 중요!):
+   - [내용] 3~8번과 [1세트]/[2세트]의 **모든 문항**은 지문을 절대 일부만 자르지 말고 **원문 전체 지문을 통째로** 넣을 것!
+   - 지문 수정이 없는 문항([내용] 8번, [1세트]/[2세트] 주제/제목/요지/내용 불일치 등)은 지문 자리에 \`{{전체지문}}\` 한 줄만 쓰면 전체 지문이 자동 삽입됨.
+   - 순서 배열, 문장 삽입, 무관한 문장, 빈칸 추론, 어휘, 어법(①~⑤) 문항은 **반드시 원문 전체 문장을 하나도 빠뜨리지 않고 통째로** 넣고 해당 위치만 표시할 것.
+3. [내용] 10문항 풀세트 구성:
+   - ## 1. 내용 정리 빈칸: 영어 1문장이 아니라 **글 전체 흐름(도입 -> 전개 -> 결론)을 한국어 3~5단계로 요약 정리하면서 핵심어에 빈칸(____)을 채우는 질문 3~5개** (원문은 본문 생략).
+   - ## 2. O/X: 글 전체 핵심 내용을 묻는 4~5개 질문 (\`*O / X [고정]\` 또는 \`O / *X [고정]\`, 원문은 본문 생략).
+   - ## 3. 순서 배열: 원문 전체 지문을 주어진 글 + (A)/(B)/(C)로 나눠 배열 (\`순서: B / C / A\`).
+   - ## 4. 문장 삽입: 원문 전체 지문에서 핵심 문장 1개를 빼고 ( ① )~( ⑤ ) 위치 표시.
+   - ## 5. 무관한 문장: 원문 전체 지문에 무관한 문장 1개를 섞어 ①~⑤ 표시.
+   - ## 6-1. 단어 빈칸: 원문 전체 지문에서 핵심 단어 1칸 빈칸(________).
+   - ## 6-2. 구 빈칸: 원문 전체 지문에서 핵심 구/절 1칸 빈칸(________).
+   - ## 7-1. 어휘 선택: 원문 전체 지문에서 3곳에 (A)/(B)/(C) 표시 + 각 2지선다 질문 3개.
+   - ## 7-2. 문맥상 어색한 낱말: 원문 전체 지문에서 ①~⑤ 5개 어휘 중 문맥상 틀린 1개 고르기.
+   - ## 8. 주제 및 요약문: \`{{전체지문}}\` + 질문 3개 (주제 1개 + 영어 요약문 (A) 빈칸 + (B) 빈칸).
+4. [문장]: 원문 모든 문장 순서대로 영문/해석/직역/의역/해설 작성 (직역/의역은 " / "로 구분).
+5. [어법]: 원문 각 문장 순서대로 1문항씩. 문장 안에 [오답 / *정답] 표시 (중요 문장은 1~2개 포인트 포함, 정답 대입 시 원문 문장과 정확히 일치).
+6. [서술형]: 주요 문장 4~6개 어순 배열 + **마지막 문항은 글 전체 주제를 요약한 영문장 어순 배열**. 블록은 " | "로 구분, 어형 변화는 [원형: 오답 / *정답].
+7. [1세트] 5문항 + [2세트] 5문항 (모두 5지선다, 정답 줄 맨 앞에 * 표시):
+   - 1세트: 주제 / 어법(①~⑤) / 어휘(①~⑤ 또는 (A)(B)(C)) / 빈칸 추론 / 내용 불일치
+   - 2세트: 제목 또는 요지 / 순서 배열 또는 문장 삽입 / 무관한 문장 / 빈칸 추론(구/절) / 요약문 (A)/(B) 완성
+8. [단어]: 숙어(띄어쓰기 포함)는 쓰지 말고 **한 단어씩**, 본문과 문제에 실제 쓰인 **소문자 활용형 그대로** "단어: 품사 | 뜻" 형식으로 작성 (기초 기능어와 단순 활용형은 자동 보완됨).
 
 [출력 양식]
 [기본정보]
-대분류: [교과서 / 부교재 / 모의고사 / 외부지문 / 기타 중 하나]
-교재: [교재명 또는 시험명]
-단원: [없으면 비워둠]
-번호: [예: 1번]
-제목: [짧은 한국어 제목]
+대분류: ${cat}
+교재: ${book}
+단원: ${unit}
+번호: ${label}
+제목: ${title}
 
 [단어]
 practice: 명사 | 연습
@@ -734,29 +770,84 @@ builds: 동사 | 기르다
 해설: 문장 구조와 표현 설명
 
 [내용]
-## 1. 빈칸 채우기
-지시: 빈칸에 알맞은 말을 고르세요.
-본문: (빈칸이 포함된 문장)
-질문: 빈칸 | *정답 / 오답1 / 오답2
-해설: 정답 근거
+## 1. 내용 정리 빈칸
+지시: 글의 흐름에 맞게 빈칸에 알맞은 말을 고르세요.
+질문: 도입: ____이 핵심 문제로 제시된다. | *정답 / 오답1 / 오답2
+질문: 전개: 그 원인은 ____에 있다. | 오답1 / *정답 / 오답2
+질문: 결론: 따라서 ____이 중요하다. | 오답1 / 오답2 / *정답
+해설: 글의 도입-전개-결론 흐름 정리
 
 ## 2. O/X
 지시: 글의 내용과 일치하면 O, 다르면 X를 고르세요.
 질문: 진술문 1 | *O / X [고정]
 질문: 진술문 2 | O / *X [고정]
-해설: 정답 근거
+질문: 진술문 3 | *O / X [고정]
+질문: 진술문 4 | O / *X [고정]
+해설: 각 진술의 정답 근거
 
 ## 3. 순서 배열
 지시: 주어진 글 다음에 이어질 글의 순서를 배열하세요.
 본문:
-주어진 문장
+(원문 앞부분 주어진 글)
 (A) ...
 (B) ...
 (C) ...
 순서: B / C / A
-해설: 전개 순서 설명
+해설: 전개 순서 근거
 
-(4~8번 문항 계속)
+## 4. 문장 삽입
+지시: 글의 흐름으로 보아 주어진 문장이 들어가기에 가장 적절한 곳을 고르세요.
+본문:
+주어진 문장: ...
+(원문 전체 지문에 ( ① ) ~ ( ⑤ ) 표시)
+질문: 삽입 위치 | ① / ② / *③ / ④ / ⑤
+해설: 정답 근거
+
+## 5. 무관한 문장
+지시: 다음 글에서 전체 흐름과 관계없는 문장을 고르세요.
+본문:
+(원문 전체 지문에 무관한 문장 1개를 섞어 ① ~ ⑤ 표시)
+질문: 무관한 문장 | ① / ② / *③ / ④ / ⑤
+해설: 정답 근거
+
+## 6-1. 단어 빈칸
+지시: 빈칸에 들어갈 가장 적절한 단어를 고르세요.
+본문:
+(원문 전체 지문에서 핵심 단어 1칸을 ________ 처리)
+질문: 단어 빈칸 | *정답 / 오답1 / 오답2 / 오답3
+해설: 정답 근거
+
+## 6-2. 구 빈칸
+지시: 빈칸에 들어갈 가장 적절한 표현을 고르세요.
+본문:
+(원문 전체 지문에서 핵심 구/절 1칸을 ________ 처리)
+질문: 구 빈칸 | *정답 / 오답1 / 오답2 / 오답3
+해설: 정답 근거
+
+## 7-1. 어휘 선택
+지시: (A), (B), (C)의 각 네모 안에서 문맥에 맞는 낱말을 고르세요.
+본문:
+(원문 전체 지문에 (A) [단어1 / 단어2], (B) [단어1 / 단어2], (C) [단어1 / 단어2] 표시)
+질문: (A) | *정답 / 오답
+질문: (B) | 오답 / *정답
+질문: (C) | *정답 / 오답
+해설: 각 어휘의 문맥 근거
+
+## 7-2. 문맥상 어색한 낱말
+지시: 밑줄 친 낱말 중 문맥상 쓰임이 적절하지 않은 것을 고르세요.
+본문:
+(원문 전체 지문에 ①단어 ~ ⑤단어 표시, 1개만 반의어/어색한 단어로 변경)
+질문: 어색한 낱말 | ① / ② / *③ / ④ / ⑤
+해설: 어색한 단어와 올바른 원래 단어 설명
+
+## 8. 주제 및 요약문
+지시: 다음 글을 읽고 주제와 요약문의 빈칸 (A), (B)를 완성하세요.
+본문:
+{{전체지문}}
+질문: 글의 주제 | *정답 주제 / 오답1 / 오답2 / 오답3
+질문: 요약문: (A) ____ and (B) ____. -> (A) | *정답A / 오답1 / 오답2
+질문: (B) | 오답1 / *정답B / 오답2
+해설: 주제 및 요약 근거
 
 [어법]
 1.
@@ -769,6 +860,8 @@ builds: 동사 | 기르다
 해석: 연습하면 자신감이 생긴다.
 배열: Practice | [build: build / *builds] | confidence.
 해설: 주어-동사-목적어 어순
+
+(주요 문장 4~6개 + 마지막 문항: 제목: 주제 영작 어순 배열)
 
 [1세트]
 ## 1. 주제
@@ -783,22 +876,12 @@ builds: 동사 | 기르다
 오답 보기 5
 해설: 정답 근거와 오답 설명
 
-## 2. 어법
-문제:
-다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?
-(여기에 원문 전체 지문을 한 문장도 자르지 말고 통째로 넣고 ①~⑤ 표시)
-보기:
-①
-*②
-③
-④
-⑤
-해설: 정답 근거와 오답 설명
+(총 5문항: 주제 / 어법 / 어휘 / 빈칸 추론 / 내용 불일치)
 
 [2세트]
-## 1. 요지
+## 1. 제목
 문제:
-다음 글의 요지로 가장 적절한 것은?
+다음 글의 제목으로 가장 적절한 것은?
 {{전체지문}}
 보기:
 *정답 보기
@@ -808,10 +891,60 @@ builds: 동사 | 기르다
 오답 보기 5
 해설: 정답 근거와 오답 설명
 
+(총 5문항: 제목 또는 요지 / 순서 배열 또는 문장 삽입 / 무관한 문장 / 빈칸 추론 / 요약문)
+
+---
+[여기에 영어 원문 붙여넣기]
+원문:
+`;
+  }
+
+  function variantPrompt(meta = {}, originalPassage = "") {
+    const title = meta.title || "(등록된 지문 제목)";
+    const origBlock = originalPassage
+      ? `\n---\n[참고할 원문 지문]\n${originalPassage.trim()}\n`
+      : `\n---\n[여기에 원문 지문 붙여넣기]\n원문:\n`;
+    return `아래 원문 지문을 바탕으로 FIT 내신 학습 **변형 과정(=== 변형 ===) 전체**를 작성해 줘.
+JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 텍스트만 출력해 줘.
+
+[변형 핵심 규칙 (매우 중요!)]
+1. 핵심 논리 유지 + 다양한 변형:
+   - 원문의 핵심 주제와 논리 구조는 유지하되, **패러프레이즈(어휘/구문 교체), 문장 추가 및 제거, 예시 변경, 전개 방식 전환**을 적극 활용해 완전히 새로운 변형 지문을 만들 것 (원문 문장 그대로 복사 금지).
+2. **매 문항마다 다른 변형 지문 구성**:
+   - [문장]에 넣는 '기준 변형 지문'을 [내용]이나 [1세트]/[2세트]에 그대로 복붙하지 말 것! (\`{{전체지문}}\` 반복 사용 금지!)
+   - [내용] 1~8번과 [1세트] 5문항, [2세트] 5문항은 **문항마다 도입 문장, 예시, 어휘/표현, 문장 추가/제거를 다르게 변형한 완성된 지문**을 넣을 것!
+   - 특히 **[내용] 1번(내용 정리 빈칸)과 2번(O/X)**에도 반드시 **변형 지문 전체를 \`본문:\`에 포함**할 것!
+   - 별도로 변형한 문항마다 학생이 "문장별 해석"을 볼 수 있도록 **\`대조:\` 항목에 \`영문 || 한국어 해석\`을 문장 순서대로 작성**할 것!
+3. [내용] 10문항 풀세트:
+   - ## 1. 내용 정리 빈칸 (변형 지문 \`본문:\` 포함 + 한국어 내용 흐름 정리 빈칸 3~5개 + \`대조:\`)
+   - ## 2. O/X (변형 지문 \`본문:\` 포함 + O/X 4~5개 \`[고정]\` + \`대조:\`)
+   - ## 3. 순서 배열 (변형 전체 지문 + \`순서: B / C / A\` + \`대조:\`)
+   - ## 4. 문장 삽입 (변형 전체 지문 + ( ① )~( ⑤ ) + \`대조:\`)
+   - ## 5. 무관한 문장 (변형 전체 지문 + ①~⑤ + \`대조:\`)
+   - ## 6-1. 단어 빈칸 (변형 전체 지문 + ________ + \`대조:\`)
+   - ## 6-2. 구 빈칸 (변형 전체 지문 + ________ + \`대조:\`)
+   - ## 7-1. 어휘 선택 (변형 전체 지문 + (A)/(B)/(C) 3개 질문 + \`대조:\`)
+   - ## 7-2. 문맥상 어색한 낱말 (변형 전체 지문 + ①~⑤ + \`대조:\`)
+   - ## 8. 주제 및 요약문 (변형 전체 지문 + 주제 + 요약문 (A)/(B) 3개 질문 + \`대조:\`)
+4. [어법]: [문장]의 기준 변형 지문 각 문장 순서대로 1문항씩 (문장당 1~2개 \`[오답 / *정답]\` 포인트, 정답 대입 시 [문장]과 정확히 일치).
+5. [서술형]: 기준 변형 지문 주요 문장 4~6개 + **마지막 문항: 변형 지문 주제 영작 어순 배열** (\`|\` 구분, 어형 변화 \`[원형: 오답 / *정답]\`).
+6. [1세트] 5문항 + [2세트] 5문항 (5지선다, 정답 줄 맨 앞 \`*\`):
+   - 각 문항마다 다르게 변형한 **전체 지문(발췌 금지)** + \`대조:\` 포함!
+   - 1세트: 주제 / 어법(①~⑤) / 어휘(①~⑤ 또는 (A)(B)(C)) / 빈칸 추론 / 내용 불일치
+   - 2세트: 제목 또는 요지 / 순서 배열 또는 문장 삽입 / 무관한 문장 / 빈칸 추론(구/절) / 요약문 (A)/(B) 완성
+7. [단어]: 변형 지문과 모든 문제에 새로 등장한 핵심/문맥 단어를 숙어 없이 **한 단어씩 소문자 활용형 그대로** "단어: 품사 | 뜻" 형식으로 작성.
+
+[출력 양식]
+[기본정보]
+제목: ${title}
+
+[단어]
+(변형에 등장한 핵심/문맥 단어들)
+
 === 변형 ===
 
 [쉬운설명]
-(변형 지문에 대한 쉬운 설명과 생활 예시)
+(변형 지문에 맞춘 쉬운 설명과 생활 예시)
 
 [핵심]
 (변형 지문의 핵심 주장 한 문장)
@@ -823,55 +956,50 @@ builds: 동사 | 기르다
 
 [문장]
 1.
-영문: (원문과 같은 논리지만 구조/어휘/예시를 새로 쓴 변형 1번 문장)
+영문: (기준 변형 지문 1번 문장)
 해석: ...
 직역: ... / ... / ...
 의역: ... / ... / ...
 해설: ...
 
 [내용]
-(변형 지문 기반 내용 문제 8문항 이상)
+## 1. 내용 정리 빈칸
+지시: 다음 글을 읽고 글의 흐름에 맞게 빈칸에 알맞은 말을 고르세요.
+본문:
+(이 문항용으로 변형한 전체 지문)
+질문: 도입: ... ____ ... | *정답 / 오답1 / 오답2
+질문: 전개: ... ____ ... | 오답1 / *정답 / 오답2
+질문: 결론: ... ____ ... | 오답1 / 오답2 / *정답
+대조:
+(문장1 영문) || (문장1 한국어 해석)
+(문장2 영문) || (문장2 한국어 해석)
+해설: 흐름 정리 해설
+
+(## 2. O/X ~ ## 8. 주제 및 요약문까지 총 10문항 동일 형식)
 
 [어법]
-(변형 지문 각 문장 순서대로 1문항씩)
+(기준 변형 지문 각 문장 순서대로 1문항씩)
 
 [서술형]
-(변형 지문 주요 문장 어순 배열)
+(기준 변형 주요 문장 4~6개 + 마지막 문항: 주제 영작 어순 배열)
 
 [1세트]
-(변형 전체 지문 통째 사용 또는 {{전체지문}})
+## 1. 주제
+문제:
+다음 글의 주제로 가장 적절한 것은?
+(이 문항용으로 변형한 전체 지문)
+보기:
+*정답 보기
+오답 보기 2
+오답 보기 3
+오답 보기 4
+오답 보기 5
+대조:
+(문장1 영문) || (문장1 한국어 해석)
+(문장2 영문) || (문장2 한국어 해석)
+해설: 정답 근거와 오답 설명
 
-[2세트]
-(변형 전체 지문 통째 사용 또는 {{전체지문}})
-
----
-[여기에 원문과 정보 입력]
-대분류:
-교재:
-단원:
-번호:
-원문:
-(여기에 영어 원문 붙여넣기)`;
-  }
-
-  function variantPrompt() {
-    return `방금 만든 원문 지문에 이어서 **=== 변형 === 과정 전체**를 똑같은 간편 양식으로 작성해 줘.
-JSON이나 HTML은 쓰지 말고 아래 규칙과 양식 그대로 텍스트만 출력해 줘.
-
-[변형 규칙]
-1. 원문과 같은 주제와 논리를 유지하되, 문장 구조/어휘/예시를 다르게 새로 쓴 변형 지문으로 작성할 것 (원문과 똑같은 문장 복사 금지).
-2. [단어]에 변형 지문과 문제에 새로 등장한 핵심/문맥 단어를 한 단어씩(숙어 제외, 본문 활용형 그대로) "단어: 품사 | 뜻" 형식으로 적을 것.
-3. [쉬운설명], [핵심], [전개], [문장], [내용] 8문항 이상, [어법](변형 문장 수와 동일), [서술형], [1세트], [2세트]를 모두 빠짐없이 작성할 것.
-4. [1세트]/[2세트]의 **모든 문항**은 변형 지문 전체를 절대 자르지 말고 통째로 넣을 것! (수정 없는 문항은 \`{{전체지문}}\` 사용 가능, 어법/빈칸/삽입/무관한 문장은 변형 전체 지문을 한 문장도 빠뜨리지 않고 통째로 넣고 해당 위치만 표시)
-
-[출력 시작 형식]
-[단어]
-(변형에 새로 등장한 단어들)
-
-=== 변형 ===
-
-[쉬운설명]
-...`;
+(1세트 총 5문항, 2세트 총 5문항 작성)${origBlock}`;
   }
 
   function sampleText() {
@@ -1027,6 +1155,6 @@ Regular practice builds confidence. With each attempt, the task feels less frigh
 해설: 시도할 때마다 과제가 덜 두렵게 느껴지며 자신감이 쌓인다는 요지이다.`;
   }
 
-  return { parseBaseDict, isTextFormat, parseText, aiPrompt, variantPrompt, sampleText, normWord };
+  return { parseBaseDict, isTextFormat, parseText, originalPrompt, aiPrompt: originalPrompt, variantPrompt, sampleText, normWord };
 })();
 if (typeof module !== "undefined") module.exports = SchoolConvert;

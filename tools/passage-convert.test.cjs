@@ -74,3 +74,30 @@ test("FIT-TEXT expands {{전체지문}}, preserves trailing punctuation on writi
   assert.equal(res.docs[0].original.writing[0].tokens[1].answer, "builds,");
   assert.ok(res.docs[0].original.sets[0][0].stem.includes("Regular practice builds confidence. With each attempt, the task feels less frightening."));
 });
+
+test("FIT-TEXT forceTrack and metaOverride bind slot metadata cleanly for 원문/변형 2-step flow", () => {
+  const sample = C.sampleText();
+  const slotMeta = { category: "교과서", book: "공통영어1 능률 민병천", unit: "1단원", label: "단락 1", title: "단락 1" };
+  const origRes = C.parseText(sample, { baseDict, forceTrack: "original", metaOverride: slotMeta });
+  const origDoc = origRes.docs[0];
+  assert.equal(origDoc.category, "교과서");
+  assert.equal(origDoc.book, "공통영어1 능률 민병천");
+  assert.equal(origDoc.unit, "1단원");
+  assert.equal(origDoc.label, "단락 1");
+  assert.equal(origDoc.title, "꾸준한 연습과 자신감");
+  assert.deepEqual(D.validate(origDoc), { errors: [], warnings: [] });
+
+  // Variant pasted into variant slot even without === 변형 === header and with a different title still merges cleanly
+  const variantBody = "[기본정보]\n제목: 다른 제목\n[단어]\ndaily: 형용사 | 매일의\nreduces: 동사 | 줄이다\nfear: 명사 | 두려움\n" +
+    sample.split("=== 원문 ===")[1]
+      .replaceAll("Regular practice builds confidence.", "Daily practice reduces fear.")
+      .replaceAll("Regular practice [build / *builds] confidence.", "Daily practice [reduce / *reduces] fear.")
+      .replaceAll("Regular practice | [build: build / *builds] | confidence.", "Daily practice | [reduce: reduce / *reduces] | fear.");
+  const varRes = C.parseText(variantBody, { baseDict, baseDoc: origDoc, forceTrack: "variant", metaOverride: slotMeta });
+  assert.equal(varRes.docs[0].format, "FIT-patch-1");
+  assert.equal(varRes.docs[0].title, origDoc.title);
+  const merged = D.merge(origDoc, varRes.docs[0]);
+  assert.deepEqual(D.validate(merged), { errors: [], warnings: [] });
+  assert.ok(C.originalPrompt(slotMeta).includes("공통영어1 능률 민병천"));
+  assert.ok(C.variantPrompt(slotMeta, "Regular practice builds confidence.").includes("Regular practice builds confidence."));
+});

@@ -112,11 +112,11 @@ const PassageStore=(()=>{
         item.versions.push({rev,key:b64(bytes),at:Date.now(),variant:!!doc.variant});
       }
       const grants={};
-      const users=STATE.students.filter(p=>next.lessons.some(l=>!l.archived&&l.students.includes(p.code)));
+      const users=STATE.students.filter(p=>next.lessons.some(l=>!l.archived&&l.versions.length&&l.students.includes(p.code)));
       await Promise.all(users.map(async p=>{
         const hash=await person(p.code);
         if(!next.published&&hash!==trial)return;
-        const lessons=next.lessons.filter(l=>!l.archived&&l.students.includes(p.code)).map(l=>{
+        const lessons=next.lessons.filter(l=>!l.archived&&l.versions.length&&l.students.includes(p.code)).map(l=>{
           const book=next.books.find(b=>b.id===l.book);
           const {id,label,unit,title}=l;
           return {id,label,unit,title,book:book.name,category:book.category,version:l.versions.at(-1)};
