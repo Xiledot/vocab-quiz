@@ -53,10 +53,27 @@ function submitAnswer(){
 }
 function skipAnswer(){clearAnswer();submitAnswer();}
 function chooseField(i,value){
-  changeDraft(d=>{d.fields[i]=value;d.picker=null;d.skip=false;});
+  changeDraft(d=>{
+    d.fields[i]=value;
+    d.skip=false;
+    if(current()?.step===3){
+      const next=d.fields.findIndex((v,idx)=>idx>i&&!v);
+      const any=d.fields.findIndex(v=>!v);
+      d.picker=next>=0?next:any>=0?any:i;
+    }else{
+      d.picker=null;
+    }
+  });
+}
+function skipGrammarBlank(i){
+  changeDraft(d=>{
+    d.fields[i]="";
+    const next=d.fields.findIndex((v,idx)=>idx>i&&!v);
+    d.picker=next>=0?next:i;
+  });
 }
 function focusField(i){
-  changeDraft(d=>{d.picker=d.picker===i?null:i;});
+  changeDraft(d=>{d.picker=i;});
 }
 function toggleFoldCard(){
   folded=!folded;renderAll();
@@ -77,66 +94,91 @@ function pickForm(_,idx,i){
 }
 function removeToken(_,i){changeDraft(d=>d.selected.splice(i,1));}
 
-function tokenWorkspace(q, stageBadge, stageStep, placeholder){
+function tokenWorkspace(q, opts){
+  const { stageBadge="", stageStep="", hint="", koBox="", placeholder="", submitInside=false }=opts;
   const placed=draft.selected.map((t,i)=>
     `<button type="button" class="wb-token placed" data-place="${i}" onclick="removeToken(0,${i})">${esc(t.text)}</button>`
   ).join("");
+  const picker=draft.pool?.find(t=>t.origIdx===draft.picker);
+  // Original Screenshot 2 & 4: choice tray sits ABOVE the token pool!
+  const pickerHtml=picker?`<div class="wb-picker-tray">${picker.options.map((s,i)=>
+    `<button type="button" class="wb-picker-opt" onclick="pickForm(0,${picker.origIdx},${i})">${esc(s)}</button>`
+  ).join("")}</div>`:"";
   const pool=draft.pool?.map(t=>{
     const i=t.origIdx,used=draft.selected.some(x=>x.idx===i);
     const hasForm=!t.fixed&&Array.isArray(t.options)&&t.options.length>0;
-    const label=esc(t.fixed||t.base)+(hasForm?'<span class="wb-caret">▾</span>':"");
-    return `<button type="button" class="wb-token ${draft.picker===i?"on":""}" ${used?"disabled":""} onclick="pickToken(0,${i})">${label}</button>`;
+    const isOpen=draft.picker===i;
+    const caret=hasForm?`<span class="wb-caret">${isOpen?"▴":"▾"}</span>`:"";
+    return `<button type="button" class="wb-token ${isOpen?"on":""}" ${used?"disabled":""} onclick="pickToken(0,${i})">${esc(t.fixed||t.base)}${caret}</button>`;
   }).join("")||"";
-  const picker=draft.pool?.find(t=>t.origIdx===draft.picker);
-  const pickerHtml=picker?`<div class="wb-picker">
-    <div class="wb-picker-label">"${esc(picker.base)}"의 알맞은 형태를 고르세요</div>
-    <div class="wb-picker-opts">${picker.options.map((s,i)=>
-      `<button type="button" class="wb-picker-opt" onclick="pickForm(0,${picker.origIdx},${i})">${esc(s)}</button>`
-    ).join("")}</div></div>`:"";
   return `<div class="wb-stage-box">
     <div class="wb-stage-bar">
       <div class="wb-stage-left">
-        <span class="wb-stage-pill${stageStep==="2/2"?" is-nat":""}">${esc(stageBadge)}</span>
+        ${stageBadge?`<span class="wb-stage-pill${stageStep==="2/2"?" is-nat":""}">${esc(stageBadge)}</span>`:""}
         ${stageStep?`<span class="wb-stage-step">${esc(stageStep)}</span>`:""}
+        ${hint?`<span class="wb-stage-hint">${esc(hint)}</span>`:""}
       </div>
       <div class="wb-stage-tools">
         <button type="button" class="wb-tool-btn" onclick="clearAnswer()">초기화</button>
         <button type="button" class="wb-tool-btn warn" onclick="skipAnswer()">😅 모르겠어요</button>
       </div>
     </div>
+    ${koBox?`<div class="wb-ko-box">${esc(koBox)}</div>`:""}
     <div class="placed-row">${placed||`<span class="placed-placeholder">${esc(placeholder)}</span>`}</div>
-    <div class="wb-pool">${pool}</div>
     ${pickerHtml}
+    <div class="wb-pool">${pool}</div>
+    ${submitInside?`<button type="button" class="wb-submit-full" onclick="submitAnswer()">답 제출</button>`:""}
   </div>`;
 }
 
-function grammarExercise(q, num){
-  let n=0;
-  const activeIdx=typeof draft.picker==="number"?draft.picker:-1;
-  const sentHtml=esc(q.stem).replace(/_{2,}/g,()=>{
-    const idx=n++;
-    const val=draft.fields[idx]||"";
-    const cls=activeIdx===idx?"active":val?"filled":"";
-    const lbl=q.fields[idx]?.label||"";
-    return `<button type="button" class="wb-blank-btn ${cls}" onclick="focusField(${idx})">${val?esc(val):(lbl?esc(lbl)+" ____":"____")}</button>`;
-  });
-  const fieldsHtml=q.fields.map((f,i)=>`<fieldset class="wb-field">
-    ${f.label?`<legend>${esc(f.label)} 어법 선택</legend>`:""}
-    <div class="wb-choice-row">${draft.order[i].map((s,j)=>
-      `<button type="button" class="wb-choice-btn ${draft.fields[i]===s?"on":""}" onclick="chooseField(${i},draft.order[${i}][${j}])">${esc(s)}</button>`
-    ).join("")}</div></fieldset>`).join("");
-  return `<article data-focus class="wb-card">
-    <div class="wb-card-head">
-      <div class="wb-card-title"><span class="wb-num">${num}</span><h2>${esc(q.title)}</h2></div>
-      <div class="wb-stage-tools">
-        <button type="button" class="wb-tool-btn" onclick="clearAnswer()">초기화</button>
-        <button type="button" class="wb-tool-btn warn" onclick="skipAnswer()">😅 모르겠어요</button>
+function renderGrammarList(){
+  const curId=current()?.id;
+  return `<div class="wb-g-list">${workbook.ids.map(k=>{
+    const q=bank()[k],v=workbook.result(k),num=cardNumber(k);
+    const cleanStem=esc(q.stem).replace(/[①-⑳]\s*(?=_{2,})/g,"");
+    if(k===curId){
+      const firstEmpty=draft.fields.findIndex(x=>!x);
+      const activeIdx=typeof draft.picker==="number"&&draft.picker>=0&&draft.picker<q.fields.length
+        ? draft.picker : (firstEmpty>=0?firstEmpty:0);
+      let n=0;
+      const sentHtml=cleanStem.replace(/_{2,}/g,()=>{
+        const idx=n++;
+        const val=draft.fields[idx]||"";
+        const cls=activeIdx===idx?"active":val?"filled":"";
+        return `<button type="button" class="wb-g-blank ${cls}" onclick="focusField(${idx})">${val?esc(val):"______"}</button>`;
+      });
+      const opts=draft.order[activeIdx]||[];
+      const curVal=draft.fields[activeIdx]||"";
+      const choiceBar=`<div class="wb-g-choices">
+        ${opts.map((s,j)=>`<button type="button" class="wb-g-choice ${curVal===s?"on":""}" onclick="chooseField(${activeIdx},draft.order[${activeIdx}][${j}])">${esc(s)}</button>`).join("")}
+        <button type="button" class="wb-g-choice warn" onclick="skipGrammarBlank(${activeIdx})">모르겠어요</button>
+      </div>`;
+      return `<article data-focus class="wb-g-row active">
+        <div class="wb-g-line">
+          <span class="wb-num">${num}</span>
+          <div class="wb-g-sent">${sentHtml}</div>
+        </div>
+        ${choiceBar}
+        <div class="wb-g-actions">
+          <button type="button" class="wb-g-reset" onclick="clearAnswer()">초기화</button>
+          <button type="button" class="wb-submit-full" onclick="submitAnswer()">답 제출</button>
+        </div>
+      </article>`;
+    }
+    let n=0;
+    const sentHtml=cleanStem.replace(/_{2,}/g,()=>{
+      const idx=n++;
+      const ans=v?.answers?.[idx]||"";
+      return `<span class="wb-g-blank readonly${ans?" filled":""}">${ans?esc(ans):"______"}</span>`;
+    });
+    const jumpAttr=testMode&&!v?` onclick="trialNavigate(appState.track,3,'${k}')"`: "";
+    return `<div class="wb-g-row${testMode&&!v?" is-clickable":""}"${jumpAttr}>
+      <div class="wb-g-line">
+        <span class="wb-num ${v?"is-done":"is-locked"}">${num}</span>
+        <div class="wb-g-sent">${sentHtml}</div>
       </div>
-    </div>
-    <div class="wb-grammar-sent">${sentHtml}</div>
-    <div class="wb-fields">${fieldsHtml}</div>
-    <button type="button" class="wb-submit-full" onclick="submitAnswer()">답 제출</button>
-  </article>`;
+    </div>`;
+  }).join("")}</div>`;
 }
 
 function exercise(q){
@@ -151,24 +193,27 @@ function exercise(q){
         <button type="button" class="wb-fold" onclick="toggleFoldCard()">${folded?"펼치기 ▼":"접기 ▲"}</button>
       </div>
       <div class="wb-sentence">${esc(q.stem)}</div>
-      ${folded?"":tokenWorkspace(q,badge,stepFrac,"아래 블록을 순서대로 눌러 문장을 조립하세요.")}
+      ${folded?"":tokenWorkspace(q,{stageBadge:badge,stageStep:stepFrac,placeholder:"아래 블록을 순서대로 눌러 문장을 조립하세요."})}
       ${folded?"":`<button type="button" class="wb-submit-full" onclick="submitAnswer()">답 제출</button>`}
     </article>`;
   }
-  if(q.step===3)return grammarExercise(q,num);
   if(q.step===4){
     return `<article data-focus class="wb-card">
       <div class="wb-card-head">
         <div class="wb-card-title"><span class="wb-num">${num}</span><h2>${esc(q.title)}</h2></div>
+        <button type="button" class="wb-fold" onclick="toggleFoldCard()">${folded?"펼치기 ▼":"접기 ▲"}</button>
       </div>
-      <div class="wb-ko-prompt">${esc(q.stem)}</div>
-      ${tokenWorkspace(q,"영문 어순 배열","","아래 블록을 순서대로 눌러 영문장을 조립하세요.")}
-      <button type="button" class="wb-submit-full" onclick="submitAnswer()">답 제출</button>
+      ${folded?"":tokenWorkspace(q,{
+        hint:"우리말 문장을 보고 단어를 눌러 알맞은 형태로 배열하세요.",
+        koBox:q.stem,
+        placeholder:"아래 단어를 차례대로 눌러 알맞은 형태로 배열하세요.",
+        submitInside:true
+      })}
     </article>`;
   }
   // STEP 2 (content) & STEP 5/6 (sets)
   const bodyHtml=q.tokens
-    ? tokenWorkspace(q,"순서 배열","","아래 블록을 순서대로 눌러 배열하세요.")
+    ? tokenWorkspace(q,{stageBadge:"순서 배열",placeholder:"아래 블록을 순서대로 눌러 배열하세요."})
     : `<div class="wb-fields">${q.fields.map((f,i)=>`<fieldset class="wb-field">
         ${f.label?`<legend>${esc(f.label)}</legend>`:""}
         <div class="wb-choice-row">${draft.order[i].map((s,j)=>
@@ -200,7 +245,6 @@ function solution(q,r){
 
 function renderStep1Cards(){
   const curId=current()?.id;
-  // Group 1-1 & 1-2 under 문장 1, 1-3 & 1-4 under 문장 2, etc.
   const groups=[];
   const map=new Map();
   for(const k of workbook.ids){
@@ -213,7 +257,7 @@ function renderStep1Cards(){
     const doneCount=g.ids.filter(k=>!!workbook.result(k)).length;
     const allDone=doneCount===g.ids.length;
     const jumpKey=g.ids.find(k=>!workbook.result(k))||g.ids[0];
-    const status=allDone?"답안 제출 완료":doneCount>0?`1/2 완료`:testMode?"풀기 ▼":"대기";
+    const status=allDone?"답안 제출 완료":doneCount>0?"1/2 완료":testMode?"풀기 ▼":"대기";
     return `<button type="button" class="closed-task${allDone?" is-done":""}" ${testMode&&!allDone?`onclick="trialNavigate(appState.track,1,'${jumpKey}')"`: "disabled"}>
       <span class="closed-task-left"><span class="wb-num ${allDone?"is-done":"is-locked"}">${g.num}</span><span>문장 ${g.num}</span></span>
       <small>${status}</small></button>`;
@@ -226,6 +270,10 @@ function renderWorkbook(id){
   const header=review?reviewPanel()+'<div class="sq-row">'+sets+'</div>':"";
   if(!review&&current()?.step===1){
     root.innerHTML=header+renderStep1Cards();
+    return;
+  }
+  if(!review&&current()?.step===3){
+    root.innerHTML=header+renderGrammarList();
     return;
   }
   root.innerHTML=header+workbook.ids.map(k=>{

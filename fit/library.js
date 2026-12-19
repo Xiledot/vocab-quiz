@@ -16,7 +16,7 @@ const PassageLibrary=(()=>{
   const opt=(id,name,value)=>`<option value="${h(id)}" ${value===id?"selected":""}>${h(name)}</option>`;
   const uuid=()=>crypto.randomUUID(),at=v=>new Date(v.at).toLocaleString("ko-KR");
   const tabs={lessons:"지문 관리",books:"교재 관리",assign:"학생 배정",archive:"보관함"};
-  let data,tab="lessons",cat="",book="",unit="",edit="",slotId="",slotTrack="original",slotDoc=null,queue=[],issues=[],base,port,token=0,busy=false;
+  let data,tab="lessons",cat="",book="",unit="",edit="",slotId="",slotTrack="original",slotDoc=null,queue=[],issues=[],base,port,token=0,busy=false,trialCodes=new Set();
   const lesson=id=>data.lessons.find(l=>l.id===id);
   const volume=id=>data.books.find(b=>b.id===id);
   const meta=l=>({book:volume(l.book).name,category:volume(l.book).category,unit:l.unit,label:l.label,title:l.title});
@@ -48,7 +48,21 @@ const PassageLibrary=(()=>{
     try{
       const snapshot=await S.load();
       if(request!==token)return;
-      data=snapshot;draw();
+      const tCodes=new Set();
+      await Promise.all(STATE.students.map(async p=>{
+        if(await S.isTrialCode(p.code))tCodes.add(p.code);
+      }));
+      if(request!==token)return;
+      trialCodes=tCodes;
+      // Automatically unassign the test account if it was previously assigned to any lesson
+      if(tCodes.size&&snapshot.lessons.some(l=>l.students?.some(c=>tCodes.has(c)))){
+        for(const l of snapshot.lessons)if(Array.isArray(l.students))l.students=l.students.filter(c=>!tCodes.has(c));
+        try{data=await S.save(snapshot,[]);}catch{data=snapshot;}
+      }else{
+        data=snapshot;
+      }
+      if(request!==token)return;
+      draw();
     }catch{
       if(request===token)root.innerHTML=empty("내신 자료를 불러오지 못했어요.")+btn("reload","다시 시도");
     }
@@ -391,8 +405,9 @@ const PassageLibrary=(()=>{
   }
 
   function assignment(id){
-    const classes=[...new Set(STATE.students.map(p=>FitAdmin.group(p.code)).filter(Boolean))];
-    const students=STATE.students.map(p=>`<label data-group="${h(FitAdmin.group(p.code))}">
+    const assignable=STATE.students.filter(p=>!trialCodes.has(p.code));
+    const classes=[...new Set(assignable.map(p=>FitAdmin.group(p.code)).filter(Boolean))];
+    const students=assignable.map(p=>`<label data-group="${h(FitAdmin.group(p.code))}">
       <input type="checkbox" name="pupil" value="${h(p.code)}">${h(p.name)} <small>${h(p.code.slice(-4))}</small></label>`).join("");
     const list=data.books.map(b=>{
       const ls=data.lessons.filter(l=>!l.archived&&l.versions.length&&l.book===b.id);
@@ -405,7 +420,7 @@ const PassageLibrary=(()=>{
       <div class="lib-row"><select id="lib-class" aria-label="반 선택"><option value="">반 선택</option>${classes.map(c=>opt(c,c)).join("")}</select>
       ${btn("all","전체 선택")}${btn("none","선택 해제")}</div><div class="lib-people">${students}</div></section>
       <section class="fit-panel"><h3>지문 선택</h3><div class="lib-row"><select id="lib-copy" aria-label="배정 목록 복사"><option value="">학생 배정 목록 불러오기</option>
-        ${STATE.students.map(p=>opt(p.code,p.name+" "+p.code.slice(-4))).join("")}</select></div>${list||empty("원문이 등록된 지문이 없어요.")}</section></div>
+        ${assignable.map(p=>opt(p.code,p.name+" "+p.code.slice(-4))).join("")}</select></div>${list||empty("원문이 등록된 지문이 없어요.")}</section></div>
       <div class="lib-row fit-panel"><b id="lib-count"></b>${btn("add","선택 배정","",true)}${btn("remove","배정 해제")}</div>`;
   }
   function count(){
@@ -722,6 +737,7 @@ const PassageLibrary=(()=>{
   async function shelf(){
     const user=STATE.user;
     if(!user||user.isAdmin)return;
+    if(S.trialMode()&&FitSchool.allowed())return FitSchool.open();
     filter="";
     await withBusy("내신 학습",async()=>{
       try{

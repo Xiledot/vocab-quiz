@@ -77,6 +77,7 @@ const PassageStore=(()=>{
   async function refresh(){
     const s=session;check(s);
     if(s.owner.isAdmin)throw Error("학생 전용");
+    if(s.hash===trial){s.shelf=[];return s.shelf;}
     const index=await get(catalog);check(s);
     const grant=index?.grants?.[s.hash];
     s.shelf=grant?await unseal(await studentKey(s,s.owner.code),catalog+s.hash,grant):[];
@@ -112,10 +113,17 @@ const PassageStore=(()=>{
         item.versions.push({rev,key:b64(bytes),at:Date.now(),variant:!!doc.variant});
       }
       const grants={};
-      const users=STATE.students.filter(p=>next.lessons.some(l=>!l.archived&&l.versions.length&&l.students.includes(p.code)));
+      const trialCodes=new Set();
+      await Promise.all(STATE.students.map(async p=>{
+        if(await person(p.code)===trial)trialCodes.add(p.code);
+      }));
+      for(const l of next.lessons){
+        if(Array.isArray(l.students))l.students=l.students.filter(c=>!trialCodes.has(c));
+      }
+      const users=STATE.students.filter(p=>!trialCodes.has(p.code)&&next.lessons.some(l=>!l.archived&&l.versions.length&&l.students.includes(p.code)));
       await Promise.all(users.map(async p=>{
         const hash=await person(p.code);
-        if(!next.published&&hash!==trial)return;
+        if(!next.published||hash===trial)return;
         const lessons=next.lessons.filter(l=>!l.archived&&l.versions.length&&l.students.includes(p.code)).map(l=>{
           const book=next.books.find(b=>b.id===l.book);
           const {id,label,unit,title}=l;
@@ -181,5 +189,6 @@ const PassageStore=(()=>{
       rev=await put(s,id,key,updated,rev);
     }};
   }
-  return {prepare,reset,trialMode,refresh,assigned,load,save,material,journal,progress,report,sample};
+  const isTrialCode=async code=>await person(code)===trial;
+  return {prepare,reset,trialMode,isTrialCode,refresh,assigned,load,save,material,journal,progress,report,sample};
 })();
