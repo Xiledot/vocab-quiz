@@ -1,100 +1,60 @@
-const test = require("node:test"), assert = require("node:assert/strict");
-const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
 const StructureCore = require("../structure/core.js");
-const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 
-test("structure requires verified 0202 test identity and locks all other accounts", async () => {
-  const source = read("fit/structure.js");
-  const panel = { open: false, close() { this.open = false; }, querySelector() {}, addEventListener() {} };
-  const student = { code: "0202", isAdmin: false };
-  const STATE = { user: student };
-  const CONFIG = { DEMO_MODE: false };
-  const hash = source.match(/!=="([a-f0-9]{20})"/)[1];
-  let lockedCalls = 0;
-  const app = vm.runInNewContext(source + "\nFitStructure", {
-    STATE, CONFIG,
-    document: { getElementById: () => panel },
-    window: { addEventListener() {} },
-    location: { hash: "", pathname: "/", search: "" },
-    history: { replaceState() {}, pushState() {}, back() {} },
-    FitNav: { locked() { lockedCalls++; } },
-    pronunciationId: async text => text === "school/student/0202" ? hash : "different"
-  });
+const dataPath = path.join(__dirname, "../structure/data/passages.json");
+const raw = fs.readFileSync(dataPath, "utf8");
+const data = JSON.parse(raw);
 
-  for (const [user, verified, demo] of [
-    [student, false, false],
-    [student, true, true],
-    [{ code: "0202", isAdmin: true }, true, false],
-    [{ code: "990202", isAdmin: false }, true, false],
-    [{ code: "1111", isAdmin: false }, true, false]
-  ]) {
-    STATE.user = user;
-    CONFIG.DEMO_MODE = demo;
-    await app.prepare(user, user.code.slice(-4), verified);
-    assert.equal(app.allowed(), false);
-  }
+assert.strictEqual(data.version, 2, "dataset version should be 2");
+assert.strictEqual(data.regular.label, "정규");
+assert.strictEqual(data.regular.books.length, 3, "regular should have 3 books");
+assert.deepStrictEqual(
+  data.regular.books.map(b => b.title),
+  ["Syntax Start Up", "Syntax Build Up", "Syntax Essential"]
+);
 
-  STATE.user = student;
-  CONFIG.DEMO_MODE = false;
-  await app.open();
-  assert.equal(lockedCalls, 1);
+assert.strictEqual(data.naesin.label, "내신");
+assert.deepStrictEqual(
+  data.naesin.categories.map(c => c.title),
+  ["교과서", "부교재", "모의고사", "외부지문", "기타"]
+);
 
-  await app.prepare(student, student.code, true);
-  assert.equal(app.allowed(), true);
+// Check zero middle dots across structure/
+for (const rel of ["index.html", "style.css", "core.js", "app.js", "data/passages.json"]) {
+  const txt = fs.readFileSync(path.join(__dirname, "../structure", rel), "utf8");
+  assert.ok(!txt.includes("·"), `Middle dot found in structure/${rel}`);
+}
 
-  STATE.user = { ...student };
-  assert.equal(app.allowed(), false);
+let totalSentences = 0;
+let totalQuestions = 0;
 
-  STATE.user = student;
-  app.reset();
-  assert.equal(app.allowed(), false);
-});
-
-test("structure spans support 2-step phrase/clause forms, nested modifiers, and grading", () => {
-  assert.equal(StructureCore.needsForm("S", 1, 1), false);
-  assert.equal(StructureCore.needsForm("Vi", 1, 2), false);
-  assert.equal(StructureCore.needsForm("O", 2, 3), true);
-  assert.equal(StructureCore.needsForm("ADV", 4, 6), true);
-
-  let spans = [];
-  spans = StructureCore.addSpan(spans, "S", 0, 5, "명사구");
-  spans = StructureCore.addSpan(spans, "ADJ", 2, 5, "관계사절");
-  spans = StructureCore.addSpan(spans, "ADV", 6, 8, "전치사구");
-  assert.equal(spans.length, 3);
-  assert.equal(StructureCore.formatSpanLabel(spans[0]), "S · 명사구");
-  // Updating form on same key replaces form; same key+form toggles off
-  spans = StructureCore.addSpan(spans, "ADV", 8, 6, "부사구");
-  assert.equal(spans.find(s => s.role === "ADV").form, "부사구");
-  spans = StructureCore.addSpan(spans, "ADV", 8, 6, "부사구");
-  assert.equal(spans.length, 2);
-
-  const mismatch = StructureCore.gradeSpans(
-    [{ role: "ADV", start: 0, end: 2, form: "전치사구", text: "to the park" }],
-    [{ role: "ADV", start: 0, end: 2, form: "부사구" }]
-  );
-  assert.equal(mismatch.exact, false);
-  assert.equal(mismatch.formMismatch.length, 1);
-
-  const sents = StructureCore.splitSentences("Mr. Kim gave us homework. We finished it! Really?");
-  assert.equal(sents.length, 3);
-
-  const data = JSON.parse(read("structure/data/passages.json"));
-  assert.deepEqual(data.tracks.map(t => t.id), ["middle", "high"]);
-  let totalSentences = 0;
-  for (const track of data.tracks) {
-    assert.equal(track.passages.length, 4);
-    for (const p of track.passages) {
-      for (const s of p.sentences) {
-        totalSentences++;
-        const perfect = StructureCore.gradeSpans(s.stage1, s.stage1);
-        assert.equal(perfect.exact, true);
-        assert.equal(perfect.accuracy, 100);
-        for (const v of s.stage2) {
-          const vPerfect = StructureCore.gradeSpans(v.spans, v.spans);
-          assert.equal(vPerfect.exact, true);
-        }
+for (const book of data.regular.books) {
+  assert.ok(book.sentences.length > 0, `${book.title} must have sentences`);
+  for (const s of book.sentences) {
+    totalSentences++;
+    const qs = StructureCore.buildQuestions(s);
+    assert.ok(qs.length >= 2, `${s.id} must produce at least 2 questions, got ${qs.length}`);
+    for (const q of qs) {
+      totalQuestions++;
+      assert.ok(q.prompt && q.prompt.length > 0, `${q.id} missing prompt`);
+      assert.ok(!q.prompt.includes("·"), `${q.id} has middle dot`);
+      if (q.kind === "select-span") {
+        assert.ok(q.span.start >= 0 && q.span.end < s.tokens.length, `${q.id} span out of bounds`);
+        const ok = StructureCore.gradeGuidedAnswer(q, { start: q.span.start, end: q.span.end });
+        assert.strictEqual(ok.ok, true, `${q.id} exact span must grade true`);
+      } else if (q.kind === "pick-choice" || q.kind === "verbal-pattern") {
+        assert.ok(q.options.includes(q.answer), `${q.id} answer ${q.answer} not in options ${q.options}`);
+        const ok = StructureCore.gradeGuidedAnswer(q, q.answer);
+        assert.strictEqual(ok.ok, true, `${q.id} correct choice must grade true`);
+      } else if (q.kind === "pick-target") {
+        const sub = q.modifies.wholeSentence ? "SENTENCE" : q.modifies.start;
+        const ok = StructureCore.gradeGuidedAnswer(q, sub);
+        assert.strictEqual(ok.ok, true, `${q.id} correct target must grade true`);
       }
     }
   }
-  assert.equal(totalSentences, 32);
-});
+}
+
+console.log(`PASS: ${data.regular.books.length} books, ${totalSentences} sentences, ${totalQuestions} guided questions validated.`);

@@ -24,8 +24,8 @@ const FitNav=(()=>{
     StepFit.dialog('<h2 class="fit-lock">🔒 추후 구현 예정입니다.</h2><button class="sf-primary" data-act="close">확인</button>');
     document.querySelector("#sf-sheet .sf-eyebrow").textContent="FIT";
   }
-  const labels={dashboard:"대시보드",students:"학생 관리",plan:"학습 계획표",records:"학습 기록",review:"참작 관리",wordsets:"단어장 관리",stepfit:"단어 워크북",worksheets:"워크시트",examples:"예문 관리",audio:"발음 관리",listen:"듣기 관리",school:"내신 관리",settings:"설정"};
-  const groups={"학습 운영":["dashboard","students","plan","records","review"],"단어 학습":["wordsets","stepfit","worksheets","examples","audio"],"다른 학습":["listen","school"]};
+  const labels={dashboard:"대시보드",students:"학생 관리",plan:"학습 계획표",records:"학습 기록",review:"참작 관리",wordsets:"단어장 관리",stepfit:"단어 워크북",worksheets:"워크시트",examples:"예문 관리",audio:"발음 관리",listen:"듣기 관리",school:"내신 관리",structure:"구조 학습 기록",settings:"설정"};
+  const groups={"학습 운영":["dashboard","students","plan","records","review"],"단어 학습":["wordsets","stepfit","worksheets","examples","audio"],"다른 학습":["listen","school","structure"]};
   const sidebar=document.querySelector(".admin-sidebar");
   const nav=sidebar.querySelector(".admin-tabs");
   const entry=k=>`<button class="admin-tab" data-tab="${k}" data-title="${labels[k]}">${labels[k]}${["plan","listen"].includes(k)?"　🔒":k==="review"?'<span id="fit-pending"></span>':""}</button>`;
@@ -60,6 +60,7 @@ const FitNav=(()=>{
       case "review":return LearningHistory.open(false,{review:true});
       case "wordsets":return renderAdminWordsets();
       case "school":return PassageLibrary.admin();
+      case "structure":return FitStructureAdmin.open();
       case "stepfit":return StepFit.admin();
       case "worksheets":return Materials.worksheets(arg);
       case "examples":return Materials.examples(arg);

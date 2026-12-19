@@ -2552,6 +2552,7 @@ body {
           <div id="admin-audio" style="display:none"></div>
           <div id="admin-wfreview" class="sf" style="display:none"></div>
           <div id="admin-school" class="library" style="display:none"></div>
+          <div id="admin-structure" style="display:none"></div>
           <div id="admin-stepfit" class="sf" style="display:none"></div>
           <div id="admin-settings" style="display:none"></div>
         </div>
@@ -3372,6 +3373,7 @@ function doLogout() {
   FitListening.reset();
   FitGrammar.reset();
   FitStructure.reset();
+  window.FitStructureAdmin?.reset();
   FitSchool.reset();
   LearningHistory.reset();FitAdmin.reset();Materials.reset();FitNav.reset();
   window.StepFit?.reset();
@@ -7990,6 +7992,7 @@ function initPwaSupport() {
 <script src="./fit/listening.js"></script>
 <script src="./fit/grammar.js"></script>
 <script src="./fit/structure.js"></script>
+<script src="./fit/structure-admin.js"></script>
 <script src="./fit/passages.js"></script>
 <script src="./fit/passage-store.js"></script>
 <script src="./fit/library.js"></script>
