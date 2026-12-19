@@ -84,7 +84,7 @@ test("FIT-TEXT forceTrack and metaOverride bind slot metadata cleanly for 원문
   assert.equal(origDoc.book, "공통영어1 능률 민병천");
   assert.equal(origDoc.unit, "1단원");
   assert.equal(origDoc.label, "단락 1");
-  assert.equal(origDoc.title, "꾸준한 연습과 자신감");
+  assert.equal(origDoc.title, "단락 1");
   assert.deepEqual(D.validate(origDoc), { errors: [], warnings: [] });
 
   // Variant pasted into variant slot even without === 변형 === header and with a different title still merges cleanly

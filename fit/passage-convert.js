@@ -648,7 +648,7 @@ const SchoolConvert = (() => {
       book: metaOverride?.book ?? meta.book ?? "",
       unit: metaOverride?.unit ?? meta.unit ?? "",
       label: metaOverride?.label ?? meta.label ?? "",
-      title: (meta.title && meta.title.trim()) || (metaOverride?.title && metaOverride.title.trim()) || (baseDoc?.title || "")
+      title: metaOverride?.label || (meta.title && meta.title.trim()) || (metaOverride?.title && metaOverride.title.trim()) || (baseDoc?.title || "")
     };
 
     // Patch mode when editing an existing document and only partial sections / variant are provided
@@ -707,7 +707,7 @@ const SchoolConvert = (() => {
     const book = meta.book || "[교재명 또는 시험명]";
     const unit = meta.unit != null ? meta.unit : "[없으면 비워둠]";
     const label = meta.label || "[예: 단락 1 / 31번]";
-    const title = meta.title || "[짧은 한국어 제목 작성]";
+    const title = meta.label || meta.title || "[예: 단락 1]";
     return `아래 간편 양식에 맞춰 FIT 내신 학습 **원문 과정(=== 원문 ===) 전체**를 작성해 줘.
 JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 텍스트만 출력해 줘. (변형은 별도로 요청할 테니 원문 과정의 완성도를 최고 수준으로 채워 줘.)
 

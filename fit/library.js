@@ -77,11 +77,12 @@ const PassageLibrary=(()=>{
     const latest=l.versions.at(-1);
     const hasOrig=!!latest;
     const hasVar=!!latest?.variant;
+    const extraTitle=l.title&&l.title!==l.label?`<span>${h(l.title)}</span>`:"";
     return `<div class="lib-slot-row">
       <div class="lib-slot-main">
         <button type="button" class="lib-slot-title" data-lib="openSlot" data-id="${h(l.id)}">
           <span class="lib-slot-label">${h(l.label)}</span>
-          <span>${h(l.title||l.label)}</span>
+          ${extraTitle}
         </button>
         <div class="lib-slot-badges">
           <button type="button" class="lib-pill ${hasOrig?"done":"todo"}" data-lib="openSlotOrig" data-id="${h(l.id)}">원문 ${hasOrig?"완료":"미등록"}</button>
@@ -213,8 +214,7 @@ const PassageLibrary=(()=>{
 
       <div class="lib-slot-meta">
         <label>단원<input id="slot-meta-unit" value="${h(l.unit||"")}" placeholder="예: 1단원" list="slot-unit-list"></label>
-        <label>단락 번호<input id="slot-meta-label" value="${h(l.label||"")}" placeholder="예: 단락 1"></label>
-        <label>제목<input id="slot-meta-title" value="${h(l.title||"")}" placeholder="비워두면 AI 제목이 자동 입력돼요"></label>
+        <label>단락 이름<input id="slot-meta-label" value="${h(l.label||"")}" placeholder="예: 단락 1"></label>
         ${btn("saveSlotMeta","단락 정보 저장",l.id,"sm")}
         <datalist id="slot-unit-list">${bookUnits(b).map(u=>`<option value="${h(u)}">`).join("")}</datalist>
       </div>
@@ -302,7 +302,7 @@ const PassageLibrary=(()=>{
             doc.book=slotMeta.book;
             doc.unit=slotMeta.unit;
             doc.label=slotMeta.label;
-            if(!doc.title?.trim())doc.title=slotMeta.title||slotMeta.label;
+            doc.title=slotMeta.label;
             if(slotTrack==="original"&&base?.variant&&!doc.variant)doc.variant=structuredClone(base.variant);
           }
           if(!inSlot&&doc?.format==="FIT-1"&&docs.length===1&&(!files||files.length===1)&&info){
@@ -399,7 +399,7 @@ const PassageLibrary=(()=>{
       if(!ls.length)return "";
       return `<div class="lib-tree"><label><input type="checkbox" data-tree> ${h(b.name)} <small>${h(b.category)}</small></label>
         ${[...new Set(ls.map(l=>l.unit))].map(u=>`<div class="lib-tree"><label><input type="checkbox" data-tree> ${h(u||"단원 없음")}</label>
-        ${ls.filter(l=>l.unit===u).map(l=>`<label><input type="checkbox" name="doc" value="${l.id}" ${id===l.id?"checked":""}>${h(l.label+" "+l.title)} <small>${l.students.length}명</small></label>`).join("")}</div>`).join("")}</div>`;
+        ${ls.filter(l=>l.unit===u).map(l=>`<label><input type="checkbox" name="doc" value="${l.id}" ${id===l.id?"checked":""}>${h(l.title&&l.title!==l.label?l.label+" "+l.title:l.label)} <small>${l.students.length}명</small></label>`).join("")}</div>`).join("")}</div>`;
     }).join("");
     return `<div class="lib-cols"><section class="fit-panel"><h3>학생 선택</h3>
       <div class="lib-row"><select id="lib-class" aria-label="반 선택"><option value="">반 선택</option>${classes.map(c=>opt(c,c)).join("")}</select>
@@ -503,15 +503,14 @@ const PassageLibrary=(()=>{
       if(!b)return;
       const existing=next.lessons.filter(x=>!x.archived&&x.book===bookId&&(x.unit||"")===uName);
       const defLabel="단락 "+(existing.length+1);
-      const label=prompt((uName||b.name)+" - 추가할 단락 번호 (예: 단락 1, 31번)",defLabel)?.trim();
+      const label=prompt((uName||b.name)+" - 추가할 단락 이름 (예: 단락 1, 31번)",defLabel)?.trim();
       if(!label)return;
-      if(existing.some(x=>x.label.trim()===label))return showToast("이 단원에 같은 단락 번호가 이미 있어요.");
-      const title=prompt("단락 제목 (비워두면 나중에 AI 제목이 자동 입력돼요)","")?.trim()||label;
+      if(existing.some(x=>x.label.trim()===label))return showToast("이 단원에 같은 단락 이름이 이미 있어요.");
       if(uName){
         b.units=bookUnits(b);
         if(!b.units.includes(uName))b.units.push(uName);
       }
-      next.lessons.push({id:uuid(),book:bookId,unit:uName,label,title,versions:[],students:[]});
+      next.lessons.push({id:uuid(),book:bookId,unit:uName,label,title:label,versions:[],students:[]});
       return commit(next,[],"단락을 추가했어요.");
     }
     if(act==="addSlots"){
@@ -559,22 +558,21 @@ const PassageLibrary=(()=>{
       if(!target)return;
       const newUnit=$("slot-meta-unit").value.trim();
       const newLabel=$("slot-meta-label").value.trim();
-      const newTitle=$("slot-meta-title").value.trim()||newLabel;
-      if(!newLabel)return showToast("단락 번호를 입력해 주세요.");
+      if(!newLabel)return showToast("단락 이름을 입력해 주세요.");
       if(next.lessons.some(x=>x.id!==slotId&&!x.archived&&x.book===target.book&&(x.unit||"")===newUnit&&x.label.trim()===newLabel)){
-        return showToast("같은 단원에 이미 동일한 단락 번호가 있어요.");
+        return showToast("같은 단원에 이미 동일한 단락 이름이 있어요.");
       }
       const b=next.books.find(v=>v.id===target.book);
       if(newUnit&&b){
         b.units=bookUnits(b);
         if(!b.units.includes(newUnit))b.units.push(newUnit);
       }
-      target.unit=newUnit;target.label=newLabel;target.title=newTitle;
+      target.unit=newUnit;target.label=newLabel;target.title=newLabel;
       const user=STATE.user,result=await S.save(next,[]);
       if(user!==STATE.user)return;
       data=result;
-      if(slotDoc){slotDoc.unit=newUnit;slotDoc.label=newLabel;slotDoc.title=newTitle;}
-      if(base){base.unit=newUnit;base.label=newLabel;base.title=newTitle;}
+      if(slotDoc){slotDoc.unit=newUnit;slotDoc.label=newLabel;slotDoc.title=newLabel;}
+      if(base){base.unit=newUnit;base.label=newLabel;base.title=newLabel;}
       renderSlotEditor();
       showToast("단락 정보를 저장했어요.");
       return;
@@ -583,7 +581,7 @@ const PassageLibrary=(()=>{
       const cur=lesson(slotId);
       if(!cur||!C)return;
       const m=meta(cur);
-      if(m.title===m.label)m.title="";
+      m.title=m.label;
       return clipCopy(C.originalPrompt(m),"이 단락용 원문 프롬프트를 복사했어요.");
     }
     if(act==="slotPromptVariant"){
@@ -712,7 +710,7 @@ const PassageLibrary=(()=>{
       const items=[...new Set(rows.map(l=>l.unit))].map(u=>`<div class="lib-unit">${u?"<h4>"+h(u)+"</h4>":""}
         ${rows.filter(l=>l.unit===u).map(l=>{
           const j=logs.get(l.version.rev);
-          return `<button data-lib="study" data-id="${h(l.id)}"><span>${h(l.label)}　${h(l.title)}</span><small>${done(l.version,j)?"완료":j?"진행 중":"시작"}　›</small></button>`;
+          return `<button data-lib="study" data-id="${h(l.id)}"><span>${h(l.title&&l.title!==l.label?l.label+"　"+l.title:l.label)}</span><small>${done(l.version,j)?"완료":j?"진행 중":"시작"}　›</small></button>`;
         }).join("")}</div>`).join("");
       return `<section class="lib-volume"><h3>${h(key)}</h3><small>${complete} / ${rows.length} 완료</small>${items}</section>`;
     });
