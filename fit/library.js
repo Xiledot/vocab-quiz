@@ -1,5 +1,12 @@
 const PassageLibrary=(()=>{
-  const D=SchoolDocs,S=PassageStore,$=id=>document.getElementById(id);
+  const D=SchoolDocs,S=PassageStore,C=typeof SchoolConvert!=="undefined"?SchoolConvert:null,$=id=>document.getElementById(id);
+  let baseDict=null,baseDictPromise=null;
+  async function loadBaseDict(){
+    if(baseDict)return baseDict;
+    if(!C)return {};
+    baseDictPromise??=fetch("./workbook/base-words.txt").then(r=>r.ok?r.text():"").then(t=>baseDict=C.parseBaseDict(t)).catch(()=>baseDict={});
+    return baseDictPromise;
+  }
   const root=$("admin-school"),panel=$("fit-passage-panel"),student=$("sf-screen");
   const h=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const btn=(act,text,id="",on=false)=>`<button type="button" class="lib-btn${on?" primary":""}" data-lib="${act}" data-id="${h(id)}">${h(text)}</button>`;
@@ -57,8 +64,10 @@ const PassageLibrary=(()=>{
     return `<section class="fit-panel">${catRow(cat)}<div class="lib-row">
       <select id="lib-book" aria-label="교재"><option value="">전체 교재</option>${books.map(b=>opt(b.id,b.name,book)).join("")}</select>
       <select id="lib-unit" aria-label="단원"><option value="">전체 단원</option>${units.map(u=>opt(u,u,unit)).join("")}</select>
-      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("sample","예시 불러오기")+
-        '<a class="lib-btn" href="./workbook/AI-GUIDE.md" download>AI 제작 지침서</a>'+btn("example","예시 JSON")}
+      ${archived?"":btn("new","＋ 지문 등록","",true)+btn("prompt","AI 프롬프트 복사")+
+        '<a class="lib-btn" href="./workbook/AI-SIMPLE-GUIDE.md" download>간편 양식 지침서</a>'+
+        btn("sample","예시 불러오기")+
+        '<a class="lib-btn" href="./workbook/AI-GUIDE.md" download>JSON 지침서</a>'+btn("example","예시 JSON")}
       </div></section>`+
       (list.filter(l=>!unit||l.unit===unit).map(l=>{
         const b=volume(l.book);
@@ -72,22 +81,30 @@ const PassageLibrary=(()=>{
     edit=id;base=doc;queue=[];issues=[];
     $("lib-view").innerHTML=`<section class="fit-panel">
       <div class="fit-head"><h3>${id?"지문 수정":"지문 등록"}</h3>${btn("cancel","목록")}</div>
-      <div class="lib-row"><label class="lib-btn">JSON 파일 선택<input hidden type="file" id="lib-files" accept=".json,application/json" multiple></label>
-      ${btn("check","검수","",true)}${btn("copy","오류 복사")}</div>
+      <div class="lib-row"><label class="lib-btn">파일 선택 (양식/JSON)<input hidden type="file" id="lib-files" accept=".json,.txt,.md,application/json,text/plain" multiple></label>
+      ${btn("check","변환 / 검수","",true)}${btn("toJson","JSON으로 보기")}${btn("sampleText","간편 양식 예시")}${btn("prompt","AI 프롬프트 복사")}${btn("copy","오류 복사")}</div>
       <div id="lib-info" class="lib-row" hidden></div>
-      <textarea id="lib-source" aria-label="지문 JSON" spellcheck="false" placeholder="JSON 붙여넣기"></textarea>
+      <textarea id="lib-source" aria-label="지문 양식 또는 JSON" spellcheck="false" placeholder="외부 AI 간편 양식(텍스트) 또는 FIT-1 JSON을 붙여넣으세요"></textarea>
       <div id="lib-result" aria-live="polite"></div></section>`;
-    if(doc){$("lib-source").value=JSON.stringify(doc,null,2);inspect();}
+    if(doc){$("lib-source").value=JSON.stringify(doc,null,2);return inspect();}
   }
-  function inspect(files){
+  async function inspect(files){
     issues=[];queue=[];
     const info=$("lib-info");
     info.hidden=true;info.replaceChildren();
+    const dict=await loadBaseDict();
+    if(!$("lib-result"))return;
     const used=new Set(data.lessons.filter(l=>l.id!==edit).map(l=>D.identity(meta(l))));
     const rows=[];
-    for(const [name,src] of files||[["JSON",$("lib-source").value]]){
+    for(const [name,src] of files||[["입력",$("lib-source").value]]){
       try{
-        const docs=D.parse(src);
+        let docs,converted=false,autoWords=[];
+        if(C&&C.isTextFormat(src)){
+          const res=C.parseText(src,{baseDict:dict,baseDoc:edit?base:null});
+          docs=res.docs;autoWords=res.autoWords;converted=true;
+        }else{
+          docs=D.parse(src);
+        }
         for(const [i,input] of docs.entries()){
           const doc=D.merge(edit?base:null,input);
           if(doc?.format==="FIT-1"&&docs.length===1&&(!files||files.length===1)){
@@ -115,7 +132,9 @@ const PassageLibrary=(()=>{
           if(detail.length)issues.push(title+"\n"+detail.join("\n"));
           const idx=queue.length;
           if(!errors.length)queue.push(doc);
+          const convNote=converted?`<p class="lib-conv-note">간편 양식 자동 변환 완료${autoWords.length?" (기본 사전 "+autoWords.length+"단어 자동 보완)":""}</p>`:"";
           rows.push(`<div class="lib-check"><b>${h(title)}</b>${errors.length?"":btn("inspect","미리보기",idx)}
+            ${convNote}
             ${!errors.length?`<p>${h([doc.category,doc.book,doc.unit,doc.label].filter(Boolean).join("　"))}　원문 ${doc.original.sentences.length}문장　변형 ${doc.variant?.sentences.length||0}문장</p>`:""}
             <pre class="${errors.length?"err":""}">${h(detail.join("\n"))}</pre></div>`);
         }
@@ -209,6 +228,22 @@ const PassageLibrary=(()=>{
     if(act==="cat"){cat=id;book=unit="";draw();return;}
     if(act==="show"){tab="lessons";cat=volume(id).category;book=id;unit="";draw();return;}
     if(act==="new")return editor();
+    if(act==="prompt")return C?clipCopy(C.aiPrompt(),"외부 AI용 간편 양식 프롬프트를 복사했어요."):showToast("변환기를 불러오지 못했어요.");
+    if(act==="sampleText"){
+      if(!C)return;
+      if(!$("lib-source"))editor();
+      $("lib-source").value=C.sampleText();
+      return inspect();
+    }
+    if(act==="toJson"){
+      const src=$("lib-source")?.value||"";
+      if(!src.trim())return showToast("먼저 양식을 입력해 주세요.");
+      if(!C||!C.isTextFormat(src))return showToast("이미 JSON 형식이거나 간편 양식이 아니에요.");
+      const dict=await loadBaseDict();
+      const {docs}=C.parseText(src,{baseDict:dict,baseDoc:edit?base:null});
+      $("lib-source").value=JSON.stringify(docs.length===1?docs[0]:docs,null,2);
+      return inspect();
+    }
     if(act==="sample")return editor(await S.sample());
     if(act==="example")return download(await S.sample());
     if(act==="check"){
@@ -281,7 +316,7 @@ const PassageLibrary=(()=>{
       const files=await Promise.all([...el.files].map(async f=>[f.name,await f.text()]));
       if(!el.isConnected)return;
       $("lib-source").value=files.length===1?files[0][1]:"";
-      inspect(files);
+      await inspect(files);
     });
     if(el.id==="lib-book"){book=el.value;unit="";return draw();}
     if(el.id==="lib-unit"){unit=el.value;return draw();}

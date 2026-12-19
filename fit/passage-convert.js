@@ -1,0 +1,900 @@
+// Converts teacher/AI-friendly FIT-TEXT markup into FIT-1 or FIT-patch-1 data.
+// Pure data transform: no HTML, scripts or answer indices are emitted.
+const SchoolConvert = (() => {
+  const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+  const WORD_RE = /[a-z]+(?:['’‑-][a-z]+)*/gi;
+  const VALID_WORD_RE = /^[a-z]+(?:['’-][a-z]+)*$/i;
+
+  const normWord = s => String(s || "").trim().toLowerCase().replaceAll("'", "’").replaceAll("‑", "-");
+  const cleanLine = s => String(s || "").replace(/\r/g, "");
+
+  function parseBaseDict(text) {
+    const dict = {};
+    let pos = "";
+    for (const raw of cleanLine(text).split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      const space = line.indexOf(" ");
+      if (space < 0) { pos = line; continue; }
+      const meaning = line.slice(space + 1).trim();
+      if (!pos || !meaning) continue;
+      for (const k of line.slice(0, space).split(",")) {
+        const key = normWord(k);
+        if (key && !dict[key]) dict[key] = pos + " | " + meaning;
+      }
+    }
+    return dict;
+  }
+
+  function stripOuterFences(src) {
+    let s = cleanLine(src).trim();
+    const fenced = s.match(/`{3,}[a-z0-9_-]*\s*\n([\s\S]*?)\n`{3,}/i);
+    if (fenced) {
+      const inner = fenced[1].trim();
+      if (/(?:^|\n)\s*(?:\[(?:기본\s*정보|정보|메타|단어(?:\s*사전)?|어휘|원문|변형|쉬운\s*설명|핵심|전개|문장|내용|어법|서술형|1\s*세트|2\s*세트)\s*\]|={2,}\s*(?:새\s*지문|지문|원문|변형)\s*={2,})/.test(inner)) {
+        return inner;
+      }
+    }
+    const exact = s.match(/^`{3,}[a-z0-9_-]*\s*\n([\s\S]*?)\n`{3,}\s*$/i);
+    if (exact) s = exact[1].trim();
+    else s = s.replace(/^`{3,}[a-z0-9_-]*\s*\n/i, "").replace(/\n`{3,}\s*$/i, "").trim();
+    return s;
+  }
+
+  function isTextFormat(src) {
+    const s = stripOuterFences(src);
+    if (!s) return false;
+    if (s[0] === "{" || s[0] === "[") {
+      // Distinguish JSON array from "[기본정보]" / "[단어]" / "[원문]" headers
+      if (/^\[(?:기본\s*정보|정보|메타|단어(?:\s*사전)?|어휘|원문|변형|쉬운\s*설명|핵심|전개|문장|내용|어법|서술형|1\s*세트|2\s*세트)\s*\]/m.test(s)) {
+        return true;
+      }
+      return false;
+    }
+    return /(?:^|\n)\s*(?:\[(?:기본\s*정보|정보|메타|단어(?:\s*사전)?|어휘|원문|변형|쉬운\s*설명|핵심|전개|문장|내용|어법|서술형|1\s*세트|2\s*세트)\s*\]|={2,}\s*(?:새\s*지문|지문|원문|변형)\s*={2,})/.test(s);
+  }
+
+  function splitSlash(text) {
+    const s = String(text || "").trim();
+    if (!s) return [];
+    const sep = s.includes(" / ") ? /\s+\/\s+/ : s.includes("/") ? /\s*\/\s*/ : /\s*\|\s*/;
+    return s.split(sep).map(v => v.trim()).filter(Boolean);
+  }
+
+  function stripMarker(opt) {
+    let s = String(opt || "").trim();
+    let marked = false;
+    // Handle *① text, ① *text, *1) text, 1) *text, **text**, *text, text*, and bare *②
+    if (/^\*{1,2}\s*/.test(s)) { marked = true; s = s.replace(/^\*{1,2}\s*/, "").trim(); }
+    if (/\s*\*{1,2}$/.test(s)) { marked = true; s = s.replace(/\s*\*{1,2}$/, "").trim(); }
+    // Only strip list prefix when non-empty label text follows it (keep bare "①" for insertion/irrelevant questions)
+    const stripped = s.replace(/^(?:[①-⑳]|\(\d+\)|\d+[.)]|[-•])\s+(?=\S)/, "").trim();
+    if (stripped) s = stripped;
+    if (/^\*{1,2}\s*/.test(s)) { marked = true; s = s.replace(/^\*{1,2}\s*/, "").trim(); }
+    if (/\s*\*{1,2}$/.test(s)) { marked = true; s = s.replace(/\s*\*{1,2}$/, "").trim(); }
+    return { text: s, marked };
+  }
+
+  function parseOptionsList(rawItems, explicitAnswer) {
+    const options = [];
+    let answer = "";
+    for (const item of rawItems) {
+      const { text, marked } = stripMarker(item);
+      if (!text) continue;
+      options.push(text);
+      if (marked && !answer) answer = text;
+    }
+    if (!answer && explicitAnswer != null && String(explicitAnswer).trim()) {
+      const ans = String(explicitAnswer).trim().replace(/^\*+|\*+$/g, "").trim();
+      const idxCircled = CIRCLED.indexOf(ans);
+      if (idxCircled >= 0 && options[idxCircled]) answer = options[idxCircled];
+      else if (/^\d+$/.test(ans) && options[Number(ans) - 1]) answer = options[Number(ans) - 1];
+      else {
+        const cleanedAns = stripMarker(ans).text;
+        const found = options.find(o => o === ans || o === cleanedAns);
+        answer = found || cleanedAns;
+      }
+    }
+    return { options, answer };
+  }
+
+  function parsePairs(text) {
+    const out = [];
+    for (const raw of cleanLine(text).split("\n")) {
+      const line = raw.trim().replace(/^[-•]\s*/, "");
+      if (!line) continue;
+      const parts = line.includes("||") ? line.split("||") : line.split(/\s*\|\s*/);
+      if (parts.length >= 2) {
+        const en = parts[0].trim();
+        const ko = parts.slice(1).join(" | ").trim();
+        if (en && ko) out.push([en, ko]);
+      }
+    }
+    return out;
+  }
+
+  function splitKeyValue(line) {
+    const m = line.match(/^([가-힣a-zA-Z0-9\s]{1,12})\s*[:：]\s*(.*)$/);
+    if (!m) return null;
+    return { key: m[1].replace(/\s+/g, ""), value: m[2].trim() };
+  }
+
+  function splitBlocks(body, startKeySet, allowBareNumber = true) {
+    const blocks = [];
+    let cur = null;
+    const push = () => { if (cur && cur.lines.some(l => l.trim())) blocks.push(cur); };
+    for (const raw of cleanLine(body).split("\n")) {
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        if (cur) cur.lines.push("");
+        continue;
+      }
+      if (/^-{3,}$/.test(trimmed)) {
+        push(); cur = null; continue;
+      }
+      const inMultiline = cur && ["보기", "본문", "문제", "지문", "대조", "지문해석"].includes(cur.lastKey);
+      const strongHead = trimmed.match(/^(?:#{2,3}\s+(.+)|(?:Q|문항)\s*\d+[.)]?\s*(.*))$/i);
+      const numHead = allowBareNumber && !inMultiline
+        ? trimmed.match(/^(?:(\d+)[.)]\s*(.*)|문장\s*(\d+)\s*[:.)]?\s*(.*))$/)
+        : (!cur || cur.lastKey === "해설")
+          ? trimmed.match(/^(?:(\d+)[.)]\s+(.+))$/)
+          : null;
+      if (strongHead) {
+        push();
+        cur = { heading: (strongHead[1] || strongHead[2] || "").trim(), num: "", lines: [] };
+        continue;
+      }
+      if (numHead) {
+        const num = numHead[1] || numHead[3] || "";
+        const heading = (numHead[2] || numHead[4] || "").trim();
+        push();
+        cur = { heading: heading || (num ? "문장 " + num : ""), num, lines: [] };
+        continue;
+      }
+      const kv = splitKeyValue(trimmed);
+      if (kv && startKeySet && startKeySet.has(kv.key) && cur && cur.seenKeys && cur.seenKeys.has(kv.key)) {
+        push();
+        cur = { heading: "", num: "", lines: [] };
+      }
+      if (!cur) cur = { heading: "", num: "", lines: [] };
+      if (kv) {
+        cur.lastKey = kv.key;
+        cur.seenKeys = cur.seenKeys || new Set();
+        cur.seenKeys.add(kv.key);
+      }
+      cur.lines.push(raw);
+    }
+    push();
+    return blocks;
+  }
+
+  function parseTaggedFields(lines, allowedKeys) {
+    const entries = [];
+    let cur = null;
+    for (const raw of lines) {
+      const trimmed = raw.trim();
+      const kv = splitKeyValue(trimmed);
+      if (kv && allowedKeys.has(kv.key)) {
+        cur = { key: kv.key, value: kv.value };
+        entries.push(cur);
+      } else if (cur) {
+        cur.value = cur.value ? cur.value + "\n" + trimmed : trimmed;
+      } else if (trimmed) {
+        cur = { key: "_text", value: trimmed };
+        entries.push(cur);
+      }
+    }
+    for (const e of entries) e.value = e.value.trim();
+    return entries;
+  }
+
+  function parseMeta(body) {
+    const meta = {};
+    const map = {
+      대분류: "category", 분류: "category", 카테고리: "category",
+      교재: "book", 교재명: "book",
+      단원: "unit", 단원명: "unit",
+      번호: "label", 지문번호: "label", 라벨: "label",
+      제목: "title", 지문제목: "title"
+    };
+    for (const raw of cleanLine(body).split("\n")) {
+      const line = raw.trim().replace(/^[-•]\s*/, "");
+      if (!line) continue;
+      const kv = splitKeyValue(line);
+      if (!kv) continue;
+      const target = map[kv.key];
+      if (target) meta[target] = kv.value;
+    }
+    return meta;
+  }
+
+  function parseWords(body) {
+    const words = {};
+    for (const raw of cleanLine(body).split("\n")) {
+      const line = raw.trim().replace(/^[-•*]\s*/, "").replace(/^\d+[.)]\s*/, "");
+      if (!line) continue;
+      let wordPart = "", meanPart = "";
+      const colonIdx = line.search(/[:：=]/);
+      if (colonIdx > 0) {
+        wordPart = line.slice(0, colonIdx).trim();
+        meanPart = line.slice(colonIdx + 1).trim();
+      } else {
+        const dash = line.match(/^([a-zA-Z'’‑-]+)\s+[-–—]\s+(.+)$/);
+        if (dash) { wordPart = dash[1].trim(); meanPart = dash[2].trim(); }
+      }
+      if (!wordPart || !meanPart) continue;
+      const key = normWord(wordPart);
+      if (VALID_WORD_RE.test(key)) words[key] = meanPart;
+    }
+    return words;
+  }
+
+  function parseFlow(body) {
+    return cleanLine(body).split("\n")
+      .map(l => l.trim().replace(/^(?:[-•*]|\d+[.)])\s*/, "").trim())
+      .filter(Boolean);
+  }
+
+  function parseSentences(body) {
+    const allowed = new Set(["영문", "원문", "해석", "직역", "의역", "해설"]);
+    const blocks = splitBlocks(body, new Set(["영문", "원문"]));
+    return blocks.map(b => {
+      const entries = parseTaggedFields(b.lines, allowed);
+      const get = (...keys) => entries.find(e => keys.includes(e.key))?.value || "";
+      return {
+        en: get("영문", "원문"),
+        ko: get("해석"),
+        literal: splitSlash(get("직역")),
+        natural: splitSlash(get("의역")),
+        guide: get("해설")
+      };
+    }).filter(s => s.en || s.ko);
+  }
+
+  function parseInlineFieldSpec(spec) {
+    let text = String(spec || "").trim();
+    let shuffle;
+    if (/(?:\[고정\]|\(고정\))\s*$/.test(text)) {
+      shuffle = false;
+      text = text.replace(/(?:\[고정\]|\(고정\))\s*$/, "").trim();
+    }
+    let label = "";
+    let optPart = text;
+    if (text.includes("|")) {
+      const idx = text.indexOf("|");
+      label = text.slice(0, idx).trim();
+      optPart = text.slice(idx + 1).trim();
+    }
+    const { options, answer } = parseOptionsList(splitSlash(optPart));
+    if (shuffle === undefined && options.length === 2) {
+      const pair = options.map(o => o.toUpperCase()).join("/");
+      if (pair === "O/X" || pair === "X/O" || pair === "T/F" || pair === "F/T") shuffle = false;
+    }
+    const field = { options, answer };
+    if (label) field.label = label;
+    if (shuffle === false) field.shuffle = false;
+    return field;
+  }
+
+  function parseGrammar(body) {
+    const allowed = new Set(["제목", "문장", "본문", "문제", "질문", "보기", "정답", "해설", "대조", "지문해석"]);
+    const blocks = splitBlocks(body, new Set(["문장", "본문"]));
+    return blocks.map((b, idx) => {
+      const entries = parseTaggedFields(b.lines, allowed);
+      const get = (...keys) => entries.find(e => keys.includes(e.key))?.value || "";
+      const title = get("제목") || b.heading || ("문장 " + (idx + 1));
+      const rawSent = get("문장", "본문", "문제") || entries.find(e => e.key === "_text")?.value || "";
+      const guide = get("해설");
+      const pairsRaw = get("대조", "지문해석");
+
+      // Prefer inline bracket syntax: "Practice [build / *builds] confidence."
+      const choiceBrackets = [...rawSent.matchAll(/\[([^\[\]]+)\]/g)].filter(m => /[\/|]/.test(m[1]));
+      let stem = rawSent;
+      let fields = [];
+
+      if (choiceBrackets.length) {
+        const multi = choiceBrackets.length > 1;
+        let k = 0;
+        stem = rawSent.replace(/\[([^\[\]]+)\]/g, (full, inner) => {
+          if (!/[\/|]/.test(inner)) return full;
+          const label = CIRCLED[k] || String(k + 1);
+          const { options, answer } = parseOptionsList(splitSlash(inner));
+          fields.push({ label, options, answer });
+          k++;
+          return multi ? label + " ____" : "____";
+        });
+      } else {
+        // Fallback: explicit ____ blanks + 질문 lines
+        const qLines = entries.filter(e => e.key === "질문");
+        if (qLines.length) {
+          fields = qLines.map((e, j) => {
+            const f = parseInlineFieldSpec(e.value);
+            if (!f.label) f.label = CIRCLED[j] || String(j + 1);
+            return f;
+          });
+        }
+      }
+
+      const q = { title, stem, fields, guide };
+      if (pairsRaw) {
+        const pairs = parsePairs(pairsRaw);
+        if (pairs.length) q.pairs = pairs;
+      }
+      return q;
+    }).filter(q => q.stem || q.fields.length);
+  }
+
+  function splitWritingBlocks(text) {
+    // Split on "|" outside of [...] brackets
+    const out = [];
+    let cur = "", depth = 0;
+    for (const ch of String(text || "")) {
+      if (ch === "[") depth++;
+      else if (ch === "]" && depth > 0) depth--;
+      if (ch === "|" && depth === 0) {
+        if (cur.trim()) out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function parseWritingToken(part) {
+    const m = part.match(/^\[([\s\S]+)\]$/);
+    if (!m || !/[\/|:]/.test(m[1])) return part;
+    const inner = m[1].trim();
+    let base = "", optText = inner;
+    const colon = inner.indexOf(":");
+    if (colon > 0) {
+      base = inner.slice(0, colon).trim();
+      optText = inner.slice(colon + 1).trim();
+    }
+    const { options, answer } = parseOptionsList(splitSlash(optText));
+    if (!base && options.length) base = options[0].replace(/[.,!?;:]+$/, "");
+    return { base, options, answer };
+  }
+
+  function parseWriting(body) {
+    const allowed = new Set(["제목", "해석", "문제", "지시", "배열", "어순", "블록", "해설"]);
+    const blocks = splitBlocks(body, new Set(["해석", "배열"]));
+    return blocks.map((b, idx) => {
+      const entries = parseTaggedFields(b.lines, allowed);
+      const get = (...keys) => entries.find(e => keys.includes(e.key))?.value || "";
+      const title = get("제목") || b.heading || ("서술형 " + (idx + 1));
+      const stem = get("해석", "문제", "지시");
+      const rawTokens = get("배열", "어순", "블록");
+      const tokens = splitWritingBlocks(rawTokens).map(parseWritingToken);
+      const guide = get("해설");
+      return { title, stem, tokens, guide };
+    }).filter(q => q.stem || q.tokens.length);
+  }
+
+  function parseQuestionBlock(b, idx, isExam) {
+    const allowed = new Set(["제목", "지시", "본문", "문제", "지문", "질문", "문항", "선택", "순서", "보기", "정답", "해설", "대조", "지문해석"]);
+    const entries = parseTaggedFields(b.lines, allowed);
+    const get = (...keys) => entries.find(e => keys.includes(e.key))?.value || "";
+    const title = get("제목") || b.heading || ((isExam ? "문항 " : "내용 ") + (idx + 1));
+    const guide = get("해설");
+    const pairsRaw = get("대조", "지문해석");
+
+    const stemParts = [];
+    for (const e of entries) {
+      if (["지시", "본문", "문제", "지문"].includes(e.key) && e.value) stemParts.push(e.value);
+    }
+    let stem = stemParts.join("\n").trim();
+
+    const orderRaw = get("순서");
+    const q = { title, guide };
+    if (stem) q.stem = stem;
+
+    if (!isExam && orderRaw) {
+      q.tokens = orderRaw
+        .replace(/[()]/g, " ")
+        .split(/[\s/,→\-]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    } else {
+      const inlineQs = entries.filter(e => ["질문", "문항", "선택"].includes(e.key));
+      const optBlock = get("보기");
+      const explicitAnswer = get("정답");
+
+      if (!isExam && inlineQs.length && !optBlock) {
+        q.fields = inlineQs.map(e => parseInlineFieldSpec(e.value));
+      } else {
+        // If "질문:" exists alongside "보기:", treat "질문" as prompt text in stem (or field label)
+        if (inlineQs.length && optBlock) {
+          const extra = inlineQs.map(e => e.value).filter(Boolean).join("\n");
+          if (extra) q.stem = q.stem ? q.stem + "\n" + extra : extra;
+        }
+        const rawOptLines = optBlock
+          ? (optBlock.includes("\n") ? optBlock.split("\n").map(l => l.trim()).filter(Boolean) : splitSlash(optBlock))
+          : [];
+        const { options, answer } = parseOptionsList(rawOptLines, explicitAnswer);
+        const field = { options, answer };
+        if (!isExam && options.length === 2) {
+          const pair = options.map(o => o.toUpperCase()).join("/");
+          if (pair === "O/X" || pair === "X/O") field.shuffle = false;
+        }
+        q.fields = [field];
+      }
+    }
+
+    if (pairsRaw) {
+      const pairs = parsePairs(pairsRaw);
+      if (pairs.length) q.pairs = pairs;
+    }
+    return q;
+  }
+
+  function parseQuestions(body, isExam) {
+    const blocks = splitBlocks(body, new Set(["문제", "지시"]), false);
+    return blocks.map((b, i) => parseQuestionBlock(b, i, isExam)).filter(q => q.stem || q.tokens?.length || q.fields?.length);
+  }
+
+  function parseSinglePassage(src, opts = {}) {
+    const baseDict = opts.baseDict || {};
+    const baseDoc = opts.baseDoc || null;
+
+    // Drop any conversational intro before the first section/track marker
+    const firstHeader = src.search(/(?:^|\n)\s*(?:\[(?:기본\s*정보|정보|메타|단어(?:\s*사전)?|어휘|원문|변형|쉬운\s*설명|핵심|전개|문장|내용|어법|서술형|1\s*세트|2\s*세트)\s*\]|={2,}\s*(?:원문|변형)\s*={2,})/);
+    const clean = firstHeader >= 0 ? src.slice(firstHeader).trim() : src.trim();
+
+    let track = "original";
+    let currentSection = null;
+    const topSections = { meta: [], words: [] };
+    const tracks = { original: {}, variant: {} };
+    let sawOriginal = false, sawVariant = false;
+
+    const sectionAliases = {
+      기본정보: "meta", 정보: "meta", 메타: "meta",
+      단어: "words", 단어사전: "words", 어휘: "words",
+      쉬운설명: "easy",
+      핵심: "core", 핵심요약: "core",
+      전개: "flow", 글의전개: "flow", 흐름: "flow",
+      문장: "sentences", 문장해석: "sentences", 본문: "sentences",
+      내용: "content", 내용문제: "content", 내용확인: "content",
+      어법: "grammar", 어법문제: "grammar",
+      서술형: "writing", 서술형문제: "writing", 영작: "writing",
+      "1세트": "set1", 실전1세트: "set1", 세트1: "set1", 문제풀이1: "set1",
+      "2세트": "set2", 실전2세트: "set2", 세트2: "set2", 문제풀이2: "set2"
+    };
+
+    for (const raw of clean.split("\n")) {
+      const trimmed = raw.trim();
+      const trackMatch = trimmed.match(/^(?:={2,}\s*(원문|변형)(?:\s*과정)?\s*={2,}|\[(원문|변형)(?:\s*과정)?\]|#\s*(원문|변형)(?:\s*과정)?)$/);
+      if (trackMatch) {
+        const name = trackMatch[1] || trackMatch[2] || trackMatch[3];
+        track = name === "변형" ? "variant" : "original";
+        if (track === "variant") sawVariant = true;
+        else sawOriginal = true;
+        currentSection = null;
+        continue;
+      }
+      const secMatch = trimmed.match(/^\[([가-힣0-9\s]+)\]$/);
+      if (secMatch) {
+        const key = secMatch[1].replace(/\s+/g, "");
+        if (sectionAliases[key]) {
+          currentSection = sectionAliases[key];
+          if (currentSection !== "meta" && currentSection !== "words") {
+            if (track === "original") sawOriginal = true;
+            else sawVariant = true;
+            if (!tracks[track][currentSection]) tracks[track][currentSection] = [];
+          }
+          continue;
+        }
+      }
+      if (!currentSection) continue;
+      if (currentSection === "meta" || currentSection === "words") {
+        topSections[currentSection].push(raw);
+      } else {
+        tracks[track][currentSection].push(raw);
+      }
+    }
+
+    const meta = parseMeta(topSections.meta.join("\n"));
+    const words = parseWords(topSections.words.join("\n"));
+
+    function buildTrack(rawMap) {
+      const t = {};
+      if (rawMap.easy) t.easy = rawMap.easy.join("\n").trim();
+      if (rawMap.core) t.core = rawMap.core.join("\n").trim();
+      if (rawMap.flow) t.flow = parseFlow(rawMap.flow.join("\n"));
+      if (rawMap.sentences) t.sentences = parseSentences(rawMap.sentences.join("\n"));
+      if (rawMap.content) t.content = parseQuestions(rawMap.content.join("\n"), false);
+      if (rawMap.grammar) t.grammar = parseGrammar(rawMap.grammar.join("\n"));
+      if (rawMap.writing) t.writing = parseWriting(rawMap.writing.join("\n"));
+      if (rawMap.set1 || rawMap.set2) {
+        t.sets = [
+          rawMap.set1 ? parseQuestions(rawMap.set1.join("\n"), true) : [],
+          rawMap.set2 ? parseQuestions(rawMap.set2.join("\n"), true) : []
+        ];
+      }
+      return t;
+    }
+
+    const originalBuilt = sawOriginal ? buildTrack(tracks.original) : null;
+    const variantBuilt = sawVariant ? buildTrack(tracks.variant) : null;
+
+    // Collect English tokens from built content and auto-fill from baseDict
+    const autoWords = [];
+    const seenTexts = [];
+    const harvest = obj => {
+      if (!obj) return;
+      if (Array.isArray(obj.sentences)) {
+        for (const s of obj.sentences) if (s.en) seenTexts.push(s.en);
+      }
+      for (const sec of ["content", "grammar", "writing"]) {
+        if (!Array.isArray(obj[sec])) continue;
+        for (const q of obj[sec]) {
+          if (q.stem) seenTexts.push(q.stem);
+          if (Array.isArray(q.tokens)) {
+            for (const tok of q.tokens) {
+              if (typeof tok === "string") seenTexts.push(tok);
+              else if (tok?.options) seenTexts.push(...tok.options);
+            }
+          }
+          if (Array.isArray(q.fields)) {
+            for (const f of q.fields) if (Array.isArray(f.options)) seenTexts.push(...f.options);
+          }
+          if (Array.isArray(q.pairs)) for (const p of q.pairs) if (p[0]) seenTexts.push(p[0]);
+        }
+      }
+      if (Array.isArray(obj.sets)) {
+        for (const set of obj.sets) {
+          for (const q of set || []) {
+            if (q.stem) seenTexts.push(q.stem);
+            if (Array.isArray(q.fields)) {
+              for (const f of q.fields) if (Array.isArray(f.options)) seenTexts.push(...f.options);
+            }
+            if (Array.isArray(q.pairs)) for (const p of q.pairs) if (p[0]) seenTexts.push(p[0]);
+          }
+        }
+      }
+    };
+    harvest(originalBuilt);
+    harvest(variantBuilt);
+
+    const existingNorm = new Set(Object.keys(words).map(normWord));
+    if (baseDoc?.words) {
+      for (const k of Object.keys(baseDoc.words)) existingNorm.add(normWord(k));
+    }
+    for (const txt of seenTexts) {
+      // Remove (A), (B), (C) labels before scanning
+      const stripped = String(txt).replace(/\([A-E]\)/g, " ");
+      for (const m of stripped.matchAll(WORD_RE)) {
+        const key = normWord(m[0]);
+        if (!key || existingNorm.has(key)) continue;
+        if (Object.hasOwn(baseDict, key) && VALID_WORD_RE.test(key)) {
+          words[key] = baseDict[key];
+          existingNorm.add(key);
+          autoWords.push(key);
+        }
+      }
+    }
+
+    // Patch mode when editing an existing document and only partial sections / variant are provided
+    const isPartialEdit = !!baseDoc && (
+      (!originalBuilt && !!variantBuilt) ||
+      (originalBuilt && Object.keys(originalBuilt).length < 8 && !meta.category && !meta.book) ||
+      (!originalBuilt && !variantBuilt && Object.keys(words).length > 0)
+    );
+
+    if (isPartialEdit) {
+      const patch = { format: "FIT-patch-1", title: meta.title || baseDoc.title };
+      if (Object.keys(words).length) patch.words = words;
+      if (originalBuilt && Object.keys(originalBuilt).length) patch.original = originalBuilt;
+      if (variantBuilt && Object.keys(variantBuilt).length) patch.variant = variantBuilt;
+      return { doc: patch, autoWords };
+    }
+
+    const doc = {
+      format: "FIT-1",
+      category: meta.category || "",
+      book: meta.book || "",
+      unit: meta.unit || "",
+      label: meta.label || "",
+      title: meta.title || "",
+      words,
+      original: originalBuilt || {}
+    };
+    if (variantBuilt && Object.keys(variantBuilt).length) doc.variant = variantBuilt;
+    return { doc, autoWords };
+  }
+
+  function parseText(src, opts = {}) {
+    const cleaned = stripOuterFences(src);
+    if (!cleaned) throw Error("비어 있는 내용이에요.");
+    // Split multiple passages by === 지문 === / === 새 지문 ===
+    const parts = cleaned
+      .split(/(?:^|\n)\s*={2,}\s*(?:새\s*지문|지문)\s*(?:\d+\s*)?={2,}\s*(?:\n|$)/)
+      .map(p => p.trim())
+      .filter(Boolean);
+    const docs = [];
+    const autoWords = [];
+    for (const part of parts) {
+      const res = parseSinglePassage(part, opts);
+      docs.push(res.doc);
+      autoWords.push(...res.autoWords);
+    }
+    return { docs, autoWords: [...new Set(autoWords)] };
+  }
+
+  function aiPrompt() {
+    return `아래 간편 양식에 맞춰 FIT 내신 학습 지문 자료를 작성해 줘.
+JSON이나 HTML은 쓰지 말고, 아래 태그와 기호 그대로 텍스트만 출력해 줘.
+원문의 철자와 문장 순서를 보존하고, 원문이 길면 원문 과정만 먼저 완성해 줘(변형은 별도 요청).
+
+[규칙]
+1. 직역/의역: 어구 사이를 " / "로 구분.
+2. 어법: 각 원문 문장 순서대로 1문항씩. 문장 안에 [오답 / *정답] 형식으로 표시 (정답에 * 필수, 정답 대입 시 원문과 일치해야 함).
+3. 서술형: 블록 사이를 " | "로 구분. 어형 변화는 [원형: 오답 / *정답] 형식. 마지막 단어에 마침표 포함.
+4. 내용: 최소 8문항 (빈칸, O/X, 순서 배열, 문장 삽입, 무관한 문장, 영어 빈칸, 어휘, 주제/요약 순).
+   - 선택형: "질문: 항목 | 보기1 / *정답 / 보기3" (O/X는 "*O / X [고정]")
+   - 순서 배열: "순서: B / C / A" (본문에 (A), (B), (C) 표시)
+5. 1세트/2세트: 각각 4~5지선다 객관식 문제. 각 보기는 한 줄에 하나씩 쓰고 정답 줄 맨 앞에 * 표시.
+6. 단어: 본문과 문제의 핵심/문맥 단어 위주로 "소문자영단어: 품사 | 뜻" 형식으로 작성 (기초 기능어는 자동 보완됨).
+
+[출력 양식]
+[기본정보]
+대분류: [교과서 / 부교재 / 모의고사 / 외부지문 / 기타 중 하나]
+교재: [교재명 또는 시험명]
+단원: [없으면 비워둠]
+번호: [예: 31번]
+제목: [짧은 한국어 제목]
+
+[단어]
+practice: 명사 | 연습
+builds: 동사 | 기르다
+
+=== 원문 ===
+
+[쉬운설명]
+초등학생도 이해할 수 있는 쉬운 설명과 구체적 생활 예시
+
+[핵심]
+핵심 주장 한 문장
+
+[전개]
+- 도입 내용
+- 전개 내용
+- 결론 내용
+
+[문장]
+1.
+영문: (원문 1번 문장)
+해석: (자연스러운 한국어 해석)
+직역: 어구1 / 어구2 / 어구3.
+의역: 어구1 / 어구2 / 어구3.
+해설: 문장 구조와 표현 설명
+
+[내용]
+## 1. 빈칸 채우기
+지시: 빈칸에 알맞은 말을 고르세요.
+본문: (빈칸이 포함된 문장)
+질문: 빈칸 | *정답 / 오답1 / 오답2
+해설: 정답 근거
+
+## 2. O/X
+지시: 글의 내용과 일치하면 O, 다르면 X를 고르세요.
+질문: 진술문 1 | *O / X [고정]
+질문: 진술문 2 | O / *X [고정]
+해설: 정답 근거
+
+## 3. 순서 배열
+지시: 주어진 글 다음에 이어질 글의 순서를 배열하세요.
+본문:
+주어진 문장
+(A) ...
+(B) ...
+(C) ...
+순서: B / C / A
+해설: 전개 순서 설명
+
+(4~8번 문항 계속)
+
+[어법]
+1.
+문장: Practice [build / *builds] confidence.
+해설: 단수 주어 Practice에 맞춰 단수 동사 builds를 쓴다.
+
+[서술형]
+1.
+제목: 문장 1 어순 배열
+해석: 연습하면 자신감이 생긴다.
+배열: Practice | [build: build / *builds] | confidence.
+해설: 주어-동사-목적어 어순
+
+[1세트]
+## 1. 주제
+문제:
+다음 글의 주제로 가장 적절한 것은?
+(지문 전체)
+보기:
+*정답 보기
+오답 보기 2
+오답 보기 3
+오답 보기 4
+해설: 정답 근거와 오답 설명
+
+[2세트]
+## 1. 요지
+문제:
+다음 글의 요지로 가장 적절한 것은?
+(지문 전체)
+보기:
+*정답 보기
+오답 보기 2
+오답 보기 3
+오답 보기 4
+해설: 정답 근거와 오답 설명
+
+---
+[여기에 원문과 정보 입력]
+대분류:
+교재:
+단원:
+번호:
+수준: 고2
+원문:
+(여기에 영어 원문 붙여넣기)`;
+  }
+
+  function sampleText() {
+    return `[기본정보]
+대분류: 외부지문
+교재: 간편 양식 예시
+단원: 1강
+번호: 1번
+제목: 꾸준한 연습과 자신감
+
+[단어]
+practice: 명사 | 연습
+builds: 동사 | 기르다
+confidence: 명사 | 자신감
+regular: 형용사 | 꾸준한, 규칙적인
+attempt: 명사 | 시도
+task: 명사 | 과제
+feels: 동사 | ~하게 느껴지다
+frightening: 형용사 | 두려운
+
+=== 원문 ===
+
+[쉬운설명]
+처음 자전거를 탈 때는 누구나 무섭지만, 매일 조금씩 타다 보면 어느새 두려움이 사라지고 자신감이 생깁니다. 이 글도 바로 그런 꾸준한 연습의 힘을 설명합니다.
+
+[핵심]
+꾸준한 연습을 반복하면 두려움이 줄어들고 자신감이 길러진다.
+
+[전개]
+- 도입: 꾸준한 연습이 자신감을 기른다는 주장을 제시한다.
+- 전개: 시도할 때마다 과제가 덜 두렵게 느껴지는 변화를 설명한다.
+
+[문장]
+1.
+영문: Regular practice builds confidence.
+해석: 꾸준한 연습은 자신감을 길러 준다.
+직역: 꾸준한 연습은 / 길러 준다 / 자신감을.
+의역: 꾸준히 연습하면 / 자신감이 / 생긴다.
+해설: 단수 주어 Regular practice에 맞춰 단수 동사 builds가 쓰였다.
+
+2.
+영문: With each attempt, the task feels less frightening.
+해석: 시도할 때마다 그 과제는 덜 두렵게 느껴진다.
+직역: 각각의 시도와 함께 / 그 과제는 / 느껴진다 / 덜 두렵게.
+의역: 시도할 때마다 / 그 과제가 / 덜 무섭게 느껴진다.
+해설: 감각동사 feels 뒤에 형용사 보어 frightening이 이어진다.
+
+[내용]
+## 1. 빈칸 채우기
+지시: 빈칸에 알맞은 핵심어를 고르세요.
+본문: Regular practice builds (____).
+질문: 빈칸 | *confidence / fear / failure
+해설: 첫 문장에서 꾸준한 연습이 confidence(자신감)를 기른다고 했다.
+
+## 2. O/X
+지시: 글의 내용과 일치하면 O, 다르면 X를 고르세요.
+질문: 꾸준히 연습하면 자신감이 길러진다. | *O / X [고정]
+질문: 시도를 거듭할수록 과제가 더 두려워진다. | O / *X [고정]
+해설: 시도할 때마다 과제가 덜(less) 두렵게 느껴진다고 했다.
+
+## 3. 순서 배열
+지시: 글의 논리 흐름에 맞게 순서를 배열하세요.
+본문:
+Learning a new skill is rarely easy at first.
+(A) With each attempt, the task feels less frightening.
+(B) Regular practice builds confidence.
+순서: B / A
+해설: 연습이 자신감을 기른다는 일반 진술(B) 뒤에 구체적 변화(A)가 이어진다.
+
+## 4. 문장 삽입
+지시: 다음 문장이 들어가기에 가장 적절한 곳을 고르세요.
+본문: [주어진 문장] With each attempt, the task feels less frightening.
+( ① ) Regular practice builds confidence. ( ② )
+보기:
+①
+*②
+해설: 연습이 자신감을 기른다는 문장 뒤에 시도할수록 덜 두렵다는 설명이 이어져야 한다.
+
+## 5. 무관한 문장
+지시: 글의 흐름과 관계없는 문장을 고르세요.
+본문: ① Regular practice builds confidence. ② Many people prefer drinking coffee in the morning. ③ With each attempt, the task feels less frightening.
+보기:
+①
+*②
+③
+해설: ②번은 아침 커피 취향에 관한 내용으로 연습과 자신감의 흐름과 무관하다.
+
+## 6. 영어 빈칸
+지시: 문맥상 빈칸에 알맞은 말을 고르세요.
+본문: With each (____), the task feels less frightening.
+질문: 빈칸 | *attempt / excuse / delay
+해설: 시도(attempt)를 거듭할수록 덜 두려워진다는 맥락이다.
+
+## 7. 어휘 선택
+지시: 문맥에 알맞은 낱말을 고르세요.
+본문: With each attempt, the task feels [less / more] frightening.
+질문: 알맞은 어휘 | *less / more
+해설: 연습으로 자신감이 생기므로 덜(less) 두렵게 느껴져야 자연스럽다.
+
+## 8. 주제
+지시: 이 글의 주제로 가장 적절한 것을 고르세요.
+보기:
+*반복 연습을 통한 자신감 형성
+충분한 수면의 중요성
+경쟁이 주는 스트레스
+재능과 환경의 차이
+해설: 꾸준한 연습과 반복 시도가 두려움을 줄이고 자신감을 기른다는 글이다.
+
+[어법]
+1.
+문장: Regular practice [build / *builds] confidence.
+해설: 단수 주어 Regular practice에 맞춰 현재형 단수 동사 builds를 쓴다.
+
+2.
+문장: With each attempt, the task [feel / *feels] less [frightened / *frightening].
+해설: 단수 주어 the task에 맞춰 feels를 쓰고, 과제가 두려움을 유발하므로 현재분사 frightening을 쓴다.
+
+[서술형]
+1.
+제목: 문장 1 어순 배열
+해석: 꾸준한 연습은 자신감을 길러 준다.
+배열: Regular practice | [build: build / *builds] | confidence.
+해설: 주어(Regular practice) + 동사(builds) + 목적어(confidence) 어순이다.
+
+2.
+제목: 문장 2 어순 배열
+해석: 시도할 때마다 그 과제는 덜 두렵게 느껴진다.
+배열: With each attempt, | the task | [feel: feel / *feels] | less | frightening.
+해설: 부사구(With each attempt,) 뒤에 주어 + 감각동사 + 보어 순으로 배열한다.
+
+[1세트]
+## 1. 주제
+문제:
+다음 글의 주제로 가장 적절한 것은?
+Regular practice builds confidence. With each attempt, the task feels less frightening.
+보기:
+*꾸준한 연습과 자신감의 관계
+과제를 빠르게 끝내는 요령
+두려움을 숨기는 대화법
+휴식이 기억력에 미치는 영향
+해설: 꾸준한 연습과 반복 시도가 두려움을 줄이고 자신감을 기른다는 내용이다.
+
+[2세트]
+## 1. 요지
+문제:
+다음 글의 요지로 가장 적절한 것은?
+Regular practice builds confidence. With each attempt, the task feels less frightening.
+보기:
+*반복해서 연습할수록 두려움이 줄고 자신감이 커진다.
+어려운 과제는 처음부터 피하는 것이 현명하다.
+자신감은 연습보다 타고난 성격에 달려 있다.
+한 번의 실패는 앞으로의 시도를 막는다.
+해설: 시도할 때마다 과제가 덜 두렵게 느껴지며 자신감이 쌓인다는 요지이다.`;
+  }
+
+  return { parseBaseDict, isTextFormat, parseText, aiPrompt, sampleText, normWord };
+})();
+if (typeof module !== "undefined") module.exports = SchoolConvert;

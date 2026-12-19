@@ -23,6 +23,7 @@
 .library input[type=checkbox]{accent-color:#192848;width:17px;height:17px;vertical-align:middle;margin-right:5px}
 .library .lib-check{border-top:1px solid #ded8cf;padding:12px 0;margin-top:12px;font-size:14px}
 .library .lib-check .lib-btn{margin-left:12px}
+.library .lib-conv-note{margin:6px 0 4px;color:#1d6b45;font-size:13px;font-weight:700}
 .library pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;color:#865000;font:inherit}
 .library .err{color:#a82e23}
 #lib-source{width:100%;min-height:240px;resize:vertical;padding:14px;font:14px/1.6 monospace}

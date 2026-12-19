@@ -1,0 +1,951 @@
+관사
+a,an 하나의, 어떤
+the 그, 앞에서 말한
+전치사
+about ~에 관해, 약
+across ~을 가로질러, 전반에
+after ~후에
+against ~에 맞서, ~와 대조하여
+along ~을 따라
+beneath ~아래에
+beside ~옆에
+between ~사이에
+by ~함으로써, ~에 의해
+despite ~에도 불구하고
+in ~안에, ~에서
+into ~안으로
+off ~에서 떨어져
+on ~위에, ~에 관해
+over ~위에, ~에 걸쳐
+through ~을 통해
+toward ~을 향해
+unlike ~와 달리
+until ~까지
+with ~와 함께, ~을 가지고
+of ~의, ~중에서
+to ~로, ~에게, (to부정사)
+for ~을 위해, ~동안
+at ~에, ~에서
+from ~로부터, ~에서
+above ~위에
+among ~사이에, ~중에
+around ~주위에, 약
+before ~전에
+behind ~뒤에
+below ~아래에
+beyond ~너머에
+during ~동안에
+except ~을 제외하고
+inside ~안에
+near ~가까이에
+onto ~위로
+outside ~밖에
+per ~당, ~마다
+since ~이래로
+throughout ~내내, ~전반에
+towards ~을 향해
+under ~아래에
+upon ~위에, ~하자마자
+within ~이내에
+without ~없이
+than ~보다
+like ~처럼, 좋아하다
+접속사
+and 그리고
+as ~할 때, ~처럼, ~로서
+but 그러나
+if 만약 ~라면
+or 또는
+so 그래서, 매우
+that ~라는 것, 저것
+whereas 반면에
+whether ~인지 아닌지
+although 비록 ~이지만
+because ~때문에
+even 심지어, ~조차도
+nor ~도 또한 아닌
+though 비록 ~이지만
+unless ~하지 않는 한
+when ~할 때, 언제
+whenever ~할 때마다
+wherever 어디든지
+while ~하는 동안, 반면에
+대명사
+both 둘 다
+each 각각
+everyone 모두
+everything 모든 것
+he 그는
+her 그녀를, 그녀의
+herself 그녀 자신
+his 그의
+its 그것의
+neither 둘 다 아닌
+one 하나, 사람
+one’s 자신의
+others 다른 것들, 다른 사람들
+she 그녀는
+their 그들의
+them 그들을
+themselves 그들 자신
+these 이것들
+they 그들, 그것들
+those 저것들, ~하는 사람들
+we 우리는
+what 무엇, ~하는 것
+which 어느 것, ~하는
+who 누구, ~하는 사람
+whose 누구의, ~의
+you 너, 여러분
+your 너의, 여러분의
+i 나는
+me 나를, 나에게
+my 나의
+mine 나의 것
+myself 나 자신
+him 그를, 그에게
+himself 그 자신
+hers 그녀의 것
+it 그것
+itself 그것 자체
+us 우리를, 우리에게
+our 우리의
+ours 우리의 것
+ourselves 우리 자신
+yours 너의 것
+yourself 너 자신
+yourselves 여러분 자신
+theirs 그들의 것
+this 이것, 이
+all 모든, 전부
+anyone 누구든지
+anything 무엇이든지
+every 모든, 매
+everybody 모든 사람
+many 많은
+much 많은, 훨씬
+nobody 아무도 ~않다
+none 아무것도 ~않다
+nothing 아무것도 ~없다
+somebody 어떤 사람
+someone 어떤 사람
+something 무언가
+such 그러한
+whom 누구를
+부사
+accurately 정확하게
+actively 능동적으로
+actually 실제로
+almost 거의
+alone 혼자, 그것만으로
+aloud 소리 내어
+already 이미
+also 또한
+always 항상
+away 멀리, 떨어져
+back 뒤로, 다시
+challengingly 어렵게
+clearly 분명히
+comfortably 편안하게
+completely 완전히
+consistently 일관되게, 꾸준히
+deeply 깊이
+directly 직접, 곧바로
+down 아래로
+earlier 더 일찍, 앞서
+easily 쉽게
+effectively 효과적으로
+either 둘 중 하나, ~도 또한
+endlessly 끝없이
+entirely 전적으로
+ever 언젠가, 한 번이라도
+exactly 정확히
+familiarly 익숙하게
+faster 더 빨리
+frustratingly 답답하게도
+halfway 중간까지
+harder 더 열심히, 더 어렵게
+how 어떻게, 얼마나
+independently 독립적으로, 혼자서
+just 단지, 바로
+later 나중에
+longer 더 오래, 더 이상
+mentally 머릿속으로, 정신적으로
+mistakenly 잘못하여, 실수로
+moreover 게다가
+most 가장, 대부분
+naturally 자연스럽게
+nearly 거의
+neatly 깔끔하게
+necessarily 반드시, 필연적으로
+never 결코 ~않다
+nevertheless 그럼에도 불구하고
+not ~아니다, ~않다
+now 지금
+once 일단 ~하면, 한 번
+orally 말로, 구두로
+otherwise 그렇지 않으면
+out 밖으로
+partly 부분적으로
+perfectly 완벽하게
+permanently 영구적으로
+previously 이전에
+quietly 조용히
+really 정말로
+reasonably 합리적으로, 꽤
+recognizably 알아볼 수 있게
+regularly 규칙적으로
+repeatedly 반복해서
+smoothly 매끄럽게
+soon 곧
+still 여전히
+suddenly 갑자기
+surprisingly 놀랍게도
+then 그때, 그러고 나서
+thus 따라서
+today 오늘
+truly 진정으로
+twice 두 번, 두 배로
+ultimately 궁극적으로, 결국
+uncomfortably 불편하게
+unexpectedly 뜻밖에
+unfortunately 안타깝게도
+up 위로, 완전히
+usually 보통
+very 매우
+visually 시각적으로
+well 잘
+where 어디에, ~하는 곳
+why 왜
+yet 아직, 하지만
+here 여기에
+there 거기에, ~이 있다
+only 오직, 단지
+too 너무, 또한
+more 더, 더 많은
+less 덜, 더 적은
+least 가장 적은
+often 자주
+sometimes 때때로
+however 그러나, 아무리 ~해도
+therefore 그러므로, 따라서
+instead 대신에
+furthermore 더욱이, 게다가
+meanwhile 한편, 그 동안에
+besides 게다가, ~외에도
+indeed 실제로, 정말로
+rather 오히려, 다소
+quite 꽤, 상당히
+enough 충분히, 충분한
+again 다시
+together 함께
+형용사
+academic 학업의, 학문의
+accurate 정확한
+actual 실제의
+another 또 다른
+any 어떤 ~라도
+apparent 겉보기의, 분명한
+appealing 매력적인
+blank 빈, 빈칸
+blank-page 빈 페이지의
+brief 짧은, 간단한
+bright 밝은
+brighter 더 밝은
+certain 특정한, 확실한
+clearer 더 분명한
+closed 닫힌, 덮은
+colored 색칠된
+colorful 다채로운
+comfortable 편안한
+comforting 마음을 편하게 하는
+confident 확신하는, 자신 있는
+convincing 설득력 있는
+countless 셀 수 없이 많은
+current 현재의, 흐름
+demanding 힘이 드는, 까다로운
+different 다른
+difficult 어려운
+digital 디지털의
+empty 비어 있는
+entire 전체의
+equal 동등한
+expected 예상한
+extra 추가의
+few 거의 없는, 몇몇의
+fewer 더 적은
+final 마지막의, 최종의
+free 자유로운, 무료의
+french 프랑스의, 프랑스어
+fresh 새로운, 생생한
+glossy 윤이 나는
+hidden 숨겨진
+high 높은
+higher 더 높은
+identical 동일한
+immediate 즉각적인
+important 중요한
+initial 처음의
+injured 다친
+invisible 보이지 않는
+larger 더 큰
+last 마지막의, 지속되다
+local 지역의
+main 주된
+major 주요한
+middle 가운데의, 중간
+minor 사소한, 작은
+modern 현대의
+multiple 여러 개의
+neat 정돈된
+neural 신경의
+new 새로운
+next 다음의
+no 하나도 없는, 아니다
+obvious 명백한
+original 원래의, 원본
+other 다른
+passive 수동적인
+past 과거의, 지나간
+political 정치적인
+poor 부족한, 서투른
+positive 긍정적인
+practical 실제적인, 실용적인
+predictable 예상할 수 있는
+printed 인쇄된
+puzzling 어리둥절하게 하는
+quick 빠른
+quiet 조용한
+ready 준비된
+reassuring 안심시키는
+regular 정기적인, 보통의
+right 올바른, 오른쪽의
+same 같은
+seasonal 계절의
+second 두 번째의, 초
+separate 별개의, 분리하다
+several 몇몇의
+shallow 피상적인, 얕은
+similar 비슷한
+simple 간단한
+single 하나의
+smooth 매끄러운
+some 몇몇의, 약간의
+suitable 적절한
+tiny 아주 작은
+uncertain 확실하지 않은
+unexpected 예상 밖의
+unfamiliar 낯선
+unimportant 중요하지 않은
+upper 위쪽의
+violent 격렬한
+visible 눈에 보이는
+visual 시각적인
+well-known 잘 알려진
+worth ~할 가치가 있는
+younger 더 어린
+best 가장 좋은, 가장 잘
+better 더 좋은, 더 잘
+published 출판된, 발표된
+first 첫 번째의
+third 세 번째의
+old 오래된, 낡은
+good 좋은
+bad 나쁜
+worse 더 나쁜
+worst 가장 나쁜
+own 자신만의
+possible 가능한
+impossible 불가능한
+true 사실인, 참된
+false 거짓의
+wrong 틀린, 잘못된
+low 낮은
+long 긴
+short 짧은
+small 작은
+large 큰
+big 큰
+little 작은, 거의 없는
+great 큰, 훌륭한
+early 이른, 일찍
+late 늦은, 늦게
+able ~할 수 있는
+sure 확신하는
+full 가득 찬
+real 진짜의, 실제의
+human 인간의, 인간
+조동사
+can ~할 수 있다
+cannot ~할 수 없다
+could ~할 수 있었다, ~할 수도 있다
+may,might ~일지도 모른다
+must ~해야 한다, 틀림없다
+will ~할 것이다
+would ~할 것이다, ~하곤 했다
+shall ~할 것이다
+should ~해야 한다
+동사
+activates 활성화하다
+affects 영향을 미치다
+agree 동의하다
+allowed,allows 허용하다, ~할 수 있게 하다
+appeared,appears,appearing 나타나다, ~처럼 보이다
+applies,apply 적용하다, 해당되다
+are,be,been,being,was,were ~이다, 있다
+arises 생기다, 발생하다
+ask,asked,asking,asks 묻다, 요청하다
+assume 가정하다, ~라고 여기다
+attempting 시도하는
+avoid,avoids 피하다
+beat,beats 이기다, 능가하다
+become,becomes,becoming ~이 되다
+begins 시작하다
+blanking 머릿속이 하얘지다
+burn 타다, 태우다
+came,comes,coming 오다
+carries,carry,carrying 나르다, 지니다
+cause,causes 일으키다, 원인
+changes,changing 변하다, 바꾸다
+checked,checks 확인하다, 점검하다
+choose,chosen 고르다, 선택하다
+claim 주장하다, 주장
+collected 모았다, 수집된
+compare 비교하다
+complete,completed 완성하다, 끝내다
+connect 연결하다
+consider 생각해 보다, 고려하다
+consists ~로 이루어져 있다
+contained 포함했다, 들어 있었다
+copy 베끼다, 사본
+covered,covering,covers 덮다, 가리다
+create 만들다, 만들어 내다
+damages 손상시키다
+decided,decides 결정하다
+defend 옹호하다, 방어하다
+demands 요구하다, 요구
+depends ~에 달려 있다
+describe,described,describing 설명하다, 묘사하다
+deserves ~할 가치가 있다
+design,designing 설계하다, 설계
+did,do,does 하다, 강조를 나타내다
+disappear,disappeared 사라지다
+discovers 발견하다
+discuss 논의하다
+disguises 감추다, 위장하다
+dislike 싫어하다
+distinguishes 구별하다
+draw,drawing,draws 그리다, 끌어내다
+encounter 마주치다
+encourages 장려하다, 북돋우다
+enters 들어가다
+equals ~와 같다
+examines 검토하다, 조사하다
+explain 설명하다
+exposed,exposes 드러내다, 노출하다
+fail 실패하다, ~하지 못하다
+fall 떨어지다, 빠지다
+feel,feeling,felt 느끼다, 느낌
+find,finds 찾다, 알게 되다
+finish 마치다
+folds 접다, 접힌 부분
+followed,following,follows 따르다, 이어지는
+force,forcing 강요하다, ~하게 하다
+forgetting 잊는 것
+formed,forms 형성하다, 형태
+freeze 얼다, 얼어붙다
+give,given,gives,giving 주다, 주어진
+go,goes,went 가다
+granted 당연하게 여긴, 허락한
+grow 자라다, 증가하다
+guarantees 보장하다
+had,has,have,having 가지다, 경험하다
+handed 건넸다, 나누어 주었다
+happen,happens 일어나다
+help,helps 돕다, 도움
+hesitate 망설이다
+highlight,highlighting 강조하다, 형광펜으로 표시하다
+hold 잡다, 유지하다
+identify 확인하다, 식별하다
+ignore 무시하다
+illustrated,illustrates 예를 들어 설명하다
+imagine,imagining 상상하다
+improve,improves 향상시키다, 나아지다
+include 포함하다
+invited 초대했다, 초대받은
+involve,involving 포함하다, 수반하다
+judges 판단하다
+keep,keeps,kept 유지하다, 계속하다
+knew,know 알다
+labeled 이름을 붙인
+lasted 지속되었다
+lead,led 이끌다, ~로 이어지다
+learn,learned 배우다
+leave,left 떠나다, 남기다
+looks ~처럼 보이다, 보다
+make,making 만들다, ~하게 하다
+mark,marking 표시하다, 표시
+match 일치하다, 짝짓다
+matters 중요하다
+means 의미하다, 수단
+measure 측정하다, 척도
+memorize 암기하다
+missed,missing 놓치다, 빠진
+moves 움직이다, 이동하다
+named 이름이 ~인
+need,needing 필요로 하다
+offer,offered 제공하다, 제안하다
+open,opening 열다, 시작 부분
+organize,organized 정리하다, 조직하다
+outperforms ~보다 더 좋은 성과를 내다
+overcome 극복하다
+pause,pauses,pausing 잠시 멈추다
+peeking 살짝 엿보다
+perform,performed 수행하다, 성과를 내다
+practiced,practicing 연습하다
+predict 예상하다
+prefer 선호하다
+prepare,prepared,prepares,preparing 준비하다
+prevent 막다, 예방하다
+produced,producing 만들어 내다
+prove,proves 입증하다
+provided,provides 제공하다
+pulling 끌어내다
+put,puts 놓다, 두다
+raise,raises 올리다, 제기하다
+read,reads 읽다
+realize,realizing 깨닫다
+rebuild 다시 만들다
+recalled 기억해 냈다
+receives 받다
+recognize,recognizing 알아보다, 인식하다
+reconstructing 재구성하다
+recover 회복하다, 되찾다
+reduce,reduces 줄이다
+referring 참고하다, 가리키다
+reflect 반영하다, 숙고하다
+rehearsed 연습했다, 예행한
+relies 의존하다
+remain,remaining 남다, 남아 있는
+remember,remembered,remembering 기억하다
+remove,removed,removes 제거하다
+repeated,repeating 반복하다
+require,requiring 필요로 하다
+rereading,rereads 다시 읽다
+respond 대답하다, 반응하다
+retrieving 떠올리다, 인출하다
+returns 돌아오다, 돌려주다
+revealed 드러냈다
+reviews 복습하다, 검토하다
+rotates 회전하다
+runs 달리다, 작동하다
+say 말하다
+scroll 화면을 위아래로 움직이다
+search 찾다, 검색하다
+see 보다, 이해하다
+seem,seemed ~처럼 보이다
+serve 역할을 하다, 제공하다
+shaking 흔들리다, 흔들림
+showing,shown,shows 보여 주다
+sketch 간단히 그리다, 스케치
+skim 훑어보다
+skip,skips 건너뛰다
+speaking 말하다, 말하기
+spending,spends,spent 시간이나 돈을 쓰다
+staring 응시하다
+starting,starts 시작하다
+strengthen,strengthened 강화하다
+stretch 늘이다, 뻗다
+struggled,struggles,struggling 애쓰다, 어려움을 겪다
+studied,study,studying 공부하다, 연구
+supplied,supply,supplying 공급하다, 제공하다
+supported 뒷받침한, 지지한
+suppose 가정하다
+survive 살아남다
+taking,took 가져가다, 치르다
+teach 가르치다
+tell,tells 말하다, 구별하다
+tend ~하는 경향이 있다
+train,training 훈련하다, 훈련
+translate 번역하다
+traveling 이동하다, 여행하다
+treat,treating 다루다, 여기다
+tricked,tricks 속이다, 속임수
+try,tries,trying 시도하다, 노력하다
+turn,turns,turning 돌다, 바뀌다
+underlined 밑줄이 그어진
+understand 이해하다
+use,using 사용하다
+vote 투표하다
+wait 기다리다
+wants 원하다
+weaken,weakens 약화시키다
+wondering 궁금해하다
+work,worked,works 작동하다, 일하다, 과제
+write,writes,writing,written,wrote 쓰다, 글쓰기
+am ~이다, ~에 있다
+is ~이다, ~에 있다
+done 끝낸, 행해진
+doing 하는 것
+수사
+ten 열, 10
+three 셋, 3
+two 둘, 2
+고유명사
+emma 엠마
+emma’s 엠마의
+jisoo 지수
+yuna 유나
+명사
+absence 부재, 없음
+account 설명, 기록
+activities 활동
+actors 배우들
+addition 추가, 덧셈
+advance 진전, 사전 준비
+afternoon 오후
+aid 도움, 보조 수단
+amount,amounts 양, 분량
+answer,answers 답, 대답하다
+anxiety 불안, 긴장
+area 지역, 영역
+argument 주장, 논거
+arrow,arrows 화살표
+article 글, 기사, 관사
+assessment 평가
+attempt 시도, 시도하다
+attention 주의, 관심
+awkwardness 어색함
+base 기초, 기본형
+behalf 대신, 입장
+benefits 이점, 혜택
+bill 청구서, 법안
+biology 생물학
+blood 피, 혈액
+bookstores 서점
+breakfast 아침 식사
+buildings 건물
+bullet 글머리 기호, 총알
+bus 버스
+caption,captions 설명 문구, 자막
+card,cards 카드
+cell 세포, 칸
+chain,chains 사슬, 연쇄
+chairs 의자
+challenge 어려운 과제, 도전
+chambers 방, 심장 내부의 공간
+chance 기회, 가능성
+chapters 장, 단원
+chart,charts 도표
+chemistry 화학
+choice 선택, 선택지
+clarity 명확함, 선명함
+classmate,classmates 같은 반 친구
+classroom 교실
+clouds 구름
+clue 단서
+coach 코치, 지도자
+coast 해안
+college 대학
+colors 색깔
+comfort 편안함, 위안
+committee 위원회
+competence 능력, 역량
+confidence 자신감, 확신
+confusion 혼란, 혼동
+connection 연결, 관련성
+consequences 결과, 영향
+contrast 대비, 대조
+conversation,conversations 대화
+corner 모퉁이, 구석
+costs 비용, 대가
+country 나라, 시골
+course 강좌, 과정
+cousin 사촌
+creativity 창의력
+curiosity 호기심
+customer 고객
+cycle 순환, 주기
+danger 위험
+date 날짜
+day 날, 하루
+debate 토론, 논쟁
+decision,decisions 결정, 판단
+definitions 정의, 뜻풀이
+descriptions 설명, 묘사
+dessert 후식
+detail,details 세부 사항
+diagram 그림, 도식
+dialogues 대화문
+difference 차이
+difficulty 어려움
+dinner 저녁 식사
+directions 방향, 길 안내, 지시
+discomfort 불편함
+discounts 할인
+distinction 차이, 구별
+districts 지역, 구역
+drama 연극, 드라마
+drop,drops 물방울, 떨어지다
+earth 지구, 땅
+earthquakes 지진
+ease 쉬움, 편안함
+economics 경제학
+efficiency 효율성
+end 끝
+entrance 입구, 입학
+evening 저녁
+event 사건, 행사
+evidence 증거, 근거
+example,examples 예, 사례
+exams 시험
+experience 경험
+experiments 실험
+explanation,explanations 설명
+expression,expressions 표현, 표정
+eyes 눈
+faces 얼굴, 마주하다
+failure 실패
+fatigue 피로
+finding,findings 발견, 연구 결과
+flashcards 암기 카드
+floors 층, 바닥
+flow 흐름
+flowchart 순서도
+food 음식
+form 형태, 양식
+format,formats 형식
+friday 금요일
+friend,friends 친구
+front 앞, 앞면
+function,functions 기능, 작동하다
+future 미래
+gap,gaps 틈, 격차, 부족한 부분
+gas 기체, 가스
+geography 지리학
+grammar 문법
+graph 그래프
+group,groups 집단, 모둠
+growth 성장
+guidance 지도, 안내
+guide,guides 안내서, 안내하다
+habits 습관
+handwriting 손글씨, 필체
+heading,headings 제목, 표제
+heart 심장, 마음
+heat 열, 열기
+highlighter,highlighters 형광펜
+history 역사
+idea 생각, 개념
+ignorance 무지, 모르는 상태
+illusion 착각, 환상
+image 이미지, 모습
+importance 중요성
+inflation 물가 상승
+insect 곤충
+instruction 지시, 수업
+instructor 강사, 지도자
+kinds 종류
+lab 실험실
+labels 이름표, 명칭
+language 언어
+latitude 위도
+law 법, 법칙
+learner 학습자
+learning 학습, 배우는 것
+lecture 강의
+lesson 수업, 교훈
+library 도서관
+light 빛, 가벼운
+limits 한계
+line 줄, 문장
+link,links 연결, 연결 고리
+list 목록
+lot 많은 양, 다수
+map 지도
+marathon 마라톤
+mathematics 수학
+meaning 의미, 뜻
+method,methods 방법
+midnight 자정
+midterm 중간고사
+migration 이동, 이주
+minutes 분
+mistakes 실수, ~로 착각하다
+moment 순간
+moon 달
+morning 아침
+museum 박물관
+music 음악
+name,names 이름, 명칭
+networks 연결망
+night 밤
+notebook,notebooks 공책
+numbers 숫자, 번호
+objection 반론, 이의
+observer 관찰자
+ocean 바다, 대양
+operation 작동, 연산, 수술
+order 순서, 주문
+organs 장기, 기관
+outline 개요, 윤곽
+pain 통증, 고통
+painting 그림, 그림 그리기
+paper 종이, 논문
+paragraph 문단
+part 부분
+partner,partners 짝, 동료
+path,paths 길, 경로
+patience 인내심
+pattern,patterns 유형, 양상
+phases 단계, 위상
+photograph,photographs 사진
+picture 그림, 사진
+points 요점, 점수
+population 인구, 개체 수
+position 위치, 입장
+poster 포스터
+posture 자세
+prediction 예측
+preparation 준비
+presentation 발표, 제시
+principle 원리, 원칙
+printing 인쇄
+problem 문제
+process 과정, 처리하다
+professor 교수
+projector 영사기, 프로젝터
+projects 과제, 프로젝트
+proposal 제안, 제안서
+psychology 심리학
+question,questions 질문, 문제
+quiz 짧은 시험, 퀴즈
+quote 인용문, 인용하다
+rainbow 무지개
+raindrops 빗방울
+rate 비율, 속도
+reactions 반응
+readers 독자
+readiness 준비 상태
+reasons 이유
+response 반응, 응답
+results 결과
+rhythm 리듬, 박자
+rocks 암석, 바위
+route 경로
+rules 규칙
+sample 표본, 예시
+scene 장면
+school 학교
+science 과학
+score,scores 점수, 악보
+screen 화면
+scripts 대본
+self-checks 자기 점검
+self-quizzes,self-quizzing,self-testing,self-tests 자가 시험, 스스로 문제를 풀어 보는 것
+sense 감각, 느낌, 의미
+sentence 문장
+sequence 순서, 연속
+session,sessions 학습 시간, 회차
+shape 모양, 형태
+sheet 종이 한 장
+side,sides 쪽, 면
+sign 징후, 표시
+silence 침묵
+situation 상황
+sleep 잠, 자다
+slides 발표 자료, 슬라이드
+solution 해결책, 해답
+speakers 말하는 사람, 화자
+speed 속도
+spite ‘in spite of’에서 ~에도 불구하고
+stack 더미, 쌓다
+stage 단계, 무대
+stationery 문구류
+step,steps 단계, 걸음
+street 거리, 도로
+stress 스트레스, 강조
+student 학생
+substances 물질
+succession 연속, 잇따름
+summaries,summary 요약, 요약문
+surprise 놀라움
+symbol 기호, 상징
+system 체계, 시스템
+tablets 태블릿, 알약
+task 과제
+teacher 선생님
+tests 시험, 검사
+text 글, 본문
+textbooks 교과서
+theory 이론
+time,times 시간, 횟수
+timeline 연대표, 시간 순서
+topic 주제
+towns 마을
+trainees 훈련생
+translation 번역, 해석
+trap 함정
+trend 경향, 추세
+trust 신뢰, 믿다
+university 대학교
+value 가치
+vapor 수증기, 증기
+verb 동사
+view 관점, 보다
+visitor 방문객
+waiter 식당 종업원
+water 물
+way,ways 방법, 길
+week,weeks 주
+winters 겨울
+word 단어, 말
+wording 표현 방식
+workbooks 워크북, 문제집
+people 사람들
+person 사람
+year 해, 년
+years 여러 해, ~년
+days 날들
+thing 것, 사물
+things 것들, 상황
+world 세계, 세상
+life 삶, 생명
+place 장소, 두다
+case 경우, 사례
+point 요점, 지점, 가리키다
+fact 사실
+reason 이유, 이성
+result 결과
+research 연구, 조사
+number 수, 숫자
+level 수준, 단계
+change 변화, 바꾸다
+문법
+ing 동사에 붙여 동명사나 현재분사를 만드는 어미
+tov to부정사
+약어
+vs ~와 대비하여
+축약형
+don’t ~하지 않다 (do not)
+doesn’t ~하지 않다 (does not)
+didn’t ~하지 않았다 (did not)
+can’t ~할 수 없다 (cannot)
+won’t ~하지 않을 것이다 (will not)
+wouldn’t ~하지 않을 것이다 (would not)
+shouldn’t ~해서는 안 된다 (should not)
+isn’t ~이 아니다 (is not)
+aren’t ~이 아니다 (are not)
+wasn’t ~이 아니었다 (was not)
+weren’t ~이 아니었다 (were not)
+haven’t ~하지 않았다 (have not)
+hasn’t ~하지 않았다 (has not)
+hadn’t ~하지 않았다 (had not)
+it’s 그것은 ~이다 (it is)
+that’s 그것은 ~이다 (that is)
+there’s ~이 있다 (there is)
+we’re 우리는 ~이다 (we are)
+they’re 그들은 ~이다 (they are)
+you’re 너는 ~이다 (you are)
+i’m 나는 ~이다 (I am)
+let’s ~하자 (let us)

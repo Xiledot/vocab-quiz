@@ -1,4 +1,4 @@
-const CACHE_NAME = "word-fit-shell-v28";
+const CACHE_NAME = "word-fit-shell-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -26,6 +26,7 @@ const APP_SHELL = [
   "./fit/library.js",
   "./fit/library.css",
   "./fit/passages.js",
+  "./fit/passage-convert.js",
   "./fit/passage-store.js",
   "./fit/listening.js",
   "./fit/grammar.js",
@@ -36,6 +37,7 @@ const APP_SHELL = [
   "./fit/books.js",
   "./fit/style.css",
   "./stepfit/book.json",
+  "./workbook/base-words.txt",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
