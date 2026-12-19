@@ -4246,8 +4246,10 @@ function renderMasteryTypingPractice() {
       <div class="mastery-typing-feedback-line">등록된 뜻: <strong>${escapeHtml(word.meaning || "")}</strong></div>
       ${feedback.isCorrect ? "" : `<button type="button" class="mastery-keyboard-hide" onpointerdown="event.preventDefault()" onclick="showMasteryMeaningWithoutKeyboard(this)">키보드 숨기고 뜻 크게 보기</button>`}
     </div>
-    ${feedback.isCorrect?"":WordReview.practiceButton()}
-    <button class="btn btn-primary mastery-typing-next" onpointerdown="event.preventDefault()" onclick="advanceMasteryTypingPractice()">${feedback.isCorrect?"다음 단어　1초 후 자동 이동":"다음 단어"}</button>
+    <div class="wf-practice-actions mastery-typing-actions">
+      ${feedback.isCorrect?"":WordReview.practiceButton()}
+      <button class="btn btn-primary mastery-typing-next" onpointerdown="event.preventDefault()" onclick="advanceMasteryTypingPractice()">${feedback.isCorrect?"다음 단어　1초 후 자동 이동":"다음 단어"}</button>
+    </div>
   ` : "";
 
   updateMasteryClockText();
@@ -4521,8 +4523,10 @@ function renderMasteryBasicPractice() {
       </div>
       ${m.basicFeedback ? `
         <div class="feedback ${m.basicFeedback.isCorrect ? "correct" : "wrong"} show">${m.basicFeedback.isCorrect ? "정답이에요." : `정답: ${escapeHtml(word.meaning || "")}`}</div>
-        ${m.basicFeedback.isCorrect?"":WordReview.practiceButton()}
-        <div class="self-study-actions"><button class="btn btn-primary" onclick="advanceMasteryBasic()">다음 단어</button></div>
+        <div class="self-study-actions wf-practice-actions">
+          ${m.basicFeedback.isCorrect?"":WordReview.practiceButton()}
+          <button class="btn btn-primary" onclick="advanceMasteryBasic()">다음 단어</button>
+        </div>
       ` : ""}
     </div>
   `;

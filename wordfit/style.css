@@ -38,6 +38,13 @@
 :is(#study-screen,#mastery-screen,#quiz-screen) :is(.self-study-card,.choice-btn,.mastery-card) {border-radius:16px}
 :is(#study-screen,#mastery-screen) .self-study-kicker {color:var(--navy)}
 .wf-claim {display:block;border:1px solid #cfb18a;border-radius:10px;padding:10px 12px;margin:10px auto;color:#84460e;background:#fffaed;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.wf-practice-actions {display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px}
+.mastery-typing-actions {max-width:540px;width:100%;margin:10px auto 0}
+.wf-practice-actions .wf-claim {display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;margin:0;white-space:nowrap}
+.wf-practice-actions .btn,.wf-practice-actions .mastery-typing-next {flex:1.35 1 0;min-width:0;width:auto;max-width:none;margin:0}
+.self-study-actions .wf-claim {margin:0}
+body.mobile-typing-mode .mastery-typing-actions,body.mobile-typing-mode.typing-keyboard-open .mastery-typing-actions {margin-top:4px}
+body.mobile-typing-mode .mastery-typing-actions .wf-claim,body.mobile-typing-mode.typing-keyboard-open .mastery-typing-actions .wf-claim,body.mobile-typing-mode .mastery-typing-actions .mastery-typing-next,body.mobile-typing-mode.typing-keyboard-open .mastery-typing-actions .mastery-typing-next {margin:0;min-height:34px;padding:6px 10px;font-size:12px;line-height:1.2}
 .wf-credit {color:#964a00;font-size:13px}
 .wf-controls {display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .wf-review p {overflow-wrap:anywhere;margin:6px 0;font-size:14px}

@@ -123,7 +123,7 @@ const WordReview=(()=>{
       set_name:name,total:claims.length,correct:claims.length,wrong:0,wrong_words:[{wf:claims}],date:new Date().toLocaleString("ko-KR")});
   }
   function practiceButton(){
-    return `<button type="button" class="wf-claim" onclick="WordReview.practice(this)">참작하기</button>`;
+    return `<button type="button" class="wf-claim" onpointerdown="event.preventDefault()" onclick="WordReview.practice(this)">참작하기</button>`;
   }
   async function practice(btn){
     const s=STATE.mastery,typing=s.phase==="typing";
